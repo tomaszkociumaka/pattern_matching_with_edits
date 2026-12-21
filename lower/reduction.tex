@@ -1,0 +1,199 @@
+\section{The Reduction from Four-List Orthogonal Vectors}\label{lb:sec:lower}
+
+This part proves \cref{thm:lower} and \cref{rem:variants}. We prove the lower bounds
+for the decision version, which asks whether \(T\) contains an occurrence of \(P\), and for binary strings; a
+reporting algorithm answers the decision version, so the bounds also apply to reporting.
+
+\subsection{Conventions for This Part}\label{lb:sec:prelims}
+
+In this part, all strings are over the binary alphabet \(\{\la,\lb\}\). A string \(X\) is a \emph{subsequence} of
+a string \(Y\), written \(X\subseq Y\), if \(X\) can be obtained from \(Y\) by deleting letters. By the cost
+identity of \cref{sec:prelims}, \(X\subseq Y\) if and only if some alignment of \(X\) and \(Y\) has cost
+\(|Y|-|X|\). In an alignment, a letter is \emph{matched} if it is aligned with an equal letter, and a fragment is
+\emph{fully matched} if all its letters are. Vectors \(y_1,\dots,y_h\in\{0,1\}^d\) are \emph{orthogonal} if no
+coordinate \(z\in\fragmentco{0}{d}\) satisfies \(y_1[z]=\dots=y_h[z]=1\).
+
+\subsection{Overview of the Reduction}\label{lb:sec:outline}
+
+Our reduction takes two \emph{long} lists \(a_0,\dots,a_{R-1}\) and \(b_0,\dots,b_{R-1}\) and two \emph{short}
+lists \(c_0,\dots,c_{D-1}\) and \(e_0,\dots,e_{D-1}\) of vectors in \(\{0,1\}^d\), where \(D^3\le R\). It
+produces a binary pattern \(P\), a text \(T\) with \(|T|=2|P|\) and a threshold \(k\) such that \(T\) contains an
+occurrence of \(P\) if and only if some quadruple \((a_i,b_\nu,c_u,e_v)\) is orthogonal. Both strings consist of
+\emph{rows} of length about \(\tau=\softO(D^3\poly(d))\); see \cref{lb:lem:reduction} for the precise statement.
+To derive \cref{thm:lower} for \(\kappa=1/2\), we set \(D\approx R^{1/3}\), split each short list of a balanced \(4\)-OV instance
+into \(R/D\) batches, and build one instance per pair of batches, padded to length \(m\approx k^2\approx R^2\).
+An algorithm with running time \(O(k^{8/3-\eps})\) then solves all \((R/D)^2=R^{4/3}\) instances in time
+\(\softO(R^{4/3}\cdot R^{8/3-\eps})=\softO(R^{4-\eps})\).
+
+\subsubsection{Binary Tokens}
+
+Every row is a sequence of \emph{tokens}, binary strings of the form \(\lb^{2L+1}\,U\,V\,\la\), where
+\(U=\la^{L+1}(\la\lb)^L\) is fixed and the \emph{payload} \(V\) is short. The run \(\lb^{2L+1}\) is longer than
+the total number of letters \(\lb\) in the rest of any token. Hence, whenever an alignment matches a whole token
+of one string, the next fully matched token is matched into a strictly later token of the other string, so fully
+matched tokens project onto tokens monotonically (\cref{lb:lem:counting}). A token always fits into two consecutive
+tokens, and it fits into a single token if and only if its payload is a subsequence of that token's payload
+(\cref{lb:lem:onetwo}). For subsequence embeddings, this makes a greedy rule optimal: embed each pattern token into
+the next text token if possible, and into the next two otherwise (\cref{lb:cor:greedy}). \emph{Ordinary} tokens
+have the empty payload and fit into every token, \emph{heavy} tokens fit into no text token, and \emph{rich}
+tokens carry payloads chosen so that a rich token fits into a different rich token only for designated pairs.
+
+\subsubsection{One Change of Offset}
+
+All rows are derived from a common \emph{template} of \(q\) slots. A \emph{text row} omits \(d+1\) ordinary slots
+and has \(Q=q-d-1\) tokens. An \emph{inactive} pattern row omits one ordinary slot, and an \emph{active} pattern
+row keeps all slots and makes \(d+2\) of them heavy. A pattern row can be aligned with a text row by deleting the
+surplus tokens and heavy payloads, at a cost called its \emph{baseline}, provided the omitted slots are
+compatible. Every row ends with the same \(F\) \emph{fillers}, which are distinct rich tokens. In a cheap
+alignment, most filler blocks contain an \emph{anchor}, a point where a pattern filler and the same text filler
+end together, and the difference of the row indices at an anchor is the \emph{offset}.
+
+The threshold is the sum of all baselines plus \(\tau-2J\beta_*\), where \(\beta_*\) is the baseline of an active
+row and \(J\) is a parameter. Changing the offset by \(\mu\) costs about \(|\mu|\tau\), so the offset changes at
+most once, by \(\pm1\). Inactive pattern rows and text rows carry a \emph{guard} that decides which of two slots
+they omit; the guards force offset \(0\bmod 3\) at the beginning of the pattern and \(1\bmod 3\) at its end, so
+the offset changes exactly once, by \(+1\). During this \emph{change}, \(r\) consecutive pattern rows are aligned
+with \(r+1\) text rows, which costs at least the length difference \(\tau-S\), where \(S\) is the sum of the
+baselines of these rows. The threshold allows an excess of at most \(2(S-J\beta_*)\) for substitutions and
+deletions. Hence \(r\ge J\), and if \(r=J\), then the \(J\) rows are active and the alignment uses only
+insertions during the change: the pattern part is a subsequence of the text part (\cref{lb:fig:change}(a)). A
+longer change leaves a small positive excess, so the threshold alone does not exclude it. We show that every
+row of the change advances the alignment by about \(K\) text tokens, whereas the text part has only about \(JK\)
+tokens; the main tool is a potential function on the token displacement (\cref{lb:sec:length}). This yields
+\cref{lb:prop:offset}: every occurrence contains a subsequence embedding of \(J\) consecutive active pattern rows
+into \(J+1\) text rows, between corresponding fillers.
+
+\input{lower/figures/change}
+
+\subsubsection{The Row Test}
+
+The \emph{displacement} is the number of text tokens consumed beyond one per pattern slot, measured from the
+start of the text row aligned with the current pattern row. Ordinary tokens leave it unchanged, while heavy and
+rich tokens raise it by one, except at designated pairs, so every row raises the displacement by
+\(K=F+N+2d+3\), where \(N\) is the number of rich tokens other than fillers.
+
+The template contains, for every coordinate \(z\), two \emph{layers}, each with \emph{sources}
+\(\sigma_{\ell,u}\) indexed by \(u\in\fragmentco{0}{D}\) and \emph{targets} \(\theta_{\ell,v,h}\) indexed by
+\(v\in\fragmentco{0}{D}\) and a small shift \(h\), placed so that
+\[
+  \theta_{\ell,v,h}-\sigma_{\ell,u}=\rho_{uD+v}+O(dD),\qquad\text{where }\rho_t\coloneqq j_0K+t(K-d+1).
+\]
+In row \(j_0+t\) of the change, for \(t\in\fragmentco{0}{D^2}\), the nominal displacement is exactly
+\(\rho_t\). At this displacement, the source \(\sigma_{\ell,u}\) with \(u=\lfloor t/D\rfloor\) \emph{faces} a
+target \(\theta_{\ell,v,h}\) with \(v=t\bmod D\): this target is the next unused text token when the greedy
+embedding reaches the source, and no other source faces a target of its layer. A source that fits into the target
+it faces is a \emph{hit} and saves one token. The payloads make every source fit into every target of its layer,
+except that in the \emph{main layer} of coordinate \(z\), the source \(\sigma_{2z,u}\) does not fit into
+\(\theta_{2z,v,2}\) if \(c_u[z]=e_v[z]=1\).
+
+The pattern row carries \(a_i\) and the text row carries \(b_\nu\). For each coordinate \(z\), the pattern row
+places one heavy slot before or after the sources of the main layer according to \(a[z]\), and the text row omits
+one slot before or after its targets according to \(b[z]\). Each choice shifts the target that a source faces by
+one, so the main source of coordinate \(z\) faces the target with \(h=a[z]+b[z]+\delta_z\), where \(\delta_z\)
+records the misses so far. It misses exactly if \(h=2\) and \(c_u[z]=e_v[z]=1\), and then \(\delta\) grows by
+one. A \emph{reset layer} after each main layer hits exactly when \(\delta\) has reached \(2\), and returns it to
+\(1\). Starting from \(\delta_0=0\), the row scores \(d\) hits if \((a_i,b_\nu,c_u,e_v)\) is orthogonal and \(d-1\)
+hits otherwise (\cref{lb:lem:automaton}). The text row length \(Q\) is chosen so that, without any extra hit, the
+greedy embedding reaches the last filler block of the change one token too late, whereas a single extra hit makes
+it fit exactly (\cref{lb:fig:change}(b)). The \(D^2\) test rows read the pairs \((c_u,e_v)\) in order, which yields
+\cref{lb:prop:test}. The text rows carry the vectors \(b_\nu\) cyclically with period \(R\), so the starting
+offset of the change chooses the pairing of pattern rows with text rows.
+
+\subsubsection{Excluding Longer Changes}
+
+In a change of \(r>J\) rows, the alignment has a few edits to spend, and it might use them to stay close to the
+test displacements \(\rho_t\) and collect hits in many rows. Since a test row raises the displacement by only
+\(K-(d-1)\), the displacement alone does not certify progress. We therefore measure progress with a potential
+\(\Phi\) of the displacement that is constant around each \(\rho_t\) and rises by \(K\) between consecutive values
+\(\rho_t\) and \(\rho_{t+1}\) (\cref{lb:fig:potential}). Every row of the change raises \(\Phi\) by about \(K\),
+whereas \(\Phi\) can rise by only about \(JK-F\) over the change, which leaves no room for a row beyond \(J\)
+(\cref{lb:lem:length}).
+
+\subsubsection{Where the Exponent Comes From}\label{lb:sec:exponent}
+
+The rows have length \(\tau=\Theta(QL)\), where \(Q\approx JK\). A change must contain one test row for each of
+the \(D^2\) pairs \((u,v)\), so \(J\gtrsim D^2\), and every row must advance by \(K\gtrsim F\gtrsim dD\) tokens,
+because the fillers must outweigh the \(N=\Theta(dD)\) other rich tokens, whose single-token embeddings the
+potential argument can only bound row by row. Hence \(\tau=\softO(D^3)\) up to factors polynomial in \(d\). If
+the rows had length \(D^c\), then \(D\approx R^{1/c}\) would give \((R/D)^2\) instances with \(k\approx R\) and
+\(m\approx R^2\), and the exponent \(2+2/c\) in \(k\). For \(c=3\), this is \(8/3\).
+
+\subsection{The Reduction and Its Consequences}\label{lb:sec:reduction}
+
+All lower bounds follow from a single reduction with two long and two short lists.
+
+\begin{restatable}{lemma}{rslblemreduction}\label{lb:lem:reduction}
+Let \(R\) and \(D\) be powers of two with \(2\le D\) and \(D^3\le R\), and let \(2\le d\le R\). Given vectors
+\(a_i,b_\nu\in\{0,1\}^d\) for \(i,\nu\in\fragmentco{0}{R}\) and \(c_u,e_v\in\{0,1\}^d\) for
+\(u,v\in\fragmentco{0}{D}\), one can compute a positive integer \(\tau=\softO(D^3d^{O(1)})\). Given furthermore
+integers \(Z,p\ge0\), one can compute an integer \(k\), which does not depend on \(p\), and binary strings \(P\)
+and \(T\) with \(|T|=2|P|\), such that the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item\label{lb:red:correct} \(T\) contains an occurrence of \(P\) with threshold \(k\) if and only if there exist
+\(i,\nu\in\fragmentco{0}{R}\) and \(u,v\in\fragmentco{0}{D}\) such that \(a_i,b_\nu,c_u,e_v\) are orthogonal.
+\item\label{lb:red:k} \(\max(R,Z,200\tau)\le k\le\softO\bigl((R+\tau+Z)d^{O(1)}\bigr)\).
+\item\label{lb:red:m} \(p\tau\le|P|<(2k+1)\tau+p\tau\).
+\item\label{lb:red:time} The construction takes \(\softO(|P|+Rd)\) time.
+\end{enumerate}
+\end{restatable}
+
+\Cref{lb:sec:tokens,lb:sec:construction,lb:sec:correctness,lb:sec:test,lb:sec:offset} prove
+\cref{lb:lem:reduction}. The integer \(\tau\) is the length of a text row, the parameter \(Z\) adds rows to the
+pattern so that \(k\) can be made large compared with \(\tau\), and the parameter \(p\) adds padding rows so that
+\(|P|\) can be made large compared with \(k\). We first derive the lower bounds from \cref{lb:lem:reduction}.
+
+\rsthmlower*
+
+\begin{proof}[Proof of \cref{thm:lower}]
+Fix \(\kappa\) and \(\eps\), and suppose that an algorithm decides the problem in time \(O(m^{b(\kappa)-\eps})\) on binary
+instances with \(n=2m\) and \(k=\Theta(m^\kappa)\), with error probability at most \(1/3\). Let
+\[
+  \alpha\coloneqq\min\Bigl(\frac13,\frac{1-\kappa}{3\kappa}\Bigr),\quad\text{so that}\quad 0<\alpha\le\frac13,\quad
+  1+3\alpha\le\frac1\kappa,\quad\text{and}\quad b(\kappa)=\kappa(2+2\alpha).
+\]
+Consider a \(4\)-OV instance with \(R\) vectors per list in dimension \(d\). Duplicate vectors so that \(R\) is a
+power of two, and append a zero coordinate if \(d=1\). If \(R\) is below a suitable constant or \(d>R\), then
+testing all quadruples takes \(O(R^4d)\le O(R^3d^2)\) time. Otherwise, set \(D\coloneqq2^{\lfloor\alpha\lg
+R\rfloor}\), so that \(D\ge2\), \(D^3\le R\) and \(D=\Theta(R^\alpha)\). Split the third and the fourth list into
+\(R/D\) batches of \(D\) vectors each. For each of the \((R/D)^2\) pairs of batches, apply \cref{lb:lem:reduction}
+to the two long lists and the pair of batches, with
+\[
+  Z\coloneqq\bigl\lceil\tau^{1/(3\alpha)}\bigr\rceil\qquad\text{and}\qquad p\coloneqq\Bigl\lceil\frac{k^{1/\kappa}}{2\tau}\Bigr\rceil.
+\]
+Since \(\kappa\) is rational, these roundings can be computed with integer arithmetic.
+
+\emph{Sizes.} By \cref{lb:lem:reduction}, \(\tau=\softO(R^{3\alpha}d^{O(1)})\), hence \(Z=\softO(Rd^{O(1)})\) and
+\(R\le k=\softO(Rd^{O(1)})\), where the exponents of \(d\) depend on \(\kappa\). Moreover, \(\tau\le Z^{3\alpha}\le
+k^{3\alpha}\). By \cref{lb:lem:reduction}\ref{lb:red:m}, the pattern length \(m=|P|\) satisfies \(m\ge p\tau\ge
+k^{1/\kappa}/2\) and \(m<(2k+1)\tau+p\tau<(2k+2)\tau+k^{1/\kappa}/2=O(k^{1+3\alpha})+k^{1/\kappa}/2=O(k^{1/\kappa})\). Therefore,
+\(n=2m\), \(k=\Theta(m^\kappa)\), and \(m=\softO(R^{1/\kappa}d^{O(1)})\).
+
+\emph{Correctness.} By \cref{lb:lem:reduction}\ref{lb:red:correct}, some produced instance contains an occurrence
+if and only if the \(4\)-OV instance contains an orthogonal quadruple.
+
+\emph{Time.} Run the assumed algorithm \(O(\lg R)\) times on each instance and take the majority answer, so that
+each instance is answered incorrectly with probability at most \(1/(10R^2)\). By the union bound over the at most
+\(R^2\) instances, the total error probability is at most \(1/10\). By \cref{lb:lem:reduction}\ref{lb:red:time},
+the construction takes total time \(\softO(R^{2-2\alpha}\cdot R^{1/\kappa}d^{O(1)})\), and the calls take total time
+\[
+  \softO\bigl(R^{2-2\alpha}\cdot m^{b(\kappa)-\eps}\bigr)=\softO\bigl(R^{2-2\alpha+(b(\kappa)-\eps)/\kappa}d^{O(1)}\bigr)
+  =\softO\bigl(R^{4-\eps/\kappa}d^{O(1)}\bigr).
+\]
+The exponent \(2-2\alpha+1/\kappa\) equals \(4/3+1/\kappa<4\) for \(\kappa\le1/2\), because \(\kappa>3/8\), and
+\(2+(1+2\kappa)/(3\kappa)<4\) for \(\kappa\ge1/2\), because \(\kappa>1/4\). Hence the total running time is
+\(\softO(R^{4-\eta}d^{c})=O(R^{4-\eta/2}d^c)\) for constants \(\eta>0\) and \(c\) that depend only on \(\kappa\) and
+\(\eps\), which contradicts the \(4\)-OV Hypothesis.
+\end{proof}
+
+\rsremvariants*
+
+\begin{proof}[Proof of \cref{rem:variants}]
+The reduction is deterministic. Hence, if the assumed algorithm is deterministic, the proofs above need no
+repetitions and yield a deterministic algorithm for \(4\)-OV. An algorithm that reports all starting positions of
+occurrences decides whether one exists. For the trade-off, the proof of \cref{thm:lower} with \(\kappa=1/2\) produces \(O(R^{4/3})\)
+instances, each built in time \(\softO(R^2)\cdot d^{O(1)}\) and decided by \(O(\lg R)\) calls (one call if the
+algorithm is deterministic) of time \(O(k^\gamma)=\softO(R^\gamma)\cdot d^{O(1)}\), and the base cases take
+\(O(R^3d^2)\) time.
+\end{proof}
+
+

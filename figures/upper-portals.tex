@@ -1,0 +1,69 @@
+% Overview of the algorithm: seams, gates, a joined interval with portals, and a bad stretch. Schematic.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.92cm, y=.82cm, font=\footnotesize, line join=round, >={Stealth[length=1.6mm]},
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  lab/.style={font=\scriptsize, text=black!70},
+  rail/.style={draw=black!22, line width=.45pt},
+  seam/.style={draw=cmain!70!black, line width=.9pt},
+  portal/.style={circle, fill=caccent, inner sep=0pt, minimum size=4.4pt},
+  gate/.style={circle, fill=cmain!70!black, inner sep=0pt, minimum size=3.4pt}]
+% rails: x - y = 1.1 i in reference coordinates (y grows downward)
+\begin{scope}
+\clip (0,0) rectangle (11,-7.8);
+\foreach \i in {-7,...,9} \draw[rail] (1.1*\i,0) -- (1.1*\i+7.8,-7.8);
+\end{scope}
+\draw[black!50] (0,0) rectangle (11,-7.8);
+% a joined interval on the pattern axis and an opposing mark on the text axis
+\fill[black!12, fill opacity=.6] (0,-3.0) rectangle (11,-4.4);
+\draw[black!45, densely dashed] (0,-3.0) -- (11,-3.0) (0,-4.4) -- (11,-4.4);
+\node[lab, anchor=west, fill=black!9, inner sep=1pt] at (.1,-3.7) {joined interval \(U\)};
+\draw[caccent, line width=.8pt] (6.0,0) -- (6.0,-7.8);
+\node[lab, text=caccent!90!black, anchor=south] at (6.0,0) {opposing mark \(\nu\)};
+% seams and gates
+\foreach \y in {.9,2.3,5.2,6.7} {
+  \draw[seam] (0,-\y) -- (11,-\y);
+  \foreach \i in {-5,...,9} {
+    \pgfmathsetmacro{\gx}{\y+1.1*\i}
+    \ifdim\gx pt>0pt \ifdim\gx pt<11pt \node[gate] at (\gx,-\y) {}; \fi\fi
+  }
+}
+\node[lab, text=cmain!70!black, anchor=east] at (0,-.9) {seams};
+% portals: rail vertices at the ends of U close to the mark
+\foreach \x in {5.2,6.3} \node[portal] at (\x,-3.0) {};
+\foreach \x in {5.5,6.6} \node[portal] at (\x,-4.4) {};
+% the witness: good stretches through gates, an encounter through portals, a bad stretch
+\draw[cstd!75!black, line width=1.2pt]
+  (.2,0) -- (1.6,-1.4) -- (2.7,-1.4) -- (4.1,-2.8) -- (4.6,-2.8) -- (4.8,-3.0);
+\draw[cstd!75!black, line width=1.2pt]
+  (8.3,-6.1) -- (8.3,-6.6) -- (8.4,-7.3) -- (8.9,-7.8);
+\draw[caccent, line width=1.2pt]
+  (8.3,-6.1) -- (8.3,-6.6) -- (8.4,-7.3);
+\draw[cstd!75!black, line width=1.2pt]
+  (6.6,-4.4) -- (8.3,-6.1);
+\draw[cstd!75!black, line width=1.2pt, rounded corners=2pt]
+  (5.2,-3.0) -- (5.45,-3.4) -- (5.8,-3.3) -- (6.05,-3.65) -- (6.35,-3.6) -- (6.45,-4.0) -- (6.6,-4.4);
+\draw[cstd!75!black, line width=1.2pt] (4.8,-3.0) -- (5.2,-3.0);
+\node[portal] at (5.2,-3.0) {};
+\node[portal] at (6.6,-4.4) {};
+\node[lab, anchor=west, align=left, fill=white, inner sep=1pt] at (7.3,-3.7) {encounter, entered and\\ left through portals};
+\node[lab, anchor=west, text=cstd!75!black, fill=white, inner sep=1pt] at (3.2,-1.4) {good stretch: through gates};
+% the bad stretch: drop between gates on rail of B and rail of A
+\node[lab, anchor=east, text=caccent!90!black, fill=white, inner sep=1pt] at (8.15,-7.55) {bad stretch};
+\fill (8.3,-6.1) circle (1.4pt) node[lab, right, black] {\(A\)};
+\fill (8.4,-7.3) circle (1.4pt) node[lab, right, black] {\(B\)};
+\draw[black!55, densely dashed] (8.3,-6.1) -- (8.9,-6.7);
+\draw[black!55, densely dashed] (7.8,-6.7) -- (8.4,-7.3);
+\node[portal, fill=black, minimum size=3.6pt, label={[lab, black]below:{\(v_-\)}}] at (7.8,-6.7) {};
+\node[portal, fill=black, minimum size=3.6pt, label={[lab, black]above right:{\(v_+\)}}] at (8.9,-6.7) {};
+\node[lab, anchor=west, align=left, fill=white, inner sep=1pt] at (9.2,-7.25) {drop \(\ge a_-q/2\)\\ between \(v_-\) and \(v_+\)};
+\end{tikzpicture}
+\caption{Seams and portals in reference coordinates, schematic. Rails are grey, seams are horizontal (purple),
+and gates are the vertices of seams on rails. A path (green) crosses seams at gates in its good stretches. Where
+it traverses the joined interval \(U\) while it passes the opposing mark \(\nu\), it is in an encounter, which it
+enters and leaves through portals, the rail vertices at the ends of \(U\) close to \(\nu\). The bad stretch from
+\(A\) to \(B\) moves back by \(a_-\) rails and crosses the seam between rails. Comparing it with the guide routes
+from \(A\) on its rail and to \(B\) on its rail (dashed) shows that safe prefix scores drop by at least \(a_-q/2\)
+between the gates \(v_-\) and \(v_+\) on every seam inside the stretch.}
+\label{fig:upper-portals}
+\end{figure}

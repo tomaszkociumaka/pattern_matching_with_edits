@@ -1,0 +1,74 @@
+\clearpage
+\appendix
+\section{Guide to the Parameters}\label{app:notation}
+
+All time bounds for one window allow logarithmic factors in \(m+2\).
+The threshold is \(k\), the pattern length \(m\), and the text
+length \(n\ge m\). The range \(m^{2/5}\le k\le m\) gives
+\(R^2\le k\). When \(k\le CR^2\), the algorithm runs at the larger threshold \(k'\) of \cref{sec:completion}.
+
+\subsection*{Windows and Comparisons}
+
+\begin{tabular}{@{}p{.285\linewidth}@{\hspace{1em}}p{.67\linewidth}@{}}
+\toprule
+Parameter & Meaning and use\\
+\midrule
+\(R=(m/k)^{1/3}\), \(\ell=R^2\) &
+Saving factor and direct verification cutoff
+(\cref{outer:windows,outer:filtering}).\\[3pt]
+\(T_*=k^2R^2=mk/R\) &
+Time allowance for a window, up to logarithmic factors
+(\cref{sec:completion}).\\[3pt]
+\(N,\ G\asymp N/\ell\) &
+Bins in one filter round and packet length. We use \(G\le R\) and
+run the filter only for \(N>C\ell\) with fixed \(C\)
+(\cref{outer:parameters}).\\[3pt]
+\(M=m/k,\ U=\max(k,M),\ \Lambda=U/k\) &
+Bin count scale, slab scale and slab scale divided by bin width
+(\cref{outer:parameters,outer:presentation}).\\[3pt]
+\(S=U/N,\ H=k/N\) &
+Packet allowances for selecting anchors on the slab and \(k\)-block
+grids (\cref{wide:anchors}).\\[3pt]
+\(u,\ P_i,\ T_j,\ \mu\) &
+Pattern length in a comparison, bounds on the two packet counts
+including interfaces, and the smaller bound rounded up to a power of
+two (\cref{outer:grids,grid:clockproduct}).\\[3pt]
+\(D,\ D^2\mu^2\) &
+Use \(D=R\) in a small cell and \(D=G\) in groups and long cells.
+The product in \cref{grid:clockcharge} pays this one-time cost
+and the repeated weighted preparations.\\
+\bottomrule
+\end{tabular}
+
+\subsection*{Scores and Periodic Comparisons}
+
+\begin{tabular}{@{}p{.285\linewidth}@{\hspace{1em}}p{.67\linewidth}@{}}
+\toprule
+Parameter & Meaning and use\\
+\midrule
+\(v,\ F_i(v),\ A_i(v), B_i(v)\) &
+Diagonal at cut \(i\), true score capped at \(k+1\), and that
+score minus or plus \(v\), respectively (\cref{grid:entries}).\\[3pt]
+\(\beta_i(L),\ \alpha_i(L)\) &
+Least \(B\) for \(A\le L\), and the symmetric minimum.
+Their advances pay for the crossing lists and reads at implicit
+cuts (\cref{grid:crossings,grid:reading}).\\[3pt]
+\(\sigma,\ b,\ r,\ K\) &
+Sign of the potential, lower bound on adjusted input weights,
+local allowance and adjusted cap \(K=b+r+1\)
+(\cref{loc:request}).\\[3pt]
+\(t=G,\ q=|Q|\) &
+Raw threshold for all calls in a round and primitive period length
+in the periodic case (\cref{pre:structure,loc:centers}).\\[3pt]
+\(\lambda=1+t/q\) &
+Base size of a strip profile at width \(t\), before contributions
+of nearby marks (\cref{strip:ordinary}).\\[3pt]
+\(L=1+G\mu/q,\ E\) &
+Bound up to constants on the number of selected exceptions and
+the length reserved near the ends in the portal case
+(\cref{loc:select}).\\[3pt]
+\(b_*,w_*\) &
+Numbers of nearby exception--mark and mark--mark pairs for one
+center (\cref{port:pair-counts}).\\
+\bottomrule
+\end{tabular}

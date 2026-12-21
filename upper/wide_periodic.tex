@@ -1,0 +1,765 @@
+\section{A Common Primary Period}\label{wide:primary}
+
+One pair of guides can serve many more than \(k\) nominal translations.
+We keep one tree on the pattern and share the comparisons at its nodes.
+The two places where a translation changes the cuts are the switches
+between ordinary strips and the subdivision at seams. We count the
+switches by choosing runs of consecutive cuts. For the seams we repeat the available cuts on the primary
+reference and use one shifted dyadic grid to select shared nodes.
+
+\begin{restatable}[Primary guides]{proposition}{rswideprimary}\label{wide:primary-result}
+Let \(k^2\le m\le k^{5/2}\) and \(k>CR^2\), for the constant \(C\) of \cref{wide:common}. Suppose the pattern and a text crop of
+length \(O(m)\) have guides of costs less than \(8k\) and at most
+\(26k\), respectively, to a common primitive word \(Q_0\) of length
+\(q_0\le m/(128k)\). Given these guides, one can deterministically
+report the scores capped at \(k+1\) at all starts in the crop, with
+ends restricted to the crop, in \(\softO(T_*)\) time.
+\end{restatable}
+
+\subsection{Translations and Static Comparisons}
+
+Reverse both words and their guides, using the reversed period.
+Write \(X_0,Y_0\) for the resulting physical words. We use
+\(M=m/k=R^3\), \(R^2\le k\le M\), and
+\(T_*=k^2R^2=mk/R\). Take \(G=t=\lceil R\rceil\).
+We may assume \(R\) sufficiently large, since bounded \(R\) here
+also bounds \(k\) and \(m\).
+
+Write the primary reference coordinates at physical cuts \(x,y\) as
+\(x+\gamma_X+\varepsilon_X(x)\) and \(y+\gamma_Y+\varepsilon_Y(y)\),
+where \(\gamma_X,\gamma_Y\) are the initial reference positions and
+the two errors have absolute values at most \(8k,26k\), respectively.
+Use the lifts of \cref{pre:restrict}. Put
+\[
+ b_0=q_0\lceil k/q_0\rceil,\qquad
+ \tau\in b_0\mathbb Z,\qquad s=\tau+\gamma_X-\gamma_Y .
+\]
+Here \(\tau\) translates the pattern reference to the text reference
+and \(s\) is the corresponding physical origin. Use a fixed common
+phase origin and initial coordinates in one period.
+
+Every witness of cost at most \(k\) ends on a diagonal within
+\(O(k)\) of one such \(s\). For \(q_0\le k\) this follows by rounding,
+since \(b_0\le 2k\). Otherwise compose the reversed witness with both
+guides restricted at its endpoints. The resulting comparison of
+reference fragments has cost at most \(35k\) and pattern reference
+length at least \(m-8k\). Its exact runs include one of length
+at least \(q_0\), since \(m-8k-35k>(35k+1)(q_0-1)\).
+Primitivity identifies a multiple of \(q_0=b_0\) on this run.
+The reference offset at the end differs by at most \(35k\) from
+that multiple. Allow also the two primary errors. This proves
+the claim even with zero-width edits at the ends.
+
+For each origin request all real endpoints \(m+s+v\) with
+\(|v|\le Ck\), for a sufficiently large fixed \(C\).
+Ignore origins whose range misses all endpoints of length at least
+\(m-k\). There are \(O(1+m/b_0)=O(M)\) remaining origins, with
+bounded overlap. In \cref{grid:scores} enlarge the zero interval to
+\(|v|\le (C+1)k\), the guarded interval to \(|v|\le(C+3)k\), and
+the two level ranges and empty sentinel accordingly. The displacement
+and clipping proofs are unchanged. Origins without the required
+additional \(O(k)\) physical margins at a crop end number \(O(1)\)
+by spacing. For these use \cref{pre:compare} on the interval of
+possible real starts, taking \(\softO(k^2)\) time per origin.
+Keep the minimum answer at each real endpoint, initialized to \(k+1\).
+
+Use two static comparisons. In one, compare the image of \(X_0\)
+in the periodic reference with the literal \(Y_0\). In the other,
+compare the literal \(X_0\) with the image of \(Y_0\). Index the
+reference axes relative to \(\gamma_Y\) and \(\gamma_X\),
+respectively. The two maps on clean portions are
+\[
+ x\longmapsto x+s+\varepsilon_X(x),\qquad
+ y\longmapsto y-s+\varepsilon_Y(y).
+\]
+They preserve letters because \(\tau\) is a multiple of \(q_0\).
+All uses are within \(O(k)\) of the corresponding static diagonal.
+Each primary edit is one packet, including an edit of zero width.
+There is no change of presentation at a multiple of \(k\).
+
+To build the static hierarchies, partition a length \(b_0\) into
+\(\Theta(1+b_0/k)\) intervals of length \(\Theta(k)\) and repeat
+this partition. Use a sufficiently large constant enlargement
+at each interval. Before installing literal edits, all neighborhoods
+of one residue use the same pair of periodic words up to cropping.
+Indeed, their origins differ by multiples of \(b_0\) and the two
+reference errors are \(O(k)\). Start with these larger periodic
+words, crop to the needed lifts, and install the literal edits
+by \cref{pre:hierarchy}. End truncations use the same operation.
+Each edit occurs in constantly many enlargements. The cost is
+\[
+ \softO\big((1+b_0/k)k^2+m+k^2\big)=\softO(m+k^2),
+\]
+since \(b_0\le k+q_0=O(M)\). The mesh tables of
+\cref{pre:hierarchy} and the window products of \cref{wide:windows}
+use \(\softO(k^2/R)\) per neighborhood, hence \(\softO(T_*)\)
+in total. We specify the additional cuts below.
+
+\subsection{One Pattern Tree and One Schedule}
+
+Use the midpoint bisections, stopping length \(8H_0\) and
+three-leaf trim of \cref{grid:leafmatrices}, with
+\(H_0=C_*\lceil R\rceil^2\). Start at the whole pattern.
+Above the stopping length bisect precisely the intervals with
+a primary pattern packet. For a clean interval round its image
+after adding the translation. Its two trimmed ends may vary by
+less than \(\lceil R\rceil\), but its three leaf slots and the
+two joins stay in the same order. Count them at the nominal
+scale of the clean interval. At any scale there are \(O(k)\)
+nominal nodes, since every noninitial node has a parent meeting
+a packet. The charge includes boundary packets by bounded overlap.
+There are \(\softO(k)\) leaves per origin. The proof of
+\cref{grid:crossings,grid:reading,grid:leafupdates} charges the
+records, probes, level allowances, scans and repeated submissions
+to \(\softO(k^2/G)\) per origin. This gives
+\(\softO(Mk^2/G)=\softO(T_*)\) in all.
+
+\paragraph{Clean intervals and leaf sweeps.}
+A clean text neighborhood lifts to a single exact run. After
+subtracting \(\tau\) all its columns lie in the same enlarged
+static windows for the given literal pattern interval, for every
+translation. Use one matrix for that interval. When the whole
+neighborhood of a short leaf is clean, this one matrix also serves
+the entire weighted batch, with no intermediate vertical sides.
+A long clean pattern middle uses the opposite presentation
+against literal text. At each nominal scale there are \(O(m/R)\)
+possible image starts of middles and constantly many lengths at
+each start by the rounding rule. For short literal leaves there
+are \(O(m/R^2)\) nominal endpoints and \(O(R)\) choices at each.
+The same count covers the untrimmed literal intervals.
+Each preparation costs \(\softO(k)\), including the canonical
+text subdivisions for short leaves from \cref{grid:leafmatrices}.
+For lengths above \(k\), use \cref{wide:windows} with both end
+windows enlarged for the full band. Every required path below
+the outer cap is preserved by its drift. The total is
+\(\softO(mk/R)\).
+
+For a nominal short piece \(i\) let \(a\) count its pattern
+packets, and let \(c\) count text packets in the entire enlarged
+\(O(k)\) neighborhood for one translation. A given text packet
+belongs to this neighborhood for only \(O(1)\) translations,
+including the motion of the trim. At a fixed nominal scale
+\(\sum_i(1+a)=O(k)\). For \(c>0\), the full-width sweep,
+its packet matrices and the installations for subsequent short
+local calls cost in total
+\[
+ \softO\left(R^2\sum_{i,s:\,c>0}(1+a)(1+c)\right)
+       =\softO(T_*).
+\]
+Indeed, use the canonical clean runs and crop their two partial
+ends as in \cref{grid:leafmatrices}. The local text cells of
+length \(\Theta(R^2)\) have bounded overlap and only dirty ones
+need the additional installations of \cref{outer:install}.
+At a trim join use the signed strip operation of
+\cref{outer:ordinary} through the constantly many available matrices.
+We do not install full dirty matrices at larger nominal lengths.
+
+\paragraph{Which requests share a comparison.}
+At a remaining pattern node \(i\) of length \(u\), use the
+enlarged physical text grid of pitch \(\Theta(u)\) from
+\cref{outer:grids}, with its constant number of variants.
+Let \(a_i,c_j\) count the primary packets in the two enlarged
+intervals at indices \(i,j\), and let \(a'_i\) count those on
+the pattern sibling, using one at a root. Only \(c_j>0\) needs a
+new comparison. Each of the three arrays sums to \(O(k)\) by
+bounded overlap and there are \(O(k)\) indices on either side
+after omitting clean text. A request specifies also the origin.
+For \(u\ge k\) scan the origins for each pattern node, with
+constantly many text indices per placement. For \(u<k\) each
+dirty pair admits constantly many origins, found by division
+on the translation grid. Clean cells are located at query time.
+
+Round \(1+\min(a_i,c_j)\) up to a power of two \(\mu\), and fix
+the cheaper primary side for the whole comparison. Classify the
+two physical words once by \cref{pre:structure} at \(t=G\).
+Its constant number of crops and the two signs are treated
+separately. A local period \(q\) and its guides below are those
+of this new classification. They can differ from the primary
+period and guides. The calls at any one center have polylogarithmic
+multiplicity by \cref{loc:request,grid:clocksharing}, since the
+physical origins are at least \(k\) apart and their windows have
+width \(O(k)\).
+
+Use \cref{grid:clockstages} with one slot per leaf in the
+common order. A sibling has \(\softO(1+a'_i)\) slots, even
+when some trim endpoints move. For \(q\le\min(G,C_0\mu)\),
+\cref{grid:clocksharing,short:transfer} therefore need only
+\(\softO(1+a'_i)\) fresh weighted preparations across all origins.
+In particular, the weights are recomputed at each stage.
+The following sum pays for these preparations and for the common
+work in the other cases, at each scale.
+\begin{align}
+ \sum_{i,j:\,c_j>0} R^2\big(\mu^2+\mu(1+a'_i)\big)
+ &\lesssim R^2\sum_{i,j:\,c_j>0}(1+c_j)(2+a_i+a'_i)
+   =O(T_*). \label{wide:primary-product}
+\end{align}
+Scanning all activity flags costs \(\softO(Mk)\).
+
+\subsection{Ordinary Strips Across Translations}\label{wide:primary-strips}
+
+Use the horizontal partition of \cref{strip:partition} on
+the entire comparison. It has \(O(1+\min(a_i,c_j))\) factors
+before the separate opposing-pair charge. For a dense transfer
+one may use this same partition with dense profiles throughout.
+A long factor between horizontal cuts uses the products of
+\cref{wide:windows}. The enlarged windows preserve the forward
+paths of the strip, including the prefixes needed for the
+constant-cap profiles of \cref{strip:profile}. In particular
+one need not read a new profile at each static neighborhood.
+
+\paragraph{Patches.}
+Put \(p=\lceil R\rceil\). Use the tags of \cref{outer:pairs}
+on the literal pattern axis. In each clean run take the extreme
+\emph{whole} tagged runs strictly inside it. In each such run
+choose the unique position translating to the uniform image
+mesh of pitch \(p\). If there are fewer than two whole tagged
+runs, discard the gap. This leaves \(O(p^2)\) letters at each
+end, as before. Subdivide long patches at fixed literal mesh
+points of pitch \(p^2\) inside them. On the text side use the
+uniform image trims, of length \(O(p)\). Continue the primary
+text runs through the margins of the required strips, even if a
+local crop ends earlier. Only the sites and probes of the crop
+are submitted. A forward path between ordered endpoints stays
+between those endpoints, so the additional margins are safe.
+Use the dense boundary rule of \cref{loc:centers} where a local
+guide margin is missing. This creates no artificial opposing
+packet at a moving text window boundary.
+
+Every patch part to be installed is within \(O(R^2)\) of
+a pattern edit or a nominal pattern endpoint. Every explicit
+text part is within \(O(R)\) of a text edit. The proof of
+\cref{outer:install} charges each exact subrun or packet of a
+patch against a text piece at cost \(\softO(R^2)\).
+For a fixed pattern edit or endpoint, a fixed text edit can
+be this close after projection in only \(O(1)\) origins, since
+the nominal band has width \(O(k)\) and \(R^2\le k\).
+Each edit belongs to constantly many enlarged cells on its
+own axis at a scale. This bounds the number of charged pairs
+by \(O(k^2)\), also with zero-width edits. Generate them by
+ordered range searches with the \(O(k)\) radius, keeping only
+the portions inside the comparison. For each such pair
+\cref{strip:partition} charges at most \(O(1+R^2/G)\) strips
+of width \(O(G)\), up to logarithmic multiplicity. Dense cuts
+at short clearances and an adjacent extra middle cut fit the
+same allowance. All these charges sum to \(\softO(T_*)\).
+
+\paragraph{Common choices of switches and middle cuts.}
+The mark bound needs a different argument because one comparison
+may have many origins. Use \(w,d,\lambda,U\) from
+\cref{strip:parameters,strip:coefficient} in the ordinary range
+\(q\le tR\). In particular,
+\[
+ w=\Theta(R),\qquad d=O(k),\qquad
+ \lambda(1+U/d)=O(R).
+\]
+We allow \(U>k\). Include the dummy marks for missing backward
+neighborhoods of \cref{strip:profile} and the exterior marks
+of \cref{sec:unpaired}.
+There are \(O(t)\) local guide marks on either axis with these
+multiplicities.
+
+At dyadic length \(z\) choose a run of \(p\) consecutive integers
+in the central half of each bucket of length \(\lfloor z/24\rfloor\)
+as in \cref{strip:cuts}. Use literal runs for switches at
+\(z\ge100p^2\) and runs on the active static axis for middle
+cuts at \(z\ge100p\). Use the smaller-scale rules there as well.
+All positions of a switch run are prescribed, since its selected
+residue can depend on the translation. A middle cut uses the
+unique multiple of \(p\) in its run. At any scale the extra
+switch positions in an \(O(k)\) neighborhood number
+\(O(p(1+k/z))=O(k/R)\), even for \(z>k\).
+The tagged runs, uniform meshes and nominal endpoints satisfy
+the same bound. At each scale each segment endpoint has
+constantly many possible middle buckets. Prepare the endpoint
+to middle matrices by \cref{pre:hierarchy,wide:windows}, at
+\(\softO(k)\) apiece. The total is \(\softO(mk/R)\).
+
+We prove a total mark charge bounded, up to logarithms, by the
+sum of \(R^2(1+a_i+c_j)\) over dirty comparisons. This fits
+\cref{wide:primary-product}. Fix one comparison and scale.
+Use the following fixed representatives of endpoints.
+A pattern gap endpoint lies in a fixed tagged run and moves
+by at most \(p\). A text trim endpoint is within \(p\) of
+its primary run end. Include the literal endpoints and any
+fixed subdivision points. This gives \(O(1+a_i)\) and
+\(O(1+c_j)\) representatives. Keep the incident gap with a
+pattern endpoint, so its translation on that gap is fixed
+once \(s\) is given.
+
+As in \cref{strip:cuts}, associate a switch with the pattern
+and text endpoints defining its clearance. Associate a middle
+cut with the endpoints at an incident switch. This works since
+the segment contains a constant fraction of that clearance.
+For a whole unswitched comparison use the ends of the common
+physical pattern interval and text crop, since then \(z\asymp u\).
+These representatives stay fixed across all requests. Cuts paid
+densely above can be omitted. For a
+physical center \(c\), the cut \(v\) and its projection \(v+c\)
+are within \(O(z+w)\) of the respective representatives.
+An endpoint accounts for constantly many cuts of a given kind
+per center. The center satisfies \(c=s+O(k)\).
+
+For a mark and an opposing representative to contribute, their
+offset must therefore be within \(O(z+U+k)\) of \(s\).
+For \(z=O(U)\) there are \(O(1+U/d)\) relevant centers across
+all origins, by pitch and bounded overlap. This gives the desired
+\(O(\lambda(1+U/d))\) per mark and opposing representative.
+For larger \(z\) use the following weights on intervals of
+candidate run starts. Minimize their sum in each bucket over all
+comparisons using it.
+
+\begin{enumerate}
+\item For a pattern mark \(x\) and an origin \(s\), use \(x\) on
+the literal axis or its image on the transported axis. In the
+latter case a mark near the middle lies inside the incident
+clean gap, as the middle is \(\Omega(z)\) from both ends.
+There are constantly many candidate buckets near this position.
+In each, the fraction of run starts putting any part of the
+run within \(O(U)\) of it is \(O(U/z)\). Give this interval
+weight proportional to
+\[
+  \lambda(1+\min(k,z)/d)
+\]
+times the number of text representatives within \(O(k+z)\)
+of \(x+s\). Indeed, for each representative the allowed center
+interval has length both \(O(k)\) and \(O(z)\).
+A fixed representative qualifies at \(O(1+z/k)\) origins.
+Its total average contribution is at most
+\[
+ O\left(\lambda\,\frac Uz(1+z/k)(1+\min(k,z)/d)\right)
+       =O\big(\lambda(1+U/d)\big),
+\]
+using \(d=O(k)\) when \(z>k\).
+
+\item For a text mark \(y\), fix the opposing pattern endpoint
+and the origin. There are constantly many possible buckets near
+the endpoint or its translate, since the incident clean gap
+fixes the translation. After choosing the runs, all possible
+physical cuts in one such run have diameter \(O(p)\). Hence
+\(O(1+\min(U,k)/d)\) centers can put that cut near \(y\) on
+the text. When \(z=O(k+U)\), multiply by \(O(1+U/k)\)
+possible origins. This gives the desired bound directly.
+
+For \(z\) larger than a sufficiently large multiple of \(k+U\),
+a literal run must come within \(O(k+U)\) of \(y-s\), or an
+image run within \(O(k+U)\) of \(y\) in the static coordinates,
+by the primary drift. Give these intervals of run starts weight
+proportional to \(\lambda(1+\min(U,k)/d)\) times the number of
+pattern representatives within \(O(k+z)\) of \(y-s\).
+For one representative the average over the candidate positions
+summed over the origins is at most
+\[
+ O\left(\lambda\,\frac{k+U}{z}(1+z/k)(1+\min(U,k)/d)\right)
+        =O\big(\lambda(1+U/d)\big).
+\]
+\end{enumerate}
+
+Each minimum is at most the corresponding average. Multiplying
+by the number of marks proves the aggregate charge. Round
+weights up within a constant factor. The counts in the weights
+use sorted endpoint lists, so only \(O(t)\) interval updates
+per request and scale are needed. Sweep the sorted interval
+ends as in \cref{strip:cuts}. The cuts are chosen before the
+scores, and the bound holds for every subset of visited centers.
+
+\paragraph{Remaining ordinary costs.}
+At \(u\ge k\) the sum of factor counts is \(O(Mk)\) at a
+scale by summing \(1+a_i\) for each origin. Listing both packet
+lists also fits this bound, since for fixed \(s\) the translated
+intervals have bounded overlap. Thus the listing, weight updates
+and length costs are \(\softO((R+k/R)Mk)=\softO(T_*)\).
+Below \(k\) there are constantly many origins per pair. The
+linear counts times \(R\) fit \cref{wide:primary-product},
+and the length charge is \(O((u/R)(m/u)k)=O(T_*)\).
+These are the length bounds of \cref{loc:centers} with span
+\(O(\min(u,k))\) per request. In particular at \(q>tR\)
+even dense strips at pitch \(q\) fit that charge. For the
+sparse outcome the \(O(t)\) strips over the whole comparison
+cost \(\softO(t^2\mu)\) apart from the separate charges.
+
+\subsection{Seams on a Repeated Grid}\label{wide:primary-seams}
+
+It remains to justify the local cases \(C_0\mu<q\le G\).
+Use the canonical guides of \cref{seam:canonical} and the
+ordinary strip for \(r\ge G\mu/q\), as in \cref{loc:periods}.
+When \(q^2\ge c_*t\), use \cref{loc:isolated,unpaired:transfer}.
+The exclusions, short-length exit and kernel preparations apply
+once to the common physical comparison. The exterior search
+uses the submitted weights, and the restricted strips use the
+shared cuts just proved.
+
+Now take \(q^2<c_*t\), and set
+\[
+ L=1+G\mu/q,\qquad Z=C_Z(R+t),\qquad
+ E=C_E\mu(R+Gq).
+\]
+Choose the constants in the order of \cref{seam:section},
+and finally take \(c_*\) sufficiently small. The length here
+is only \(u\gtrsim R^2\). This suffices because
+\[
+ (t+\mu)q=O(R^{3/2}),\qquad
+ E=O(R\mu)+O(c_* R^2/C_0).
+\]
+Thus the required multiple of \(E\) fits at both ends.
+Use \cref{loc:select} separately on its constantly many ranges
+of centers with a common interior point. Its end exclusions cost
+\(O(E(1+t/q)\mu)=O(R^2\mu^2)\). The failure count, remaining
+exclusions and discards there use only the room for these
+reserves and \(u\gg H+t\). Generate the opposing mark pairs once
+on the two physical guides by their offset differences. Each
+pair contributes to constantly many centers. Use ordered searches
+to find the origins at those centers, of bounded multiplicity.
+In particular \(\sum b_*=O(Lt)\) and \(\sum w_*=O(t^2)\)
+in \cref{port:pair-counts} hold across the origins.
+
+\paragraph{Available cuts.}
+Transport the fixed cheaper primary side. Use the same physical
+interval and its primary script over all the requests in this
+comparison. For transported text use the viable span with the
+additional pure margins from \cref{seam:selection}. Before adding
+\(\tau\) or \(-\tau\), split the transported axis at its
+\(O(\mu)\) primary edits and ends. In particular a run extends
+unchanged across any number of static neighborhoods.
+
+Use separate grids by scale, sign, transported axis and dyadic
+classes of \(\mu,q\). Partition a length \(b_0\) on the image
+axis into cells of comparable length \(Z\) and repeat it.
+For every use of a cell require clean coverage with the margins
+of \cref{seam:selection}. Test the three unsuitability conditions
+there, including all wrong-direction edits. Their total length
+on the two axes is
+\[
+ O(t+Lq^2+t\mu q+tq)=O(R\mu q)
+\]
+by \cref{seam:bad-length}. A use passes if nine tenths of the
+middle third is suitable. Collect passing uses \emph{modulo}
+\(b_0\). Two such uses have a common suitable position after
+translation. Their primary reference letters coincide throughout
+the cell, since \(q_0\mid b_0\). The avoidance of nearby edits
+provides a common exact run of twice the larger local period,
+so the normalized local words agree by primitivity. Choose one
+passing use, round a suitable point forward to phase zero as
+in \cref{seam:selection}, and repeat this cut on every turn.
+
+Use the repeated cut in every cleanly covered copy for the
+same normalized word, even if its own fraction test failed.
+The light guard of the chosen use has fewer than \(q/100\)
+edits. Apply \cref{seam:canonical} on the common physical
+letters, trimming \(10q^2\) at either end. The remaining
+guard is still wider than the joining and heavy-block tests
+by the choice of constants. It has no wrong-direction edit,
+is unmarked at the cut, and has \(O(1+q/\mu)\) marks within
+\(10q^2\). This proves the guard and separation from joined
+intervals even with different local block boundaries.
+
+We may list all intersected cells on the unshifted runs.
+Summing \(1+u/R\) per comparison costs at most
+\(O(k^2+(m/u)ku/R)=O(T_*)\) per scale, using \(O(m/u)\)
+text cells and \(O(k)\) pattern nodes. The \(O(t+\mu)\)
+additional edit and run records per comparison fit
+\cref{wide:primary-product}. Sort the normalized words,
+cell residues and suitability intervals as in \cref{seam:selection}.
+There is at most one chosen cut per cell in the class, so all
+words together need \(O(1+k/Z)\) repeated cuts per neighborhood.
+
+\paragraph{Run extremes and exclusions.}
+In each clean run use the interval between the extreme available
+cuts, if it has positive length. These extremes are fixed physically
+independently of the translation. A missing interior cell must
+have failed its fraction test. Cover it and its margin by the
+physical bins containing a constant fraction of unsuitable
+positions in their enlargements, with neighboring bins as in
+Step~3 of \cref{seam:selection}. The total covered length is
+\(O(R\mu q)\) by bounded overlap. The remaining missing pieces,
+including isolated cuts in discarded runs, lie within \(O(Z)\)
+of the \(O(\mu)\) primary edits and ends or the covered bins.
+Take a guard at each pattern end as in Step~4 there.
+There is room since \(\mu Z+R\mu q=O(E)\), with the reserve
+constant chosen last among these lengths.
+
+For pattern transport choose these guards from the repeated
+cuts and truncate the retained intervals there before decomposing
+them. For text transport choose the exterior seams on the literal
+pattern alone, using the upper bound of the dyadic class of
+\(\mu\). This choice is common for the pattern interval, sign
+and classes. Indeed, the pattern guide depends only on the
+normalized word, and two candidate words agree by a common
+exact run since \(tq=o(u)\). Include the literal pattern ends
+and both exterior seams among opposing marks for text transport.
+
+Exclude centers bringing any opposing mark near the covered bins,
+primary edits, run ends or fixed extremes, with the margins of
+\cref{seam:selection}. Make this test once in physical coordinates
+using the local guides. Each tested interval of length \(v\ge t\)
+rules out \(O(v/t)\) centers per mark by pitch and drift.
+There are \(O(t)\) marks. The total base charge is
+\[
+ \softO\big((R\mu q+\mu Z)(1+t/q)\mu\big)
+       =\softO(R^2\mu^2).
+\]
+The remaining gaps therefore face a pure opposite throughout
+the required width. These tests also put the literal pattern
+seam windows strictly inside retained text intervals. If a
+word has no available cut, the same covering accounts for
+the entire affected portion. The reserve argument supplies
+the necessary pattern guards, and the test for the literal
+seams excludes a center missing its required text interval.
+
+\paragraph{A common dyadic grid on the image axis.}
+For each static presentation, parameter class and normalized word,
+use the repeated cut list of that word for all comparisons in the class.
+Use one shifted dyadic grid in the image coordinates. Decompose each
+translated interval between its extreme cuts into maximal grid intervals.
+For transported text decompose the entire viable span with its margins
+before clipping at the two literal pattern seams.
+
+Move each grid boundary to the greatest repeated cut at or before it.
+We use the resulting intervals as nodes and discard empty ones. The
+extremes are already repeated cuts, so the nodes still partition the
+same interval. Every moved boundary stays between those extremes and
+has its clean margin there. At each grid level the nodes have disjoint
+interiors across the whole presentation, since the predecessor map is
+nondecreasing. All uses of a grid interval obtain the same node. The
+periodic cut list can be continued beyond the physical axes for counting
+and predecessor queries, but only nodes inside the translated clean
+intervals are used. If the list is nonempty, its gaps are at most \(b_0\).
+
+Exclude centers that bring an opposing mark within a sufficiently large
+multiple of \(Z\) of a node boundary. For a fixed mark the image of such
+a boundary must lie in a fixed interval \(J\) of length \(O(k)\), by the
+primary drift and the nominal window. A grid interval of length \(h\) in
+the decomposition has both boundaries within \(O(h)\) of some translated
+extreme because its parent is not contained in the interval. Its moved
+boundaries are thus within \(O(h+b_0)\) of that extreme. For a fixed
+unshifted extreme, there are \(O(1+h/b_0)\) candidate origins at this level,
+since the translation has pitch \(b_0\). For \(h\le b_0\) this already gives
+a constant bound. For \(h>b_0\) a grid boundary must hit the interval
+obtained by extending \(J\) by \(b_0\) to the right. A uniform shift hits
+this interval with probability \(O(b_0/h)\). The expected number of tests
+is therefore constant per mark, extreme and level. Each test excludes
+\(O(1+Z/t)\) centers, so the total expected charge over comparisons is
+the sum of
+\[
+ \softO\big(t\mu(1+Z/t)(1+t/q)\mu\big)
+     =\softO(R^2\mu^2).
+\]
+
+Choose the shared shift deterministically. At each level \(h>b_0\),
+record the shifts modulo \(h\) that hit the extended \(J\), using
+the whole residue range if that interval has at least \(h\) positions.
+Weight the record by a bound for all \(O(1+h/b_0)\) candidate origins
+and their tests.
+There are \(\softO(t\mu)\) such records per comparison. Use levels up to
+a power of two greater than the finite image span. Sum the records of
+all comparisons using the same grid, then fix the low bits of the shift
+successively. At each bit choose the value with smaller weighted
+conditional expectation. Count consistent residues by division, splitting
+a wrapping interval in two. All probabilities use powers of two as
+denominators, so the comparison uses exact integers.
+
+For this shift, list the maximal grid intervals and use predecessor
+queries modulo \(b_0\) to obtain the nodes. This costs \(\softO(\mu)\)
+per request. Search the opposing mark lists in the \(O(k)\) neighborhoods
+of their boundaries, then test actual proximity in the local reference
+coordinates. The same weights bound the number of hits enumerated.
+
+For transported text the exterior windows now fall inside single
+nodes with room on both sides. Use the required suffix or prefix
+of a node, or the portion between both windows in one node.
+No new text seam is introduced. All seams of an origin are
+fixed before its scores arrive. They are \(\softO(\mu)\)
+in number, separated by \(\Omega(Z)\) on both axes with the
+required slack. The exclusions separate potential encounters
+from seams and give the pure opposite margins. This proves
+the geometry of \cref{port:geometry} for the surviving centers.
+
+\subsection{Fixed Portal Ends and Shared Distances}\label{wide:primary-distances}
+
+A seam can truncate a free piece differently in different
+requests. The cuts at the ends of the joined intervals must
+nevertheless be fixed on their own axes. We first specify these
+cuts and then describe the two kinds of distance queries.
+
+\paragraph{Portal lines.}
+Use the free buffers and the allowed end intervals of
+\cref{loc:select,seam:lines}, with all end motions included
+in the preceding tests. On a literal axis place the bins of
+length \(\Theta(q^2)\) absolutely. On a transported axis repeat
+them modulo \(b_0\), partitioning a turn into nearly equal
+lengths. This is possible with the required constants since
+\(q^2<c_*t\) and \(b_0\ge k\). In the unshifted coordinates
+of each end take a complete bin in its prescribed buffer with
+the clean primary margin of a sufficiently large multiple of
+\(q^2\). Choose its leftmost unmarked phase-zero point in the
+middle third. The lightness and exact-run argument of
+\cref{seam:lines} gives such a point. Any two uses of the same
+bin and normalized word agree on that middle third by
+\cref{seam:canonical}, applied on the common physical letters
+with the extra margins. For the image, the common letters
+follow from periodicity modulo \(b_0\). Thus the chosen physical
+end is independent of the translation and each bin with its
+word gives only one static line. If no clean choice is available,
+use an admissible local end in the buffer. A short joined interval
+with this obstruction is within \(O(t)\) of a primary edit or run
+end. An encounter there would violate its opposing-mark exclusion.
+The long-interval exclusion already forbids the other case.
+Such an end therefore needs no static portal line.
+
+To count the required lines, use tiles of length \(cR^2\)
+for a sufficiently small fixed \(c\). Each guide extends across
+at least four tiles in the stored coordinates. On the literal
+axis use the local guide. On the image compose it with the
+primary script of the entire transported interval, including
+the edits between requests. The cost is \(O(t+\mu)\), since
+each primary packet is one edit. The image loses at most
+\(O(\mu)\) letters. The text span used here contains a viable
+comparison of length \(u-O(t)\), and a range with no such
+comparison needs no portal calculation.
+
+For each tile group the uses by a neighboring tile covered
+on the left or on the right. Within a group the common neighbor
+contains a common exact run of twice the larger period for
+any two guides, because \((t+\mu)q=o(R^2)\). The normalized
+words therefore agree. Take a representative extending farthest
+into the tile from that neighbor. Every required portal cut
+is within \(O(q^2)\) of a representative edit, a representative
+endpoint or a tile end. Otherwise an exact representative run
+would cover the clean primary preimage of a sufficiently long
+neighborhood. By \cref{seam:canonical} the actual local guide
+would be exact past the mark required within \(O(q^2)\) of
+the end, a contradiction. This uses only the exact part of the
+representative, which need not itself be canonical. As in
+\cref{seam:coordinates}, each listed position accounts for
+constantly many bins. The bound per \(O(k)\) neighborhood is
+\[
+ O\big((1+k/R^2)(1+t+\mu)\big)=O(k/R).
+\]
+The repeated seams and the \(O(1+k/u)\) literal pattern
+exterior seams fit the same count. List the used ends by
+translating their unshifted lists, then sort by word and
+coordinate. There are \(O(t+\mu)\) records per request before
+the dyadic decompositions, since selected blocks contain or
+neighbor marks with bounded multiplicity. These listings fit
+the bounds of \cref{wide:primary-strips}.
+
+\paragraph{Pure comparisons and kernel ranges.}
+The gaps between retained runs, the two pattern exteriors,
+and the kernel intervals inside joined intervals are now
+fixed on their physical axes, before subdividing into nodes. For each gap and exterior the entire opposite portion
+is pure for every center using it. Recover the local reference
+coordinates of the moving endpoints by predecessor queries on
+the guide edits. Translate the pure word by the local center,
+a whole number of periods of \(Q\), with the sign appropriate
+to its axis. The endpoints then differ by \(O(t)\) from the
+nominal reference endpoints of the fixed piece. The raw entry
+is exactly the entry of \cref{seam:pure} with \(W=t\),
+including off-phase endpoints. Restore the adjustment in
+physical coordinates. This step uses the local period, even
+when the primary translation is not divisible by \(q\).
+
+Choose the kernel ends inside the fixed free buffers as in
+\cref{port:portal-lists}. Each kernel is used whole or omitted,
+since a seam avoids joined intervals, and each moving exterior
+window lies in a pure portion of the opposite axis. Prepare
+the allowed whole-period durations within \(O(t)\) letters of
+nominal by \cref{seam:pure}. The duration bound in
+\cref{port:sweep} and the restricted sweep following it
+preserves a minimum on these domains. The \(O(L)\) kernels
+have total length \(O(Lq^2)\). Gaps and exteriors have total
+length \(O(R\mu q+\mu Z+E)\), and all these pieces together
+have \(O(t)\) guide edits by bounded overlap. The pure tables
+and the following prefix data therefore cost once per comparison
+\[
+ \softO\big(t^2+Lt+\mu Z+E+Lq^2+L(t/q+q)\big)
+      =\softO(R^2\mu^2).
+\]
+
+Keep the kernels in physical order on each axis. The prefix sums of
+intercepts in \cref{dur:fixed} take \(\softO(q)\) time per kernel once
+its entries are available. For any contiguous sublist on each axis
+they give one common-duration entry in polylogarithmic time or a full
+envelope transfer in \(\softO(q)\) time.
+
+The first and last kernels used on either axis are found by
+ordered searches at the actual ends. Partial free pieces change
+only the nominal translation, obtained from the two reference
+coordinates. In particular clipping a text node at a literal
+pattern seam never entails rebuilding its list. In a restricted
+sweep enumerate the kernels of the active regions only and
+use one range convolution per intervening gap. In the case
+without pairs use single entries for the entire middle,
+without scanning the seams in the good case.
+
+\paragraph{Queries from incoming seams.}
+On short nodes use the two crops of \cref{lem:static-seams}.
+With the incoming cut on the transported axis, a prescribed
+parallel line belongs to at most two nonempty nodes per word and
+grid level, including endpoint ties. Prepare its prefix against
+the full opposite window for \(\softO(k)\). For a perpendicular
+line in a node whose actual length is \(h=O(k)\), crop against a
+suffix of length \(O(h)\) ending at that line. It covers the actual
+sites because \(h=\Omega(Z)\) and the offset variation is
+\(O(t)\). For one line and word the lengths of such nodes
+meeting its \(O(k)\) neighborhood sum to \(O(k)\) per level
+by disjoint interiors. With long nodes, only constantly many
+of length \(\Omega(k)\) can meet this neighborhood per level.
+Use \cref{wide:windows,wide:layers} at \(\softO(k)\) per
+incoming cut and prescribed line, including outgoing seams.
+
+For an incoming literal pattern seam inside a text node,
+use Step~2 of \cref{lem:static-seams} when \(u\le k\).
+For \(u>k\) prepare both sweeps to the prescribed lines within
+\(O(u)\) of that pattern cut. Include the terminal pattern
+seam when both are inside one node. The pattern intervals
+at a scale have bounded overlap after constant enlargement,
+and each has just one initial literal seam in the class.
+Each line again costs \(\softO(k)\) in total. Sorted lists by
+word and coordinate enumerate the required incidences.
+The line count gives \(\softO(k^2/R)\) per neighborhood and
+\(\softO(T_*)\) in all.
+
+For clarity, these queries must preserve the exact scores at
+the actual targets of the level searches as well as the portals.
+Both endpoints lie in one local strip of width \(O(t)\).
+For ordered endpoints the two restricted guides followed by
+phase and length corrections of \(O(t)\) give a path of cost
+\(O(t)\), since each guide costs \(O(t)\) and \(q\le t\).
+A shortest path stays within the checkpoint margins by drift.
+Incomparable pairs have Manhattan distance \(O(t)\) and use
+the initial local crop, skipping a first checkpoint too close
+to the incoming window. The perpendicular lines are strictly
+beyond the sites by the seam separation. Thus the complete
+layers of \cref{wide:layers} justify the weighted searches,
+including deletions, and the actual answers are exact.
+On a partially used clean node the unrestricted static
+distance for ordered endpoints uses only the letters between
+them, so the extra crop margins preserve safety.
+
+\rswideprimary*
+
+\begin{proof}[Proof of \cref{wide:primary-result}]
+At centers without an opposing pair use \cref{unpaired:transfer}
+with the cuts of \cref{wide:primary-strips}. At the remaining
+centers use \cref{port:local} with the geometry and queries just
+constructed. There are \(\softO(\mu)\) factors per request and
+\(O(1+q/\mu)\) marks near each seam, giving the original
+\(\softO(1+r)\) search cost per call beyond sites and probes. The
+paired sweeps over all origins of a comparison cost
+\[
+ \softO\big(\mu qLt+t^2\big)=\softO(R^2\mu^2)
+\]
+by \cref{port:pair-counts} and the bounded visits to each
+center. Together with the ordinary, isolated and short-period
+cases this supplies the guarantee of \cref{loc:request}.
+All shared and repeated weighted preparations fit
+\cref{wide:primary-product} or the separate mark, pair,
+leaf and static bounds above.
+
+Use the crossing induction of \cref{grid:section} in the
+common leaf order. Every required witness is covered by a
+translation, and every candidate is safe by the guarded
+row update and the actual physical endpoints. Taking the
+minimum over translations and reversing the endpoints gives
+the stated capped scores. The logarithmically many lengths,
+classes and search depths leave the time \(\softO(T_*)\).
+\end{proof}

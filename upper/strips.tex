@@ -1,0 +1,528 @@
+\section{Ordinary Transfers in Periodic Strips}
+\label{strip:section}
+
+The ordinary transfer of \cref{outer:ordinary} can read all entries
+of a narrow boundary. A periodic comparison usually needs fewer
+entries. We describe the scores between consecutive in-phase columns,
+then choose the stored cuts so that few guide edits affect them.
+This gives the ordinary calculation for the periodic centers in
+\cref{loc:centers}.
+
+Fix $t=G$ and guides of total cost $O(t)$ to a common primitive
+word of length $q$. Start with $w=G$ and use a strip of width $O(w)$.
+A center uses the assigned sources in its core, as in \cref{loc:centers}, and
+probes in its enlarged terminal interval. If $q$ is within a fixed
+multiple of the proposed width, increase $w$ to $\max(w,q)$ and
+use pitch $d\asymp q\lceil w/q\rceil$ or a physical grid of comparable
+pitch. The source core has width at most twice this widened width.
+We can therefore fix the cap constant $C_2$ below before choosing
+the fixed ratio that separates the two cases. At larger ratios use
+the eligible centers of \cref{loc:centers} at pitch $d=q$ and guides
+of cost $O(w)$. Such a strip has width $O(w)$ and a single eligible
+reference offset. Let
+\begin{equation}
+ \lambda=1+w/q,\qquad
+ U=C_1\bigl(R+w+q\min(q,w)\bigr).
+ \label{strip:parameters}
+\end{equation}
+The constant $C_1$ is sufficiently large, and enlargements by
+fixed factors in this section are included in its choice. In
+particular,
+\begin{equation}
+ \lambda(1+U/d)=O(t+R/q).
+ \label{strip:coefficient}
+\end{equation}
+Indeed, $d=\Omega(\max(w,q))$ and $\lambda/d=O(1/q)$ in both ranges.
+For the calls with $q>G$, we use this routine only when $q\le tR$.
+Thus $d=O(k)$ and $t=G\le R$ throughout.
+In both cases $w=\Theta(G)$ and the local phases come from the guides.
+
+\subsection{Scores at an Internal Cut}
+\label{strip:profiles}
+
+Subtract the smallest input weight of the core. Extend the supplied
+scores by unit cones and cap them at $H=C_2w$, using a sufficiently
+large fixed $C_2$. The supplied weights in the core have spread $O(w)$. In the grid
+this follows from the width of the adjusted cells used for the strip.
+The cap keeps every required forward witness. Every subcap path
+is within $O(w)$ of the center by the length bound, including any
+initial unit-cone move. Use a strip larger than this support, with
+enough margin for the brackets below. As in \cref{pre:clip}, a
+score obtained by a cone extension or an augmented boundary
+matrix remains a feasible estimate. In this calculation each
+strip has a constant cap. At its ends use the prescribed input
+lists and the requested probes only, and restore the subtracted
+weight after discarding capped values.
+
+Record the guide edits at their physical coordinates, counting
+zero-width edits as well. Also mark the endpoints of guide intervals
+used in the comparison. Coincident endpoint and edit occurrences
+are counted with multiplicity. At a horizontal cut at row $i$, define
+$e_i$ to count marks within $O(U)$ of $i$ on the pattern and of
+$i+\delta$ on the text, where $\delta$ is the physical center.
+Include $\min(q,w)$ dummy marks at a string's beginning if a
+backward neighborhood might pass that beginning. These are one
+fixed set of dummy marks at the ends of the words, counted in
+the same $O(U)$ proximity test as the guide edits. All marks
+have total multiplicity $O(t)$ on each axis. A strip lacking
+room at a crop boundary may instead use a dense transfer. The
+centers within its necessary $O(w)$ side margin have bounded
+multiplicity per nominal request.
+
+\begin{lemma}[Describing Scores Through a Periodic Strip]
+\label{strip:profile}
+On a horizontal cut with both guide neighborhoods available, the
+capped score vector on its strip has a description of
+$O(\lambda(1+e_i))$ affine pieces of slopes $-1,1$ and
+singletons, omitting intervals at the cap. The same bound holds
+when missing backward neighborhoods are charged by the dummy marks.
+Given boundary queries for the new row, it can be recovered in
+time linear up to logarithms in its input description size and this
+bound. If just selected output positions are needed, their count
+can replace the size of the new description.
+\end{lemma}
+
+\begin{proof}
+\emph{The local periodic words.}
+For a relevant cut, take the preceding $C_3q^2$ positions on
+each axis when $q=O(w)$, allowing $O(w+q)$ extra positions at
+the ends. For larger $q$ take the preceding $C_3qw$ positions
+and the $O(w)$ strip margin. In both cases the neighborhood
+fits the radius $U$. Choose $C_3$ sufficiently large. On
+each axis compare its neighborhood with an ideal interval of the
+same length, of period $q$, whose phase is fixed at the right
+endpoint by a chosen lift of the guide. The difference between
+the guide coordinate and the corresponding ideal coordinate at
+any earlier position in this neighborhood is $O(e_i)$. This
+follows by counting the edits between the two positions. A
+subfragment of the neighborhood is within $O(e_i)$ edits of its
+corresponding ideal interval, by restricting the guide and
+adjusting its reference endpoints by the two coordinate errors.
+If the backward neighborhoods are missing, the dense
+description of size $O(w)$ fits the bound by the dummy marks.
+The bound also permits using a dense description for
+$q=O(w)$ if $e_i\ge c q$ for a fixed sufficiently small $c>0$.
+
+\emph{Brackets when $q=O(w)$.}
+Write $F(j)$ for the capped score at column $j$ of this cut.
+Bracket each relevant column by consecutive columns $a,b$
+whose ideal ending phases agree with the phase on the
+pattern cut. Include whole brackets, using the strip margins.
+Known capped values outside the support are allowed as endpoints.
+There are $O(\lambda)$ brackets. We prove that, for
+$j\in\fragmentcc{a}{b}$,
+\begin{equation}
+  \min(H,g(j)-C_4 e_i)\le F(j)\le\min(H,g(j)),
+  \qquad
+  g(j)=\min(F(a)+j-a,F(b)+b-j).
+  \label{strip:cones}
+\end{equation}
+Unit boundary moves give the upper bound. For the lower bound,
+use a rectangle ending at this bracket with \(q^2\) preceding
+rows and \(q^2\) columns before \(a\). Take the induced uncapped
+raw weights on its top and left. Measure the backward margin
+from the input or the last restriction, whichever is later. Intervening
+ordinary cuts do not exclude any subcap walk, by the strip
+padding. By \cref{pre:monge} and the initial cones, a subcap
+winner can be taken forward. A site to the right of the target
+can first move back to its column and then advance vertically.
+Such a path enters through the top or left, and every augmented
+continuation is feasible. Thus clipping this local minimum
+at \(H\) gives the true capped profile. If there are no finite
+sources, the profile is identically capped.
+
+Replace both words in the rectangle by the equal-length ideal
+words, keeping all weights and positions. Every ordered distance
+changes by \(O(e_i)\) by the subfragment estimate. Manhattan
+distances are unchanged. The ideal rectangle satisfies
+\cref{pre:bracket} with zero edits, so its raw profile equals
+its two endpoint cones. Both the minimum and the smaller cone
+change by \(O(e_i)\) on returning to the physical words. Clipping
+commutes with extending the endpoint cones and clipping again.
+This proves \cref{strip:cones}.
+
+\emph{One column when \(q\) is large.}
+Now the drift of the two guides and the width of the support
+leave just one relevant in-phase column \(z\) within \(O(w)\)
+of the center. Trace back \(C_3qw\) positions on one axis.
+The \(O(w)\) edits of the subcap path and the two guides must
+leave \(q\) consecutive common matches. Primitivity forces equal
+phases there. At such a vertex with column \(y\) and \(h\) rows
+left, \(y+h=z+O(e_i)\) by the ideal-coordinate estimate.
+Its suffix costs at least \(|j-y-h|\), whereas reaching \(z\)
+costs \(O(e_i)\) by aligning the two ideal fragments in phase
+and paying for their endpoint errors. If \(z\le y\), the Manhattan
+cost \(h+y-z\) already suffices. This proves \cref{strip:cones}
+with the single cone \(F(z)+|j-z|\). For both period ranges
+dummy marks pay the dense cost near an initial boundary.
+
+\emph{Recovery from the bounds.}
+On either side of the peak of $g$ in \cref{strip:cones}, the
+function $g$ has unit slope. Where $g\le H$, its integer
+deficit from $F$ is monotone and has range $O(e_i)$, by the
+Lipschitz bound for $F$. Thus only $O(1+e_i)$ pieces are
+needed there. Where $g>H+C_4e_i$ the score is capped.
+The remaining intervals have total length $O(1+e_i)$ per
+bracket. This proves the description bound. Query the bracket
+endpoints, then bisect on the linear parts until the values at
+the endpoints force unit slope or the interval is a single
+step. Each continuing interval contains a break. Read the
+short transition intervals densely. In one batch of the
+search use the cheapest raw endpoint of every input piece as
+a representative, after restricting it to the relevant side
+interval. The unit bound on endpoint distances makes that
+endpoint sufficient. Apply \cref{pre:monge} to the sorted lists.
+There are only logarithmically many batches. With prescribed
+output probes we query just those positions.
+\end{proof}
+
+We will also use a version that keeps only prescribed in-phase
+positions at certain cuts. A cut is eligible for this restriction
+when its $O(w)$ strip has a clean two-sided buffer of length
+a sufficiently large multiple of $q^2+w$ in both words.
+This version is used only for $q\le w$, so the mark test of
+\cref{strip:parameters}, with suitable constants, detects eligibility.
+At a restricted cut retain its specified in-phase positions and
+take the unit-cone extension of their scores before continuing.
+It suffices that at each such cut the restarted profile retains
+the winning prefix score at its crossing, possibly by a horizontal
+move from a retained position. Induction over the cuts then preserves
+the witness value. Every finite candidate follows a feasible
+augmented walk.
+
+Suppose a subsequent ordinary cut is close enough to the last
+restricted cut that the backwards proof of \cref{strip:profile}
+would pass it. The entire intervening strip is then inside
+the clean buffer. From each retained rail position, match on its
+rail to the next cut and move horizontally to the target.
+The length bound gives equality with the unit cone centered
+at that rail's new column. The output is the minimum of these
+cones and the cap. It has $O(\lambda)$ pieces, since the
+retained positions are spaced by $q$. For farther cuts use
+\cref{strip:profile} starting at the last restriction. The application in
+\cref{sec:unpaired} will verify the prefix condition.
+
+\subsection{Using the Static Matrices at Horizontal Cuts}
+\label{strip:partition}
+
+Consider one slab in one nominal request, or one individual cell.
+Use the pattern patches and explicit text pieces of \cref{outer:pairs}
+in the pattern-transported orientation. We describe a partition into
+horizontal strips whose boundary queries use one or two stored
+rectangles, except for opposing pairs. The factor count is bounded
+by the shorter list of patches or text pieces, even though all
+cuts are horizontal.
+
+Project an explicit text piece onto the pattern axis by subtracting
+the center's physical offset and enlarging it by the strip radius
+$O(w)$. Include the projection of a zero-width break. Both
+sequences of endpoints are sorted. Process a pattern patch densely
+if it meets a projected piece. Use the paired matrices at its
+explicit intersections and the stored factors elsewhere in the
+patch. Consider next an exact gap of the pattern between patches.
+If it meets any projected pieces, let $l,h$ be the extreme
+coordinates of their union inside the gap. Use $(X',Y)$ on a
+subinterval containing $\fragmentcc{l}{h}$. Extend it on each
+side into the corresponding clearance, the distance from that
+extreme point to the end of the gap. If the clearance is large
+enough to contain many simultaneous mesh points, choose the
+endpoint from its middle third. If the clearance is
+$O(R^2)$, use the gap endpoint and charge its dense profile
+to the adjacent patch and the projected piece. Finally merge
+the remaining intervals into maximal stretches. On each, the
+whole strip lies in one exact run of the text presentation.
+Use $(X,Y')$ there. Pattern external cuts stay at their literal
+positions on the prescribed grids. \Cref{strip:figure} shows
+the switches around two projected pieces.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=.72cm,font=\small]
+ \draw[color1,thick] (0,1.9)--(9.4,1.9);
+ \fill[color4!42] (1.45,1.72) rectangle (2.05,2.08);
+ \fill[color4!42] (7.4,1.72) rectangle (7.98,2.08);
+ \node[anchor=base west] at (.03,2.17) {Pattern};
+ \draw[color3,thick] (0,.8)--(9.4,.8);
+ \fill[color3!37] (4.38,.62) rectangle (5.06,.98);
+ \fill[color3!37] (5.68,.62) rectangle (6.36,.98);
+ \node[anchor=base west] at (.03,1.08) {Projected text};
+ \draw[color2,very thick] (3.15,-.2)--(6.88,-.2);
+ \draw[color2] (3.15,-.4)--(3.15,1.9) (6.88,-.4)--(6.88,1.9);
+ \draw[densely dashed,black!55] (4.38,.6)--(4.38,.05) (6.36,.6)--(6.36,.05);
+ \node[anchor=base] at (5.02,-.58) {Compare the pattern image with literal text};
+\end{tikzpicture}
+\caption{Between the two pattern patches, the image of the pattern covers
+the span of the projected text pieces. Each switch can move within its
+clearance. On either side of the switches the text is transported.}
+\label{strip:figure}
+\end{figure}
+
+Each dense charge at this step is due to an opposing pair within
+$O(R^2+w)$ along its projected axes. At a fixed strip it costs
+$O(w)$ per pair up to logarithms, since the dense strip through one
+patch is split against the explicit text pieces, with at most
+one more exact run for each such piece. A charged endpoint may
+also pay for one extra dense cut in an adjacent segment. The
+pair and its endpoints arise at $O(1+R^2/d)$ centers, giving
+$O(R^2)$ total by $w\le O(R^2)$ and $d=\Omega(w)$.
+This rule applies also to the short-clearance switches.
+A comparison with fewer than constantly many usable columns or
+with no margin at a crop end can use the dense bound of
+\cref{outer:ordinary}.
+
+For each used center, the partition takes
+$\softO(1+\min(a,b)+b_{\rm hit})$ time if the actual counts
+are $a,b$, where $b_{\rm hit}$ counts the charged incidences.
+If the patch list is shorter, search the projected text list
+for the hits in each patch and the extreme hits in each gap.
+If the text list is shorter, search the pattern list for the
+beginning of each projected piece and walk through intersected
+intervals. Each piece after the first gap requires crossing a
+patch, which is an incidence. Merge the remaining portions
+by their index ranges. This also bounds the number of segments
+before charged incidences. In a group, summing over the
+constituent slabs of one nominal request gives the actual
+ordinary factor count $V$, including slab interfaces.
+
+Within a remaining segment, one extra horizontal cut gives two
+matrix queries in the same static comparison. On the transported
+axis the translation is exact throughout the used strip, so its
+static distances are valid between the physical cuts. We prepare
+these middle cuts together with the switches.
+
+\subsection{Choosing the Cut Positions Before the Scores}
+\label{strip:cuts}
+
+We first fix the mandatory slab cuts, then trim the clean runs
+inside the resulting comparisons. Optional switches and middle
+cuts are chosen last. The guide marks and endpoint marks used
+in the following averages are fixed before any of these choices.
+In particular, multiple edits at the same coordinate contribute
+with their multiplicity.
+
+\paragraph{The meshes and the mandatory cuts.}
+Write $p_0=\lceil R\rceil$. Use the multiples of $p_0$ on each image
+axis. On each literal axis also store the tagged runs
+\[
+             \{jp_0^2,jp_0^2+1,\ldots,jp_0^2+p_0-1\},
+             \qquad j\in\mathbb Z .
+\]
+Keep the multiples of $p_0$ on the literal axes as well. If a
+literal exact run maps to its image by translation by $\xi$,
+exactly one position of each tagged run translates to an image
+multiple of $p_0$. For fixed $\xi$ the simultaneous points have
+pitch $p_0^2$. The tags on both axes allow either axis to be
+transported in \cref{outer:pairs}. On the opposite side in that
+definition use the uniform image submesh for the shorter trims.
+
+A mandatory slab switch is a literal multiple of $p_0$ in its
+slack interval of length $\Theta(k)$. Each use gives its pattern
+mark an interval of nearby candidate cuts, with weight
+$\lceil\lambda\rceil(1+\lceil k/d\rceil)$ for that use. The
+rounding changes the bound by at most a factor of two and keeps
+all sums integral. Minimize the total
+weighted count on the literal mesh by sweeping the interval
+endpoints, summing over all uses of the same cut. The weight pays
+for the $O(1+k/d)$ nominal centers of a use. A mark affects an
+$O(\min(1,U/k))$ fraction of the candidates, since $U\gtrsim p_0$.
+Its average contribution is therefore $O(\lambda(1+U/d))$.
+For a text mark the chosen position is fixed, and at most
+$O(1+U/d)$ centers put it near that position. Keep one
+physical cut across the two presentations. The images use their
+own translations from this cut. The exterior endpoints are fixed
+and use the input and probe work or the dummy marks.
+
+Now clip the two presentation scripts to the actual comparisons
+at the chosen mandatory cuts. On the opposite axis use the fixed
+nominal range enlarged to cover all centers of this request.
+The same list of pieces then serves every center, including when a
+projected endpoint moves. Keep the guide marks used in the
+proximity tests, including any marks near a clipped end. On the
+transported axis trim each clean run to its first and last simultaneous points
+\emph{strictly inside} the clipped run, using only the tagged
+runs for these trims. If it has fewer than two such points,
+include the whole run in the adjacent patches. Its length is then
+$O(p_0^2)$, so the patch size and count from \cref{outer:pairs} are
+unchanged. Keep the end patches at the mandatory and exterior
+cuts. Trim on the opposite axis in its uniform image mesh and
+keep the resulting short pieces. Count the endpoints, including
+zero-width breaks, in the opposing-pair calculation. The
+additional positions selected below do not change these trims
+or the order of the pieces.
+
+\paragraph{Candidates for optional cuts.}
+For each dyadic scale $z\ge 100p_0$, partition the relevant
+pattern axis into buckets of length $\lfloor z/24\rfloor$.
+Choose a run of $p_0$ consecutive integers wholly inside the
+central half of each bucket. Every interval of length in
+$[z,2z)$ contains a complete bucket in its middle third. Indeed
+the first bucket boundary at or after the start of the middle
+third is less than one bucket length away, and the complete
+bucket ends within two such lengths. Use this first bucket.
+The central half permits $\Theta(z)$ integer run starts,
+since the bucket length is at least $4p_0$.
+
+For a clearance at scale $z\ge100p_0^2$, put its switch at the
+unique cut of the selected literal run that translates to the
+uniform image mesh. Include all $p_0$ positions of these runs
+among the prescribed positions on the literal pattern axis.
+If a clearance is shorter, take its end on the exact gap
+and charge the resulting dense profile to its opposing pair
+as in \cref{strip:partition}. For a middle cut use the unique
+multiple of $p_0$ in the selected run on the active static axis.
+For $z<100p_0$ use a split of the balanced tree on mesh positions
+or an elementary interval. A dense charge at an endpoint also
+allows one dense middle cut.
+
+In a neighborhood the prescribed switches contribute
+$O(p_0\sum_z(1+k/z))=O(k/R)$ positions, with the sum over switch
+scales, since $z=O(k)$ and $p_0^3=O(k)$. The tagged runs and
+the uniform meshes have the same size bound. At each scale
+a segment endpoint has only constantly many candidate middle
+buckets at distance $O(z)$. Prepare its matrix to each such
+middle against the opposite neighborhood by \cref{outer:hierarchy}.
+Keep also the matrices to the ancestor splits at the smallest
+scales. Each of these crops costs $\softO(k)$.
+The total is $\softO(k^2/R)$ per neighborhood. The hierarchy
+is balanced by rank, so clustered prescribed cuts do not change
+this bound.
+
+\paragraph{Choosing the runs.}
+For one constituent slab request or individual cell let $a,b$
+be its actual packet counts. Include the two end pieces in the
+counts below. Associate a switch at scale $z$ with the pattern
+boundary and the opposing text endpoint at the two ends of its
+clearance. At physical center offset $c$, a cut $v$ and its
+opposite projection $v+c$ lie within $O(z+w)$ of those
+respective ends. The same association works at a middle cut
+incident to a switch, because its segment contains a constant
+fraction of the clearance. At a fixed scale a whole unswitched
+comparison uses its own endpoints and its centers span $O(z)$
+on the moving axis. An endpoint determines only constantly many
+cuts of a given kind at one center.
+
+For $z=O(U)$ charge a nearby mark directly to the opposing
+endpoint. The possible centers are within an interval of
+length $O(U)$ on their grid, so their number is
+$O(1+U/d)$. Including the factor $\lambda$, this gives
+\begin{equation}
+                 O\bigl(\lambda(1+U/d)\bigr)
+ \label{strip:mark-one}
+\end{equation}
+per mark and opposing endpoint.
+
+For larger $z$, put each pattern mark at its literal coordinate,
+or also at its image coordinate for an image middle. A mark that
+can be near such a middle lies strictly within the incident
+clean run, since the middle is $\Omega(z)$ from both segment
+ends. Its translation is therefore fixed. At most constantly
+many buckets are close to each coordinate. In each, a mark
+at $x$ gives weight
+\[
+                         (1+b)\lceil z/U\rceil
+\]
+to the interval of run starts placing the run within $O(U)$ of
+$x$. Take a minimum total weight over the starts by sweeping
+these intervals, including all requests that can use the bucket.
+A fraction $O((U+p_0)/z)=O(U/z)$ of the candidate starts is
+affected by each mark, so the minimum is at most the sum of
+the corresponding average weights. The common conversion factor is $O(R)$ because each
+opposing endpoint gives
+$O(1+z/d)$ centers, and $\lambda(1+z/d)=O(Rz/U)$ by
+\cref{strip:coefficient}.
+
+For a text mark instead fix the pattern boundary and the scale.
+There are constantly many possible buckets near that boundary
+or its translate. The incident run fixes the translation, so
+after selection each relevant cut lies in a fixed physical
+interval of diameter $p_0=O(U)$. That interval is close to the
+text mark at only $O(1+U/d)$ centers. This gives
+\cref{strip:mark-one} without using the pattern-mark average.
+
+There are $O(t)$ marks on each axis with the dummy ends included.
+The total over the shared choices is therefore at most the sum
+of $\softO(Rt(1+a+b))$ per use, including both presentations when
+needed. The weighted sweeps use $O(t)$ interval records per use
+and scale and the lists of occupied buckets. For a group sum
+the per-slab charges, even when its length exceeds $NR$.
+Writing $a_0,b_0$ for the enlarged slab counts, this is
+$\softO(Rt(1+a_0+b_0))$ per constituent slab request.
+At a fixed tree depth each slab belongs to only one group per
+origin up to the fixed crop variants. In particular this
+account does not require the group factor count to be $O(R)$.
+
+\subsection{Cost of the Ordinary Periodic Operation}
+\label{strip:cost}
+
+The sparse boundary descriptions and the selected cuts now
+give the ordinary transfer at each needed center. Keeping
+fewer sites at eligible cuts uses the same preparations.
+
+\begin{lemma}[Ordinary Periodic Strip Transfer]
+\label{strip:ordinary}
+Use the periodic guides and the centers of \cref{loc:centers}
+with the width $w=\Theta(G)$ specified above.
+For any selected subset of the prepared centers,
+the ordinary transfer is sound and preserves every required
+forward path of raw cost at most $w$ from the assigned
+core to its probes. Its base time is $\softO(\lambda V)$
+per center, where $V$ is the ordinary factor count before
+opposing pairs. In a retained group or individual cell
+we may use $O(\fp)$ for $V$ when its factor allowance is $\fp$.
+In addition it takes the input
+and probe work and the mark, matrix, and opposing-pair
+charges above.
+
+At an eligible clean cut one may require the path to visit
+a supplied list of retained in-phase positions, allowing a boundary
+move back to the crossing. This preserves a winner whenever the
+restarted cones retain its prefix at each such cut. Apart from
+the same separate charges, the base cost at that center
+is then $\softO(V)$ plus the total number of retained
+positions over its cuts. At any other ordinary internal cut
+use the full profile and charge its base term to the
+nearby mark or endpoint that prevented restriction.
+\end{lemma}
+
+\begin{proof}
+Restrict the source pieces to their assigned core and use
+unit cones, as above. At one scale the cores are disjoint,
+and each probe uses only constantly many centers. Splitting
+the pieces by the core boundaries costs their original size
+plus the number of used centers up to logarithms. A piece
+of the cone extension can use either unit slope, and the
+center normalizations ensure that every required path fits
+inside the strip and below its constant cap.
+
+Use the partition of \cref{strip:partition} and the extra cuts
+of \cref{strip:cuts}. The dense operations cost
+$\softO(R^2)$ per opposing pair summed over centers, as
+shown in \cref{strip:partition}. At any other cut use
+\cref{strip:profile}. Each contributes the base
+$O(\lambda)$ and $O(\lambda)$ per nearby mark. The choice
+of cuts bounds the total mark contribution even for the
+selected subset. Batched Monge searches on the matrices
+take time proportional to the descriptions and the
+desired probes, up to logarithms. The constantly many
+centers with insufficient strip margins at a crop end can
+use the dense exception of \cref{outer:ordinary}, charged
+$\softO(wV)$ apart from opposing pairs. This costs
+$\softO(tV)$ and is charged to the separate boundary work.
+
+With rail restrictions, evaluate only the prescribed
+positions at each eligible cut, using the same matrices.
+The cone rule after that cut preserves the indicated prefix scores
+by the preceding induction.
+At a subsequent ordinary cut either \cref{strip:profile}
+applies from this new boundary or the intervening
+comparison is pure by the clean buffer, as established
+after that lemma. The cost of querying the restricted
+sites is linear in their number up to logarithms. An
+unrestricted nondense cut that fails the clean-buffer test
+has a nearby mark, including an endpoint of a guide
+interval if needed. Its whole description then fits its
+mark charge. Partition enumeration costs $\softO(V)$,
+and dense incidence charges remain the same. A center
+with no retained site where one is required can be
+omitted in this restricted calculation.
+\end{proof}

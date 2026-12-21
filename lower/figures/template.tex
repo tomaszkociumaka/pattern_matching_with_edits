@@ -1,0 +1,67 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, line join=round,
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  row/.style={draw=black!50, line width=.5pt, fill=black!3},
+  src/.style={draw=lbrecall!85!black, fill=lbrecall!18, line width=.5pt},
+  tgt/.style={draw=lbstd!85!black, fill=lbstd!18, line width=.5pt},
+  filler/.style={draw=black!60, fill=black!14, line width=.5pt},
+  heavy/.style={draw=lbmain!85!black, fill=lbmain!55, line width=.5pt},
+  omit/.style={draw=black!70, line width=.7pt},
+  brace/.style={decorate, decoration={brace, amplitude=4pt}, black!60, line width=.4pt}]
+% two rows
+\foreach \y/\name in {1.6/{active pattern row}, 0/{text row}} {
+  \draw[row] (0,\y) rectangle (16,\y+.45);
+  \node[anchor=east] at (-.15,\y+.22) {\name};}
+% head: slot 0, guards, pins
+\foreach \y in {1.6,0} {\draw[black!40] (.9,\y) -- (.9,\y+.45);}
+\node[font=\scriptsize, align=center] at (.45,2.55) {slots \(0\)--\(4{+}d\):\\ guards, pins};
+% source windows (layers 0,1, dots, 2d-1)
+\foreach \y in {1.6,0} {
+  \draw[src] (2.0,\y) rectangle (2.8,\y+.45);
+  \draw[src] (3.6,\y) rectangle (4.4,\y+.45);
+  \node at (5.0,\y+.22) {\(\cdots\)};
+  \draw[src] (5.6,\y) rectangle (6.4,\y+.45);
+  \draw[tgt] (7.6,\y) rectangle (8.6,\y+.45);
+  \draw[tgt] (9.2,\y) rectangle (9.8,\y+.45);
+  \node at (10.4,\y+.22) {\(\cdots\)};
+  \draw[tgt] (11.0,\y) rectangle (11.6,\y+.45);
+  \draw[filler] (12.6,\y) rectangle (16,\y+.45);}
+\node[font=\scriptsize] at (14.3,1.82) {fillers \(0,\dots,F-1\)};
+\node[font=\scriptsize] at (14.3,.22) {fillers \(0,\dots,F-1\)};
+% heavy slots in the pattern row
+\fill[heavy] (.05,1.6) rectangle (.2,2.05);
+\fill[heavy] (12.4,1.6) rectangle (12.55,2.05);
+\fill[heavy] (1.75,1.6) rectangle (1.9,2.05);
+\draw[heavy, fill=white, densely dashed] (2.9,1.6) rectangle (3.05,2.05);
+% omitted slots in the text row
+\foreach \x in {.35, 7.35} {\draw[omit] (\x,0) -- (\x+.15,.45) (\x+.15,0) -- (\x,.45);}
+\draw[omit, densely dashed] (8.7,0) -- (8.85,.45) (8.85,0) -- (8.7,.45);
+% labels above the pattern row
+\node[font=\scriptsize, text=lbmain!85!black, align=center] at (1.6,2.98) {heavy if\\ \(a[0]=1\)};
+\node[font=\scriptsize, text=lbmain!85!black, align=center] at (3.15,2.98) {else\\ here};
+\node[font=\scriptsize, text=lbmain!85!black] at (12.45,2.3) {heavy};
+% braces
+\draw[brace] (2.0,2.1) -- (2.8,2.1) node[midway, above=4pt, font=\scriptsize, text=lbrecall!85!black] {layer \(0\)};
+\draw[brace] (3.6,2.1) -- (4.4,2.1) node[midway, above=4pt, font=\scriptsize, text=lbrecall!85!black] {layer \(1\)};
+\draw[brace] (5.6,2.1) -- (6.4,2.1) node[midway, above=4pt, font=\scriptsize, text=lbrecall!85!black] {layer \(2d{-}1\)};
+\node[font=\scriptsize, text=lbrecall!85!black] at (5.0,3.55) {sources \(\sigma_{\ell,u}\), around \(M_\ell\)};
+\draw[brace] (8.6,-.05) -- (7.6,-.05) node[midway, below=4pt, font=\scriptsize, text=lbstd!85!black] {layer \(0\)};
+\draw[brace] (11.6,-.05) -- (11.0,-.05) node[midway, below=4pt, font=\scriptsize, text=lbstd!85!black] {layer \(2d{-}1\)};
+\node[font=\scriptsize, text=lbstd!85!black] at (9.6,-.95) {targets \(\theta_{\ell,v,h}\), around \(M_\ell+j_0K\)};
+\node[font=\scriptsize, align=center] at (.43,-.62) {guard\\ omitted};
+\node[font=\scriptsize, align=center] at (7.6,-1.45) {omitted if \(b[0]=1\), else after layer \(0\) (dashed)};
+% a cross
+\draw[-{Stealth[length=2mm]}, lbaccent, line width=1pt] (2.4,1.6) .. controls (3.4,.9) and (7.0,1.1) .. (8.1,.45);
+\node[text=lbaccent, fill=white, inner sep=1pt] at (5.4,1.05)
+  {cross: \(\theta_{0,v,h}-\sigma_{0,u}=\rho_{uD+v}+H_0+h-u\)};
+\end{tikzpicture}}
+\caption{Anatomy of a row, not to scale. Both strings use the same rich slots: pins, sources (blue), targets
+(green) and fillers (grey). An active pattern row makes slots \(0\), \(q-F-1\) and one slot per coordinate
+heavy (purple); the slot for coordinate \(z\) lies before layer \(2z\) if \(a[z]=1\) and after it otherwise. A
+text row omits its guard slot and one slot per coordinate (crosses), before the targets of layer \(2z\) if
+\(b[z]=1\) and after them otherwise. The only single-token embeddings between different rich slots are crosses
+from a source to a target of the same layer (orange).}
+\label{lb:fig:template}
+\end{figure}

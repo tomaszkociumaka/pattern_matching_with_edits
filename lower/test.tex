@@ -1,0 +1,203 @@
+\section{The Row Test}\label{lb:sec:test}
+
+This section proves \cref{lb:prop:test}. The statement concerns subsequence embeddings only, so by
+\cref{lb:cor:greedy} it suffices to follow the greedy embedding and count the text tokens that it consumes. We first
+isolate the three-state automaton that a test row implements, then locate all places where a pattern token can
+fit into a single text token, and finally follow the greedy embedding row by row.
+
+\subsection{The Automaton of a Test Row}
+
+\begin{lemma}\label{lb:lem:automaton}
+Let \(a,b,c,e\in\{0,1\}^d\) and \(\delta_0\in\{-1,0\}\). For \(z\in\fragmentco{0}{d}\), define
+\[
+\begin{aligned}
+ h_z&\coloneqq\delta_z+a[z]+b[z], & \mathrm{miss}_z&\coloneqq\iv{h_z=2\text{ and }c[z]e[z]=1}, &
+ \delta'_z&\coloneqq\delta_z+\mathrm{miss}_z,\\
+ && \mathrm{reset}_z&\coloneqq\iv{\delta'_z=2}, & \delta_{z+1}&\coloneqq\delta'_z-\mathrm{reset}_z.
+\end{aligned}
+\]
+Then \(\delta_z\in\{-1,0,1\}\) for all \(z\in\fragmentcc{0}{d}\), and the number of \emph{hits},
+\(\sum_{z<d}(1-\mathrm{miss}_z+\mathrm{reset}_z)\), equals \(d+\delta_0-\delta_d\). Moreover:
+\begin{enumerate}[label=(\alph*)]
+\item if \(\delta_0=-1\), then \(\delta_d=-1\);
+\item if \(\delta_0=0\), then \(\delta_d=0\) if \(a,b,c,e\) are orthogonal, and \(\delta_d=1\) otherwise.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The following table lists the transitions from each state \(\delta_z\in\{-1,0,1\}\); they keep the state in
+\(\{-1,0,1\}\).
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\(\delta_z\) & \(\mathrm{miss}_z=1\) exactly when & \(\delta_{z+1}\) after no miss & \(\delta_{z+1}\) after a miss\\
+\midrule
+\(-1\) & never, as \(h_z\le1\) & \(-1\) & ---\\
+\(0\) & \(a[z]=b[z]=c[z]=e[z]=1\) & \(0\) & \(1\)\\
+\(1\) & \(a[z]+b[z]=1\) and \(c[z]e[z]=1\) & \(1\) & \(1\), via \(\delta'_z=2\) and a reset\\
+\bottomrule
+\end{tabular}
+\end{center}
+A reset occurs only if \(\delta'_z=2\), that is, after a miss in state \(1\). Hence, starting from \(-1\), the state
+stays \(-1\), and starting from \(0\), it moves to \(1\) at the first coordinate where all four vectors have a
+\(1\) and stays there. Finally, \(\delta_{z+1}-\delta_z=\mathrm{miss}_z-\mathrm{reset}_z\) telescopes to
+\(\delta_d-\delta_0=\sum_z\mathrm{miss}_z-\sum_z\mathrm{reset}_z\), which gives the number of hits.
+\end{proof}
+
+In other words, starting from state \(0\), a test row scores \(d\) hits on an orthogonal quadruple and \(d-1\)
+hits otherwise; starting from state \(-1\), it always scores \(d\) hits. The main layer of coordinate \(z\) will
+realize the miss, and the reset layer will realize the reset.
+
+\subsection{Displacement}
+
+For the rest of this section, fix \(s\), \(\Delta\), \(f\) and \(f'\) as in \cref{lb:prop:test}. We number the tokens
+of \(\Tinf\) from \(0\), so that text row \(i'\) consists of the tokens \(\fragmentco{i'Q}{(i'+1)Q}\). If slot
+\(y'\) of text row \(i'\) is present, it is token \(i'Q+y'-o\), where \(o\) is the number of slots omitted in
+that row before \(y'\).
+
+\begin{definition}\label{lb:def:displacement}
+Consider a subsequence embedding that processes the pattern rows \(s,s+1,\dots\) token by token. When it is about
+to process slot \(y\) of pattern row \(s+j\) and the next unused text token is token \(\pi\), its
+\emph{displacement} is \(w\coloneqq\pi-(s+j+\Delta)Q-y\). We write \(w_j\) for the displacement at the start of
+row \(s+j\). The \emph{nominal} displacement is
+\[
+  \wbar_j\coloneqq jK-(d-1)\min(\max(j-j_0,0),D^2)\qquad(j\in\fragmentco{0}{J}).
+\]
+Row \(s+j\) is a \emph{test row} if \(j=j_0+t\) with \(t\in\fragmentco{0}{D^2}\); then \(\wbar_j=\rho_t\).
+\end{definition}
+
+A pattern token that consumes one text token leaves the displacement unchanged, whereas one that consumes two
+text tokens raises it by one. Passing from the end of row \(s+j\) (slot \(q\)) to the start of row \(s+j+1\)
+raises the displacement by \(q-Q=d+1\). Consecutive nominal displacements differ by \(K\), or by \(g\) if \(j\)
+is a test row. Since \(J-1\ge j_0+D^2\), we have
+\begin{equation}\label{lb:eq:wlast}
+  \wbar_{J-1}=(J-1)K-(d-1)D^2=Q+F+1-K.
+\end{equation}
+
+\subsection{Single-Token Embeddings}
+
+By \cref{lb:lem:onetwo,lb:lem:payloads}, an ordinary pattern token always fits into a single text token, a heavy one
+never does, and a rich one fits into a single text token only if that token is the identical rich token (an
+\emph{identity}) or the pair forms a cross. The next lemma excludes identities and pins down crosses.
+
+\begin{lemma}\label{lb:lem:single}
+Let \(j\in\fragmentco{0}{J}\), and suppose that the displacement at the start of row \(s+j\) is
+\(w_j\in\{\wbar_j-1,\wbar_j\}\), with \(w_j=\wbar_j\) if \(j\le j_0\). Apply the greedy rule of
+\cref{lb:cor:greedy} to row \(s+j\), up to its last slot if \(j\le J-2\) and up to its filler block if \(j=J-1\).
+\begin{enumerate}[label=(\alph*)]
+\item\label{lb:single:id} No rich token fits into the identical text token.
+\item\label{lb:single:cross} If a source \(\sigma_{\ell,u}\) fits into a single text token, then \(j=j_0+t\) is a test
+row, \(u=\lfloor t/D\rfloor\), and that token is a target \(\theta_{\ell,v,h}\) of text row \(s+j+\Delta\) with
+\(v=t\bmod D\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Within the row, the displacement never decreases, and it grows by at most one per rich or heavy slot. Slot \(0\)
+is heavy, and \(w_j\ge0\) (for \(j=0\) since \(w_0=\wbar_0=0\), and for \(j\ge1\) since \(\wbar_j\ge g\)), so
+the displacement \(w\) before any rich slot \(y\) satisfies \(w\ge1\). The next text token is then token
+\((s+j+\Delta)Q+y+w\).
+
+\ref{lb:single:id} Slot \(y\) of text row \(i'\) is token \(i'Q+y-o\) with \(o\in\fragmentcc{0}{d+1}\). An identity
+requires \((i'-s-j-\Delta)Q=w+o\ge1\), and hence \(w+o\ge Q\). If \(y\) is not a filler, the counts of
+\cref{lb:lem:layout}\ref{lb:lay:order} give \(w+o\le\wbar_j+(N-1)+(d+1)+(d+1)=\wbar_j+K-F-2\). If \(y\) is a filler and
+\(j\le J-2\), then \(w+o\le\wbar_j+(N+F-1)+(d+2)+(d+1)=\wbar_j+K-1\). As \(\wbar\) is increasing and row
+\(s+J-2\) is not a test row, \(\wbar_j+K\le\wbar_{J-2}+K=\wbar_{J-1}\) for \(j\le J-2\). By~\eqref{lb:eq:wlast}, the
+first bound gives \(w+o\le Q-1\) for every \(j\), and the second one gives \(w+o\le Q+F-K<Q\). Both contradict
+\(w+o\ge Q\).
+
+\ref{lb:single:cross} By~\ref{lb:single:id} and \cref{lb:lem:payloads}, the text token is a target
+\(\theta_{\ell,v',h}\) of some text row \(i'\), and by~\eqref{lb:eq:cross},
+\[
+  (i'-s-j-\Delta)Q=w-(\theta_{\ell,v',h}-\sigma_{\ell,u})+o=w-\rho_{uD+v'}-(H_\ell+h-u-o).
+\]
+Here, \(0<H_\ell+h-u-o<B/10\) by \cref{lb:lem:layout}\ref{lb:lay:cross}, \(0.4Q<\rho_{uD+v'}<0.6Q\) by~\ref{lb:m:rho}, and
+\(0\le w\le\wbar_{J-1}+N+d+2<Q\). Thus the left-hand side lies strictly between \(-Q\) and \(Q\), so
+\(i'=s+j+\Delta\) and \(|w-\rho_{uD+v'}|<B/10\). Moreover, \(|w-\wbar_j|\le N+d+3\). Since
+\(\rho_{uD+v'}=\wbar_{j_0+uD+v'}\) and distinct nominal displacements differ by at least \(g>B/10+N+d+3\), we
+conclude that \(j=j_0+uD+v'\).
+\end{proof}
+
+\subsection{One Row of the Greedy Embedding}
+
+\begin{lemma}\label{lb:lem:rowread}
+Let \(j\in\fragmentco{0}{J}\), and suppose that the displacement at the start of row \(s+j\) is
+\(w_j=\wbar_j-\eps_j\) with \(\eps_j\in\{0,1\}\), where \(\eps_j=0\) if \(j\le j_0\). Apply the greedy rule to
+row \(s+j\).
+\begin{enumerate}[label=(\alph*)]
+\item\label{lb:rr:plain} If \(j\le J-2\) and \(s+j\) is not a test row, then the displacement at the start of row
+\(s+j+1\) is \(\wbar_{j+1}-\eps_j\).
+\item\label{lb:rr:test} If \(j=j_0+uD+v\) is a test row, then the displacement at the start of row \(s+j+1\) is
+\(\wbar_{j+1}-2\) if \(\eps_j=1\), and \(\wbar_{j+1}-\Omega\) if \(\eps_j=0\), where \(\Omega\coloneqq1\) if
+\(a(s+j),b(s+j+\Delta),c_u,e_v\) are orthogonal and \(\Omega\coloneqq0\) otherwise.
+\item\label{lb:rr:last} If \(j=J-1\), then, when the greedy rule reaches the filler block of row \(s+J-1\), the next
+text token is filler \(1-\eps_j\) of text row \(s+J+\Delta\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{lb:rr:plain} By \cref{lb:lem:single}, every rich and every heavy token takes two text tokens, and every ordinary
+token takes one. The row has \(F+N\) rich and \(d+2\) heavy tokens, and the row boundary adds \(d+1\), so the
+displacement grows by \(K=\wbar_{j+1}-\wbar_j\).
+
+\ref{lb:rr:test} Now \(\wbar_j=\rho_t\) for \(t=uD+v\), and \(j\le j_0+D^2-1\le J-2\). By \cref{lb:lem:single}, the only
+tokens that may fit into a single text token are the sources \(\sigma_{\ell,u}\) with \(\ell\in\fragmentco{0}{2d}\),
+each into a target \(\theta_{\ell,v,h}\) of text row \(s+j+\Delta\). We call such a source a \emph{hit}. Every hit
+saves one token relative to~\ref{lb:rr:plain}, so the displacement at the start of row \(s+j+1\) is
+\(w_j+K-\#\text{hits}\).
+
+Write \(a\coloneqq a(s+j)\) and \(b\coloneqq b(s+j+\Delta)\), and let \(H_{<\ell}\) be the number of hits among
+the sources of the layers below \(\ell\). Just before \(\sigma_{\ell,u}\), the displacement equals \(w_j\) plus
+the number of earlier rich and heavy slots, minus \(H_{<\ell}\). The next text token is \(\theta_{\ell,v,h}\)
+exactly when this displacement equals \(\theta_{\ell,v,h}-\sigma_{\ell,u}-o\), where \(o\) is the number of
+slots omitted before \(\theta_{\ell,v,h}\). Substituting~\eqref{lb:eq:cross}, the counts of
+\cref{lb:lem:layout}\ref{lb:lay:order} and \(H_\ell=d+3+(\ell+1)D+\lceil\ell/2\rceil\), and writing
+\(\delta_z\coloneqq w_j-\wbar_j+z-H_{<2z}\), we obtain the following:
+\begin{itemize}
+\item for the main layer \(\ell=2z\), the next token is \(\theta_{2z,v,h}\) with \(h=\delta_z+a[z]+b[z]\);
+\item for the reset layer \(\ell=2z+1\), the next token is \(\theta_{2z+1,v,h}\) with
+\(h=w_j-\wbar_j+z+1-H_{<2z+1}\), which equals \(\delta_z+1\) if the main source of coordinate \(z\) is not a
+hit, and \(\delta_z\) otherwise.
+\end{itemize}
+For instance, for the main layer, the equation reads
+\(w_j+(d+1+(2z+1)D-u)+(1+z+a[z])-H_{<2z}=\rho_t+(d+3+(2z+1)D+z)+h-u-(1+z+b[z])\), and \(\wbar_j=\rho_t\).
+As long as \(\delta_z\in\{-1,0,1\}\), the target \(\theta_{2z,v,h}\) exists, and the main source is a hit unless
+the pair is not a cross, that is, unless \(h=2\) and \(c_u[z]e_v[z]=1\). This is \(\mathrm{miss}_z\) of
+\cref{lb:lem:automaton} with \(c=c_u\) and \(e=e_v\). Since \(H_{<2z+1}=H_{<2z}+1-\mathrm{miss}_z\), the reset
+source faces the target with \(h=\delta_z+\mathrm{miss}_z=\delta'_z\). A reset layer has targets only for \(h=2\), and all of them form crosses,
+so the reset source is a hit exactly when \(\delta'_z=2\), that is, when \(\mathrm{reset}_z=1\). Then
+\(\delta_{z+1}=\delta'_z-\mathrm{reset}_z\), so the values \(\delta_z\) follow the automaton with
+\(\delta_0=-\eps_j\). By \cref{lb:lem:automaton}, the number of hits is \(d-1+\Omega\) if \(\eps_j=0\) and \(d\) if
+\(\eps_j=1\). Since \(w_j+K-(d-1)=\wbar_j+g-\eps_j=\wbar_{j+1}-\eps_j\), the claim follows.
+
+\ref{lb:rr:last} Row \(s+J-1\) is not a test row, so the displacement grows by \(N+d+2\) before its filler block.
+Hence, by~\eqref{lb:eq:wlast} and \(K=F+N+2d+3\), the next text token is token
+\[
+ (s+J-1+\Delta)Q+(q-F)+\wbar_{J-1}-\eps_j+N+d+2=(s+J+\Delta)Q+(Q-F)+1-\eps_j.
+\]
+The filler block of text row \(s+J+\Delta\) starts at token \((s+J+\Delta)Q+(Q-F)\).
+\end{proof}
+
+\subsection{Proof of the Row Test}
+
+\rslbproptest*
+
+\begin{proof}[Proof of \cref{lb:prop:test}]
+Let \(X\) be the pattern fragment and \(Y\) the text stream starting at \(\pos{s-1+\Delta}{f}_T\), and let
+\(\iota\) be the number of tokens of \(Y\) up to and including filler \(f'\) of text row \(s+J+\Delta\). By
+\cref{lb:cor:greedy}, \(X\) is a subsequence of the first \(\iota\) tokens of \(Y\) if and only if the greedy rule
+consumes at most \(\iota\) tokens. The greedy rule first matches the fillers \(f+1,\dots,F-1\) of pattern row
+\(s-1\) with the identical fillers of text row \(s-1+\Delta\), one token each, so it enters row \(s\) with
+displacement \(0=\wbar_0\).
+
+\emph{No orthogonal test.} By induction with \cref{lb:lem:rowread}\ref{lb:rr:plain} and~\ref{lb:rr:test}, the greedy rule
+enters every row \(s+j\) with displacement \(\wbar_j\). By \cref{lb:lem:rowread}\ref{lb:rr:last}, it reaches the filler
+block of row \(s+J-1\) with filler \(1\) of text row \(s+J+\Delta\) as the next text token. Each of the fillers
+\(0,\dots,f'\) still to be embedded takes at least one token, so the greedy rule consumes more than \(\iota\)
+tokens, and \(X\) is not a subsequence of the first \(\iota\) tokens of \(Y\).
+
+\emph{An orthogonal test.} Let \(s+j^*\) be the first test row whose quadruple is orthogonal. Consider the
+embedding that applies the greedy rule within each row but, whenever it would enter a row \(s+j+1\) with
+displacement \(\wbar_{j+1}-2\), first skips one text token. By \cref{lb:lem:rowread}, it enters row \(s+j\) with
+displacement \(\wbar_j\) for \(j\le j^*\) and \(\wbar_j-1\) for \(j>j^*\). By \cref{lb:lem:rowread}\ref{lb:rr:last}, it
+reaches the filler block of row \(s+J-1\) with filler \(0\) of text row \(s+J+\Delta\) as the next text token,
+and the fillers \(0,\dots,f'\) then match the identical fillers. Hence \(X\) is a subsequence of the first
+\(\iota\) tokens of \(Y\).
+\end{proof}

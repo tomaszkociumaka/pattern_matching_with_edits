@@ -1,0 +1,118 @@
+\section{Binary Tokens}\label{lb:sec:tokens}
+
+An alignment may edit letters anywhere, so we need a robust way to say which text token a pattern token is
+matched into. Over a binary alphabet, a long run of \(\lb\) at the start of every token serves as a delimiter,
+provided that no token contains another run of comparable length.
+
+\begin{definition}\label{lb:def:tokens}
+Fix an integer \(L\ge2\) and let \(U\coloneqq\la^{L+1}(\la\lb)^L\). A \emph{token} is a string
+\(\lb^{2L+1}\,U\,V\,\la\), where \(\lb^{2L+1}\) is the \emph{delimiter}, \(UV\la\) is the \emph{body}, and the
+\emph{payload} \(V\) is of one of the following three kinds.
+\begin{enumerate}[label=(T\arabic*)]
+\item An \emph{ordinary} token has the empty payload. Its length is \(W\coloneqq5L+3\).
+\item A \emph{heavy} token has the payload \(\la^{L+1}\), so its length is \(W+G\) with \(G\coloneqq L+1\).
+\item A \emph{rich} token has a payload of length at most \(L\) that starts with \(\lb\) and contains no run of
+more than two letters \(\lb\).
+\end{enumerate}
+\end{definition}
+
+The text will consist of ordinary and rich tokens only, whereas the pattern also contains heavy tokens. A body
+contains at most \(2L\) letters \(\lb\), namely \(L\) in \(U\) and at most \(L\) in a rich payload. Every body
+starts and ends with \(\la\).
+
+\begin{lemma}\label{lb:lem:onetwo}
+Let \(X\) be a token, and let \(Y\) and \(Y'\) be ordinary or rich tokens. Denote the payloads of \(X\) and \(Y\)
+by \(V_X\) and \(V_Y\).
+\begin{enumerate}[label=(\alph*)]
+\item\label{lb:ot:two} \(X\subseq YY'\).
+\item\label{lb:ot:one} \(X\subseq Y\) if and only if \(V_X\subseq V_Y\). In particular, an ordinary token is a
+subsequence of every token, a heavy token is not a subsequence of any ordinary or rich token, and a rich token is
+not a subsequence of an ordinary token.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{lb:ot:two} Embed the delimiter and \(U\) of \(X\) into the delimiter and \(U\) of \(Y\). The payload \(V_X\) is
+either \(\la^{L+1}\) or a string of length at most \(L\), so it is a subsequence of the copy of
+\(U=\la^{L+1}(\la\lb)^L\) in \(Y'\). Embed it there, and embed the final \(\la\) of \(X\) into the final \(\la\)
+of \(Y'\).
+
+\ref{lb:ot:one} Write \(C\coloneqq\lb^{2L+1}U\), so that \(X=CV_X\la\) and \(Y=CV_Y\la\). If \(V_X\subseq V_Y\),
+then \(X\subseq Y\). Conversely, if \(X\subseq Y\), then the leftmost embedding of the prefix \(C\) of \(X\)
+into \(Y\) uses exactly the prefix \(C\) of \(Y\), so \(V_X\la\subseq V_Y\la\). The letters of \(V_X\) are
+embedded before the image of the final \(\la\), hence into \(V_Y\). For the particular cases, note that the
+empty payload is a subsequence of every payload, that \(\la^{L+1}\) is longer than the payload of every ordinary
+or rich token, and that a rich payload is not empty.
+\end{proof}
+
+The delimiters let us count tokens through any alignment.
+
+\begin{lemma}\label{lb:lem:counting}
+Let \(X\) and \(Y\) be concatenations of tokens, and consider an alignment of \(X\) with \(Y\). Let
+\(u_1,\dots,u_r\) be fully matched tokens of \(X\), listed from left to right but not necessarily consecutive.
+For \(j\in\fragmentcc{1}{r}\), let \(\iota_j\) be the one-based index of the token of \(Y\) that
+contains the letter matched with the last letter of \(u_j\), and set \(\iota_0\coloneqq0\). Then
+\(\iota_j\ge\iota_{j-1}+1\) for every \(j\in\fragmentcc{1}{r}\). Moreover, if
+\(\iota_j=\iota_{j-1}+1\), then the alignment matches the body of \(u_j\) into the body of token
+\(\iota_j\) of \(Y\), and in particular \(u_j\) is a subsequence of that token. The same holds with
+the roles of \(X\) and \(Y\) exchanged.
+\end{lemma}
+\begin{proof}
+For \(j\ge2\), the last letter of \(u_{j-1}\) is matched with a letter \(\la\), which lies in the body
+of token \(\iota_{j-1}\) of \(Y\). After this letter, that token contains at most \(2L\) letters \(\lb\).
+The delimiter of \(u_j\) consists of \(2L+1\) letters \(\lb\), all matched after this letter, so at least
+one of them is matched in a later token, and \(\iota_j\ge\iota_{j-1}+1\). For \(j=1\), the claim
+is trivial.
+
+Suppose now that \(\iota_j=\iota_{j-1}+1\). If \(j\ge2\), the previous paragraph shows that the
+last letter of the delimiter of \(u_j\) is matched in token \(\iota_j\); if \(j=1\), this holds
+because no letter of \(u_1\) is matched after token \(\iota_1\). Hence every later letter of \(u_j\) is also
+matched in token \(\iota_j\). The body of \(u_j\) starts with \(\la\), and the delimiter of token
+\(\iota_j\) contains no \(\la\), so the body of \(u_j\) is matched into the body of token
+\(\iota_j\). Since all delimiters are equal, \(u_j\) is a subsequence of token \(\iota_j\). The
+argument is symmetric in \(X\) and \(Y\).
+\end{proof}
+
+For subsequence embeddings, \cref{lb:lem:counting} shows that one may decide token by token whether to spend one
+or two text tokens.
+
+\begin{corollary}\label{lb:cor:greedy}
+Let \(X=X_1\cdots X_r\) be a concatenation of tokens and \(Y=Y_1Y_2\cdots\) a finite or infinite concatenation
+of ordinary and rich tokens. Set \(\gamma_0\coloneqq0\) and, for \(j\in\fragmentcc{1}{r}\),
+\(\gamma_j\coloneqq\gamma_{j-1}+1\) if \(X_j\subseq Y_{\gamma_{j-1}+1}\) and
+\(\gamma_j\coloneqq\gamma_{j-1}+2\) otherwise. Then, for every \(\iota\ge0\), we have
+\(X\subseq Y_1\cdots Y_\iota\) if and only if \(\gamma_r\le\iota\).
+\end{corollary}
+\begin{proof}
+If \(\gamma_r\le\iota\), then \cref{lb:lem:onetwo} embeds each \(X_j\) into
+\(Y_{\gamma_{j-1}+1}\cdots Y_{\gamma_j}\). Conversely, consider an embedding of \(X\) into
+\(Y_1\cdots Y_\iota\), viewed as an alignment in which every letter of \(X\) is matched, and let
+\(\iota_j\) be as in \cref{lb:lem:counting} for \(u_j\coloneqq X_j\). We show
+\(\iota_j\ge\gamma_j\) by induction on \(j\). If \(\iota_{j-1}\ge\gamma_{j-1}+1\), then
+\(\iota_j\ge\iota_{j-1}+1\ge\gamma_{j-1}+2\ge\gamma_j\). If
+\(\iota_{j-1}=\gamma_{j-1}\) and \(\iota_j=\iota_{j-1}+1\), then
+\(X_j\subseq Y_{\gamma_{j-1}+1}\) by \cref{lb:lem:counting}, so
+\(\gamma_j=\gamma_{j-1}+1=\iota_j\). Otherwise, \(\iota_j\ge\gamma_{j-1}+2\ge
+\gamma_j\). Hence \(\gamma_r\le\iota_r\le\iota\).
+\end{proof}
+
+Finally, exact matches of two consecutive tokens force an exact match of whole tokens. A set of strings is
+\emph{prefix-free} if none of its elements is a proper prefix of another.
+
+\begin{lemma}\label{lb:lem:exactpair}
+Let \(X\) be a concatenation of tokens and \(Y\) a concatenation of ordinary and rich tokens whose bodies form a
+prefix-free set. Consider an alignment of \(X\) with a fragment of \(Y\) and two consecutive tokens
+\(X_{j-1}X_j\) of \(X\) such that the body of \(X_j\) is the body of some token of \(Y\). If the
+alignment matches all letters of \(X_{j-1}X_j\) and makes no insertion between two of them, then it
+aligns the end of \(X_j\) with the end of a token of \(Y\) whose body equals the body of \(X_j\).
+\end{lemma}
+\begin{proof}
+In \(X_{j-1}X_j\), the delimiter of \(X_j\) is a run \(\lb^{2L+1}\) with a letter \(\la\) on
+either side, and the alignment maps \(\la\lb^{2L+1}\la\) onto a fragment of \(Y\) letter by letter. Inside a
+body of \(Y\), every run of \(\lb\) has length at most \(3<2L+1\): the runs in \(U\) have length \(1\), the last
+of them may continue into a rich payload, and the runs of a rich payload have length at most \(2\). Since bodies
+start and end with \(\la\), the image of \(\lb^{2L+1}\) is the delimiter of some token \(Y_\iota\). Hence the
+body of \(X_j\) is matched letter by letter with the fragment of \(Y\) that starts with the body of
+\(Y_\iota\). If the body of \(X_j\) were longer than the body of \(Y_\iota\), the latter would be a proper
+prefix of the former; if it were shorter, it would be a proper prefix of the body of \(Y_\iota\). Both are bodies
+of tokens of \(Y\), so they are equal and end together.
+\end{proof}

@@ -1,0 +1,68 @@
+% Overview of the lower bound: how a test row reads one pair of the short lists. Schematic.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, line join=round, >={Stealth[length=1.6mm]},
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  src/.style={draw=cmain!80!black, fill=cmain!15, line width=.5pt, minimum width=3.4mm, minimum height=3mm,
+    inner sep=0pt},
+  tgt/.style={draw=crecall!85!black, fill=crecall!12, line width=.5pt, minimum width=5mm,
+    minimum height=3mm, inner sep=0pt},
+  slot/.style={draw=black!55, fill=white, line width=.45pt, minimum width=4.6mm, minimum height=4mm,
+    inner sep=0pt},
+  state/.style={circle, draw=black!65, line width=.6pt, minimum size=7mm, inner sep=0pt},
+  lab/.style={font=\scriptsize, text=black!70},
+  pan/.style={font=\footnotesize\bfseries, anchor=west}]
+% ---------------- (a) the vernier ----------------
+\node[pan] at (-.2,3.3) {(a)};
+\draw[black!45, line width=.6pt] (0,2.4) -- (5.3,2.4);
+\node[lab, anchor=west] at (.3,3.3) {sources of one layer in a pattern row};
+\foreach \x/\u in {.5/2, 2.9/1, 5.0/0} {
+  \node[src] (s\u) at (\x,2.4) {};
+  \node[lab, above=1pt] at (s\u.north) {\(u=\u\)};
+}
+\draw[black!45, line width=.6pt] (2.2,0) -- (7.6,0);
+\foreach \x/\v in {4.6/0, 5.4/1, 6.2/2} {
+  \node[tgt] (t\v) at (\x,0) {};
+  \node[lab, below=1pt] at (t\v.south) {\(\v\)};
+}
+\node[lab, anchor=north, align=center] at (4.9,-.45) {target clusters \(v\) in the aligned text row;\\ {\color{caccent!90!black}test row \(t=uA+v\) with \(u=v=1\)}};
+\draw[->, black!50, line width=.5pt, densely dashed] (s2.south) -- (3.0,.15);
+\draw[->, black!50, line width=.5pt, densely dashed] (s0.south) -- (7.5,.15);
+\draw[->, caccent, line width=1pt] (s1.south) -- (t1.north);
+% ---------------- (b) one cluster ----------------
+\begin{scope}[xshift=8.4cm]
+\node[pan] at (-.2,3.3) {(b)};
+\foreach \h [count=\i from 0] in {-1,0,1,2,3} {
+  \node[slot] (h\i) at (.52*\i,.9) {};
+  \node[lab, below=1pt] at (h\i.south) {\(\h\)};
+}
+\fill[black!22] ([xshift=.6pt,yshift=.6pt]h3.south west) rectangle ([xshift=-.6pt,yshift=-.6pt]h3.north east);
+\draw[->, caccent, line width=1pt] (.52*2,2.4) -- (h2.north);
+\node[lab, anchor=south, text=caccent!90!black] at (.52*2,2.4) {\(h=\delta+a[z]+b[z]\)};
+\node[lab, anchor=north] at (1.04,.2) {slots \(h\) of one cluster};
+\end{scope}
+% ---------------- (c) the automaton ----------------
+\begin{scope}[xshift=11.9cm]
+\node[pan] at (-.2,3.3) {(c)};
+\node[state] (m) at (0,1.1) {\(-1\)};
+\node[state] (z) at (1.45,1.1) {\(0\)};
+\node[state] (o) at (2.9,1.1) {\(1\)};
+\draw[->, black!65] (z) to node[lab, below] {bad} (o);
+\draw[->, black!65] (m) edge[loop above, looseness=6] node[lab, above] {1 hit} (m);
+\draw[->, black!65] (z) edge[loop above, looseness=6] node[lab, above] {1 hit} (z);
+\draw[->, black!65] (o) edge[loop above, looseness=6] node[lab, above] {1 hit} (o);
+\node[lab, anchor=north] at (1.45,.2) {state \(\delta\) before each coordinate};
+\end{scope}
+\end{tikzpicture}
+\caption{How a test row reads one pair from the short lists (schematic). (a) The sources of a layer are
+\(A\) target clusters apart, and the displacement moves by one cluster per test row, so exactly one source
+faces a cluster: in test row \(t=uA+v\), source \(u\) faces cluster \(v\). The other sources meet ordinary tokens
+and take two text tokens each. (b) Within the cluster of coordinate \(z\), a heavy pattern token before the
+sources (if \(a[z]=1\)) and an omitted text token before the targets (if \(b[z]=1\)) each move the faced slot by
+one. The source fits into a single token, a \emph{hit}, unless it faces slot \(2\) (grey) while
+\(c_u[z]=e_v[z]=1\). (c) A reset layer per coordinate makes the state \(\delta\) a three-state automaton. A
+coordinate is \emph{bad} if \(a[z]=b[z]=c_u[z]=e_v[z]=1\): in state \(0\), a bad coordinate collects no hit and
+moves to state \(1\), every other coordinate collects one hit. Hence a test row collects one hit per coordinate,
+and saves an extra token, exactly when no coordinate is bad, that is, when the four vectors are orthogonal.}
+\label{fig:lower-test}
+\end{figure}

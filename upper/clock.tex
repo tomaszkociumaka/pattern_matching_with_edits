@@ -1,0 +1,116 @@
+\section{A Common Schedule for Short Periods}
+\label{grid:clock}
+
+For \(q\le \min(G,C_0\mu)\), the local transfer uses the batched singleton
+operation of \cref{short:transfer}. Its tables for the strings persist,
+while the weighted calculation uses the sites and probes of the current
+batch. We synchronize those batches across the origins in a group.
+A comparison can then charge its weighted preparations to the number
+of leaves in its sibling.
+
+\subsection{Sequencing the Batches}
+\label{grid:clockstages}
+
+Build the physical trees before computing the scores. For each slab,
+reserve as many time slots as the largest leaf count of the slab among
+the origins. For each origin place its leaves in order, with idle slots
+immediately before its last leaf. All origins finish the slab in the same
+slot. Within each slot the computations proceed in parallel stages.
+Synchronize the prefix lengths and the binary search depths within
+each length, then the newly completed nodes in children-first order.
+At each new length use successive stages for the predecessor chain
+and its rebuilds in \cref{grid:reading}. Each rebuild or
+propagation synchronizes its local binary searches by depth. The chains,
+the searches and the queue of newly completed nodes each have
+logarithmic length. Thus each slot uses at most a fixed power of
+\(\log k\) stages. There are no dependencies between different origins.
+Requests for the same literal comparison in the same stage are
+collected before executing a weighted batch.
+
+A subtree used as a left child can receive a request from its completion
+through the completion of its right sibling. A right child is used once
+to propagate left records at the parent's completion. A root needs one
+terminal phase. Hence a comparison pays for one weighted phase plus the
+slots of its sibling, up to logarithmic factors. For a comparison of
+whole slabs all these sibling slots are bounded by the sum of maximum
+leaf counts of the sibling slabs. For an individual cell within a slab
+request only its own origin participates, so count the actual leaves
+of its sibling. No phase is needed for an idle slot in this case.
+The synchronized slab completions also ensure that no idle gap from
+a preceding slab belongs to a later sibling.
+
+\subsection{Sharing Work in One Stage}
+\label{grid:clocksharing}
+
+A local call uses source and probe diagonals in an interval of
+length \(O(G)\). In physical coordinates these are the diagonals
+\(s+v\), where \(s\) is the bin origin. Fix one comparison and one
+orientation. By \cref{grid:crossings,grid:reading}, only constantly
+many cell pairs at a cut project within \(O(G)\) of any center.
+A prefix build uses each such pair at most once, even when its input
+starts below the output prefix. There are \(O(h\log(2k))\) builds
+per mark for tree height \(h=O(\log m)\), one propagation per
+relevant child, and at most one terminal phase. The origins are
+at least \(k\) apart, so the ranges \(s+I\) have bounded overlap.
+Thus any center sees only polylogarithmically many calls across the
+schedule, including the searches within each operation.
+
+Group the requests in a stage by their literal pattern piece and
+text crop, using the guides of \cref{loc:near} with \(t=G\).
+Restrict the sites and probes to each of the constantly many crops
+and take the minimum over crops. Every forward witness of cost less
+than \(G\) fits in some crop by \cref{pre:structure}, and entries of
+a crop remain sound in the original comparison.
+
+To prevent a source of one request from affecting another, fix
+\(D_0=O(G)\) bounding the input weight spread of each request.
+Such a bound follows from \(w=(A+B)/2\) and the two cell widths.
+Color the diagonal intervals greedily in start order, leaving gaps
+greater than \(2D_0+t\) within each color. The spacing bound gives
+polylogarithmically many colors. Subtract the smallest input weight
+in each nonempty request and use \cref{short:transfer} once per color
+on the union of sites and probes. A wanted path of raw cost below
+\(t\) now costs at most \(D_0+t\) including its weight. Every source
+of another request costs more by the displacement bound, even for
+augmented distances. Discard values greater than \(D_0+t\), restore
+the subtracted weight and apply the strict adjusted cap. This gives
+the success predicate of \cref{grid:sites} in both orientations.
+Sorting costs only logarithmic factors on the sites and probes.
+
+At each comparison the cost of the guide-dependent string tables for
+\cref{short:transfer} is \(\softO(G^2q^2)\) once. A weighted stage costs
+\(\softO(G^2q)\) plus its submitted records and probes. The orientations
+and the finitely many crops or grid variants can be charged separately.
+
+\subsection{One Product for Both Charges}
+\label{grid:clockproduct}
+
+Fix a length scale, a side of the tree and grid variants. For a
+comparison indexed by a pattern interval \(i\) and text interval \(j\),
+use packet bounds \(P_i,T_j\) on the two enlarged intervals, including
+the switch counts if there are slab switches. Let \(P'_i\) be the
+corresponding pattern bound for the sibling, large enough to pay for
+its slots up to logarithms, and put \(P'_i=1\) at a root. Use the
+factor bound \(\mu\asymp\min(P_i,T_j)\), rounded up to a power of two,
+and \(D=R\) for small individual cells or \(D=G\) for groups and
+long individual cells. The one-time allowance
+\(\softO(D^2\mu^2)\) includes the string tables for
+\(q\le\min(G,C_0\mu)\). One product covers these tables and all
+weighted preparations for the pair of indices up to logarithms.
+\begin{equation}
+  D^2\mu^2+G^2q(1+P'_i)
+   \ \lesssim\ D^2 T_j(P_i+P'_i).
+  \label{grid:clockcharge}
+\end{equation}
+Here \(\mu^2\lesssim P_iT_j\), \(q\lesssim T_j\), \(G\le D\),
+and \(P'_i\ge1\). If the comparison has no short-period call,
+omit the weighted term. The product also bounds the one-time
+comparison allowance in the other cases of \cref{loc:near}.
+
+\Cref{wide:sparse} sums the products for the whole-slab groups and
+the comparisons within slabs. The prefix and crossing-list
+counts pay separately for the records and probes, including their
+repeated submission in the searches. All comparisons use the same
+threshold \(G\). The scheduling multiplies the number of parallel
+search depths by the chain length, and the volume argument of
+\cref{grid:reading} applies across all these stages.

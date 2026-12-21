@@ -1,0 +1,29 @@
+% Overview of the algorithm: the balance that fixes the mesh pitch R = (m/k)^{1/3}. Log-log, exact slopes.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=13cm, y=3.6cm, font=\footnotesize, line join=round, >={Stealth[length=1.8mm]},
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  lab/.style={font=\scriptsize, text=black!70}]
+% x = log_{m/k} p, y = log_{m/k}(cost per window / k^2)
+\draw[->, black!65] (0,0) -- (.56,0) node[right, lab] {mesh pitch \(p\)};
+\draw[->, black!65] (0,0) -- (0,1.15) node[above, lab] {cost per window};
+\foreach \t/\l in {0/{1}, .33333/{R=(m/k)^{1/3}}, .5/{(m/k)^{1/2}}} \draw[black!65] (\t,0) -- (\t,-.03) node[below] {\(\l\)};
+\foreach \t/\l in {0/{k^2}, .66667/{mk/R}, 1/{mk}} \draw[black!65] (0,\t) -- (-.008,\t) node[left] {\(\l\)};
+\draw[black!35, densely dashed] (0,1) -- (.5,1);
+\node[lab, anchor=south east] at (.5,1) {Landau and Vishkin: \(mk\)};
+\draw[crecall!85!black, line width=.9pt] (0,1) -- (.5,.5);
+\draw[cstd!85!black, line width=.9pt] (0,0) -- (.5,1);
+\draw[cmain, line width=2.6pt, opacity=.45] (0,1) -- (1/3,2/3) -- (.5,1);
+\draw[black!35, densely dotted] (1/3,0) -- (1/3,2/3) -- (0,2/3);
+\fill[caccent] (1/3,2/3) circle (2pt);
+\node[lab, text=crecall!85!black, anchor=north east, rotate=-15.5] at (.49,.52) {meshes: \(mk/p\)};
+\node[lab, text=cstd!85!black, anchor=north west, rotate=29.0] at (.1,.205) {opposing pairs: \(k^2p^2\)};
+\node[lab, text=caccent!90!black, anchor=south east] at (.3,.75) {\(p^3=m/k\)};
+\end{tikzpicture}
+\caption{Where the exponent comes from, on logarithmic axes. Stored comparisons with meshes of pitch \(p\) cost
+about \(mk/p\) per window, and opposing pairs, each a patch of length about \(p^2\) against a piece of length
+about \(p\), cost about \(p^2\) each, \(k^2p^2\) in total. The larger of the two (purple) is smallest at
+\(p=R=(m/k)^{1/3}\), where both equal \(mk/R=k^2R^2\). The filter is consistent with this choice: its packets
+have length \(G\lesssim R\).}
+\label{fig:upper-balance}
+\end{figure}

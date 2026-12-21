@@ -1,0 +1,142 @@
+% Conditionally optimal savings over Landau-Vishkin for pattern matching with edits.
+% Build from this directory: latexmk -pdf -halt-on-error main.tex
+%
+% Part I is read from upper/, Part II from lower/part.tex and its macros from lower/macros.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,tikz}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+% ---------------------------------------------------------------------------
+% Shared notation (both parts)
+\newcommand{\twodots}{\mathinner{.\,.}}
+\newcommand{\fragmentcc}[2]{[#1\twodots#2]}
+\newcommand{\fragmentco}[2]{[#1\twodots#2)}
+\newcommand{\fragmentoc}[2]{(#1\twodots#2]}
+\newcommand{\fragmentoo}[2]{(#1\twodots#2)}
+\DeclareMathOperator{\ed}{\mathsf{ed}}
+\DeclareMathOperator{\lce}{\mathsf{LCE}}
+\DeclareMathOperator{\Occ}{\mathsf{Occ}}
+\DeclareMathOperator{\edp}{\mathsf{edp}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\iv}[1]{[\,#1\,]}
+
+% Colours used in the figures of both parts
+\definecolor{cmain}{HTML}{79619B}
+\definecolor{crecall}{HTML}{246891}
+\definecolor{cstd}{HTML}{25816D}
+\definecolor{caccent}{HTML}{B94D33}
+\definecolor{cext}{HTML}{A8721A}
+
+% ---------------------------------------------------------------------------
+% Theorem environments (shared)
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{hypothesis}{Hypothesis}{Hypotheses}
+\crefname{claim}{Claim}{Claims}
+\crefname{fact}{Fact}{Facts}
+\crefname{part}{Part}{Parts}
+\usepackage{thm-restate}
+\numberwithin{equation}{section}
+\setlist{topsep=3pt,itemsep=1pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+
+% Part-specific notation
+\input{upper/macros}
+\input{lower/macros}
+
+\hypersetup{pdftitle={Conditionally Optimal Savings over Landau-Vishkin for Pattern Matching with Edits},
+  pdfauthor={Tomasz Kociumaka and Jakob Nogler}}
+
+\title{Conditionally Optimal Savings over Landau--Vishkin\\ for Pattern Matching with Edits}
+\author{%
+  Tomasz Kociumaka\\[2pt]
+  {\normalsize Max Planck Institute for Informatics}\\
+  {\normalsize SIC, Saarbr\"ucken, Germany}\\
+  {\normalsize\texttt{tomasz.kociumaka@mpi-inf.mpg.de}}
+  \and
+  Jakob Nogler\\[2pt]
+  {\normalsize Massachusetts Institute of Technology}\\
+  {\normalsize Cambridge, United States}\\
+  {\normalsize\texttt{jnogler@mit.edu}}}
+\date{21 December 2026}
+
+\begin{document}
+\pagenumbering{roman}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\paragraph{How this work was produced.}
+The results and their proofs were obtained by OpenAI GPT 6.3 Astra, first through
+\href{https://nonstopprover.org/}{nonstopprover.org} and then using a local Codex harness, in which some subagents
+ran GPT 6.2 Sol. The first polynomial saving over \(O(nk)\), for \(k=\Theta(\sqrt m)\), was obtained on
+12 December 2026, and the almost matching upper and lower bounds for \(k\ge\sqrt m\) on 18 December 2026.
+The paper was written with Claude Opus 5.5, consulting Claude Fable~5.2. For public release, we then revised
+the abstract and the introduction according to our judgement.
+
+We, the human authors (or, perhaps more accurately, prompters and editors), take no credit for the ideas behind the
+proofs. We are releasing this work now because a similar lower bound has been released
+publicly~\cite{Moo26}. We expressly welcome feedback and improvements, including stronger results (especially for
+\(\sqrt[3]{m}<k<\sqrt m\), where our bounds do not match), formalization in Lean, and simplifications of the
+algorithm and the proofs. We maintain the stable sources and the PDF of this paper at
+\url{https://github.com/tomaszkociumaka/pattern_matching_with_edits}, where AI-generated improvements should be
+submitted as pull requests. We will gladly update this manuscript in response, and contributions that lead to
+changes will be acknowledged in later versions. We are also open to collaboration with
+researchers who have expertise in this problem, whether from earlier work or from studying this paper in
+depth. We are willing to take the lead in developing an understanding of the proofs and curating their
+presentation.
+
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/intro}
+\input{sections/overview}
+\input{sections/prelims}
+
+\part{The Algorithm}\label{part:upper}
+\input{upper/part}
+
+\part{The Lower Bound}\label{part:lower}
+\input{lower/part}
+
+\input{sections/conclusion}
+
+\bibliographystyle{alphaurl}
+\bibliography{refs}
+
+\appendix
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
+\input{upper/appendix}
+
+\end{document}

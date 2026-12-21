@@ -1,0 +1,125 @@
+\section{Long Comparisons}
+\label{wide:common}
+
+\Cref{wide:sparse,wide:primary} perform the verification. Both need products on long comparisons, which we
+prepare here. Use the window parameters of \cref{outer:windows}. Throughout \cref{wide:common,wide:sparse,wide:primary}
+we assume \(k>CR^2\) for a sufficiently large fixed constant \(C\); \cref{sec:completion} reduces
+the remaining thresholds to this case. Then all intervals of length \(O(R^2)\) used inside a comparison fit in an
+\(O(k)\) neighborhood.
+
+\subsection{Matrices for Long Comparisons}
+
+Each static comparison below has a fixed diagonal about which
+we need a width \(O(k)\) of positions. Stored neighborhood
+matrices support crops of side length \(O(k)\) in \(\softO(k)\)
+time, as in \cref{outer:hierarchy}. The following construction
+extends the crops to longer intervals.
+
+\begin{lemma}[Products on long windows]\label{wide:windows}
+Consider a static comparison along a fixed diagonal, with the
+neighborhood crop operation above. At a specified incoming and
+outgoing row, retain windows of width \(O(k)\) around the diagonal,
+clipped to the real columns. For any fixed constant \(C_1\), an
+\(\softO(k)\)-size Monge product between them can be prepared
+in \(\softO(k)\) time after \(\softO(m)\) preprocessing.
+It never underestimates an augmented distance. It preserves
+the minimum whenever a forward path of cost at most \(C_1 k\)
+joins the requested endpoints. The transposed statement holds
+for columns.
+\end{lemma}
+
+\begin{proof}
+Take absolute checkpoint rows at pitch \(\Theta(k)\). Retain a
+window of radius \(C_2 k\) about the diagonal at each checkpoint,
+for a sufficiently large constant \(C_2\). Join consecutive rows
+by a rectangle containing both windows and the strip between them.
+Clip the windows and rectangles at the physical boundaries.
+
+Use the distances in a chain of these rectangles. A walk passes
+from one rectangle to the next through a retained checkpoint
+vertex, with the rectangles visited in order. Within a rectangle
+the walk can be chosen nondecreasing in the row coordinate by
+\cref{pre:monge}. Store the matrices between checkpoint windows
+and their products in a balanced binary tree using \cref{pre:product}.
+There are \(O(1+m/k)\) elementary matrices and as many joins.
+For specified endpoints, crop the two end chunks and join their
+matrices with logarithmically many canonical products. One crop
+suffices if both rows are in the same chunk.
+
+Each entry is the cost of an augmented walk in the static graph.
+A forward witness changes its diagonal by at most its cost. It
+therefore stays in the rectangles and meets each checkpoint in the
+retained window. In a clean transported interval the static windows
+may extend past its image. For ordered endpoints a shortest path
+uses only letters between its endpoints by \cref{pre:monge}. For
+incomparable endpoints the distance is the Manhattan distance.
+Thus the unrestricted static distance equals the corresponding
+physical augmented distance, so any estimate from the rectangles
+is safe. A translated forward witness inside the clean run still
+attains its cost in this chain.
+\end{proof}
+
+When many cuts on a mesh of pitch \(\Theta(R)\) need to join
+to the middle of a bucket in \cref{strip:ordinary}, use the
+same products. At a fixed scale only constantly many such
+middles are at the required distance from a mesh position.
+Store these products in \(\softO(mk/R)\) time across the scales,
+for each static presentation.
+
+For the site deletions in \cref{lem:boundary-sites}, the
+product must support a search on an entire layer. A search
+on only the endpoint windows could discard a useful site.
+
+\begin{lemma}[Complete search layers in a long interval]
+\label{wide:layers}
+Fix an incoming row and a window of possible site columns.
+The two sweeps of \cref{lem:boundary-sites} can use long-window
+products, with \(\softO(k)\) preparation for a specified target
+line and the same polylogarithmic entry-query and search costs.
+The returned distances are safe. They are exact at ordered
+target positions joined to their sites by forward paths of cost
+\(O(k)\) within the prescribed drift, and at incomparable target
+positions inside the initial local chunk.
+\end{lemma}
+
+\begin{proof}
+Use the chain of rectangles from \cref{wide:windows} in the
+chosen sweep direction. For a row sweep, skip the checkpoints
+within a sufficiently large fixed multiple of \(k\) of the incoming
+row so that every local incomparable target lies in the first chunk.
+For a column sweep, place the first checkpoint beyond the whole
+possible site window, separated from it by \(\Theta(k)\).
+Before that checkpoint, start with a top-to-right crop, using rows
+at or below the incoming row. The site order on top and the
+bottom-to-top order on each target column agree with
+\cref{lem:boundary-sites}. Use the same submitted sites throughout
+the sweep, all strictly left of every column searched. A stored
+crop exposes the eligible columns of the initial site window, so
+restricting it to the submitted sites does not require a new crop.
+Clip the last chunk at the physical boundary if necessary. The
+extended first chunks in both sweeps still have dimensions \(O(k)\).
+
+Fix the full transverse extent of each chunk before the sweep.
+A layer inside a chunk is the entire row or column of its rectangle.
+At a checkpoint it is the entire retained window on the outgoing
+side of the preceding rectangle. Each matrix from the sites to a
+layer uses a prefix of the same chain of checkpoint products,
+followed, inside a chunk, by one crop. These matrices
+are Monge in the sweep order by \cref{pre:monge,pre:product}.
+Every walk in the chain can be chosen nondecreasing in the sweep
+coordinate within each rectangle by \cref{pre:monge}. A shortest
+such walk to a later layer passes through an earlier layer, either
+inside its fixed rectangle or in the checkpoint window. At the
+crossing, a site with smaller weighted distance can use the same
+suffix, as can a site winning by the fixed tie priority. Thus the
+order and deletion properties in the proof of
+\cref{lem:boundary-sites} hold on these layers, including for any
+fixed subset of sites. Run its neighbor tests and binary searches
+on the complete layers so defined.
+
+The ranks and entry queries on a prepared layer cost
+polylogarithmic time. Preparing its crop and the product from the
+initial line costs \(\softO(k)\), as in \cref{wide:windows}.
+The chain contains every forward witness of the prescribed drift,
+and the initial local crop also gives the exact Manhattan distances.
+\end{proof}

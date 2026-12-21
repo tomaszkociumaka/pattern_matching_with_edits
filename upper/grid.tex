@@ -1,0 +1,530 @@
+\section{A Grid of Adjusted Scores}
+\label{grid:section}
+
+The verification uses a binary tree of physical pattern intervals. At a cut
+we keep a small table of minima in two adjusted coordinates. When an optimal
+path crosses a line of the grid in these coordinates, we can store its arrival
+using a level between two successive table entries. The total advance of the
+entries pays for these records. Paths that stay in one cell have cost less
+than \(G\). They use the local transfers described below and scheduled in
+\cref{grid:clock}.
+
+\subsection{Scores at the Cuts}
+\label{grid:scores}
+
+Work on the reversed pattern and text, as in \cref{outer:windows}.
+In a bin of origin \(s\), diagonal \(v\) at pattern position \(x\) means
+text column \(x+s+v\). The requested columns are \(m+s+v\) for
+\(v\in\fragmentco{0}{k}\), restricted to real endpoints. Use the same
+integer interval \(I=\fragmentcc{-3k}{4k}\) and cap \(K=k+1\) at every cut.
+The initial vector is
+\[
+  F_0(v)=\min\bigl(K,\operatorname{dist}(v,\fragmentcc{-k}{2k})\bigr).
+\]
+Here the distance is the minimum absolute difference from a point in the
+indicated interval. Enlarge the padded neighborhoods in \cref{outer:grids}
+by a fixed constant to include these vertices and the margins for the
+comparisons.
+
+For any cut \(i\) of the tree, let \(F_i\) be the result of the consecutive
+row updates of \cref{pre:update} up to \(i\), with one update per leaf.
+By \cref{pre:clip}, these vectors are integer and \(1\)-Lipschitz and are
+pointwise nondecreasing along the cuts. In particular, both ends of \(I\)
+keep score \(K\). An attaining subcap path can be chosen forward in
+each leaf and has an attaining prefix at each cut it visits.
+Every path of cost at most \(k\) to a requested endpoint stays within
+\(k\) diagonals of that endpoint. It starts at a site with zero initial
+score and fits inside \(I\). Conversely, a subcap path gives a valid
+upper estimate at a real endpoint. Its initial score is nonnegative,
+and removing any starting padding from its text fragment cannot increase
+its cost, by the insertion and substitution argument of
+\cref{outer:windows}. Thus the requested entries of \(F_m\) are the exact
+capped answers.
+
+We will transfer across intervals containing several leaves. The same scores
+result from a single update across such an interval when the incoming vector
+is exact. To see this, take a forward winner of the single update below \(K\).
+Its cost, plus the input weight, at any vertex on an end diagonal \(v_*\)
+of \(I\) is at least \(F_i(v)+|v_*-v|\ge F_i(v_*)=K\).
+The winner therefore stays inside \(I\) and splits at all intervening
+leaf cuts. Conversely, concatenating consecutive row winners gives a
+path in the enlarged comparison. The same argument applies when a path
+from a weighted source of weight at least \(F_i(v)\) gives a subcap
+candidate. An augmented distance can use reverse edges. Soundness
+still follows by comparison with the single update on the exact vector
+and its forward-winner guarantee in \cref{pre:clip}.
+
+\begin{definition}[Grid entries and crossing intervals]
+\label{grid:entries}
+At cut \(i\) write
+\[
+  A_i(v)=F_i(v)-v,\qquad B_i(v)=F_i(v)+v,\qquad
+  \beta_i(L)=\min_{v\in I:\,A_i(v)\le L} B_i(v).
+\]
+Define \(\alpha_i(L)\) by exchanging \(A_i\) and \(B_i\). Use
+\(6k+1\) for an empty minimum. In each coordinate partition
+\(\fragmentcc{-6k}{6k}\) into consecutive cells of \(G\) integer
+levels, allowing a shorter final cell. An internal mark is the
+largest level of a cell other than the final one. The two tables at
+\(i\) contain \(\beta_i(L)\) for the \(A\)-marks and \(\alpha_i(L)\)
+for the \(B\)-marks. For cuts \(i\) and \(j\) in order, put
+\[
+  J_{ij}(L)=\fragmentcc{\beta_i(L)}{\beta_j(L)}
+           \cap\fragmentcc{-6k}{6k}.
+\]
+An \(A\)-crossing of \(L\) on a path from \(i\) to \(j\) means that
+its adjusted \(A\)-coordinate changes from at most \(L\) to above \(L\).
+The \(B\)-crossing interval and \(B\)-crossings exchange the coordinates.
+\end{definition}
+
+The definition includes the capped values. As \(v\) increases,
+\(A_i(v)\) is nonincreasing and \(B_i(v)\) is nondecreasing.
+At a fixed \(v\) both coordinates are nondecreasing with the cut.
+It follows that \(\beta_i(L)\) and \(\alpha_i(L)\) are nondecreasing with
+the cut. Each has total advance \(O(k)\). There are \(O(k/G)\) marks, so
+the sum of the advances over consecutive intervals is \(O(k^2/G)\)
+per bin. The same bound holds for the sum over all nodes at any one
+depth, since their interiors are disjoint.
+
+To follow a path, use its input weight plus the cost of the prefix
+visited so far as the score at each vertex. Both adjusted coordinates
+are then nondecreasing along every edge, since an edge costs at least
+the absolute change of diagonal. Suppose a subcap winner from cut \(i\)
+to cut \(j\) crosses an \(A\)-mark and \(L\) is the largest mark it crosses.
+Its terminal \(A\) lies in the cell immediately above \(L\).
+The path's entire range of \(B\)-levels lies in \(J_{ij}(L)\).
+The input proves the lower bound. Every point at cut \(j\) with \(A\le L\)
+is strictly to the right of the terminal point, so its \(B\) is at least
+the terminal \(B\). This proves the upper bound, including equality.
+The corresponding statement holds for \(B\)-crossings. A path with
+neither kind of crossing stays in the same pair of coordinate cells
+throughout, and its raw cost is \((\Delta A+\Delta B)/2<G\).
+
+\subsection{Weighted Sites and Local Transfers}
+\label{grid:sites}
+
+At cut \(i\) a \emph{site} is a diagonal \(v\in I\) and a weight
+\(w\ge F_i(v)\). Its two coordinates are \(w-v\) and \(w+v\).
+A site's unit cone \(w+|y-v|\) is an upper estimate at every \(y\in I\).
+If both coordinates of the site are at most the coordinates of a true
+vertex, its cone gives that vertex's exact score. We then say the site
+covers the vertex. We keep the cap separately and discard sites of
+weight at least \(K\). Such sites cannot cover a subcap vertex.
+
+Some lists index sites by a prescribed \(B\)-level. For a fixed cell
+whose \(A\)-levels are \(\fragmentcc{a_0}{a_1}\), suppose a site with
+coordinates \(A_*,B_*\) covers a vertex in the cell with \(B=b\).
+We can replace it by a site in the cell at level \(b\). Require \(B_*\le b\)
+and take the smallest integer \(a\equiv b\pmod 2\) such that
+\[
+  a\ge\max(A_*,a_0,b-2\max I).
+\]
+Skip the candidate if \(a>a_1\) or \(a>b-2\min I\). Otherwise the new
+diagonal is \((b-a)/2\) and the weight is \((a+b)/2\). Both coordinates
+weakly increase, so the new weight is at least the old cone at the new
+diagonal. The new \(A\) is at most that of any covered vertex in the cell
+with level \(b\), since that vertex satisfies these constraints.
+This gives a single representative of all vertices covered at this level.
+The reflected convention exchanges \(A,B\) and uses the order of \(-v\).
+For a list of sites, it suffices to take the smallest \(A_*\) among those
+with \(B_*\le b\), and then apply this rule.
+
+A \emph{local transfer} specifies a pair of coordinate cells, an interval
+\(J\) of \(B\)-levels within the \(B\)-cell, and a list of input sites in
+this pair of cells with \(B\in J\). It returns at most one sound site for
+each \(b\in J\), covering every subcap arrival at that level in the pair
+of cells that the input sites can attain. The same operation is used
+with the coordinates exchanged. A site covering a desired entrance can
+follow a horizontal move to it and then the original suffix. The
+augmented distances allow this move in either direction.
+
+For each requested level \(b\), use the probe interval
+\[
+  I_b= I\cap\{z:a_0\le b-2z\le a_1\}.
+\]
+Let \(W(z)=\min_v(w_v+d_+(v,z))\) be the minimum over the submitted
+sites before clipping, where \(d_+\) is the augmented distance.
+A probe succeeds if \(W(z)+z\le b\). For any winning site \((v,w_v)\),
+displacement gives \(W(z)\pm z\ge w_v\pm v\). The upper bounds are
+\(W(z)+z\le b\) and \(W(z)-z\le b-2z\le a_1\). Each coordinate therefore
+increases by at most \(G-1\) within its cell. Their average increase
+is the raw cost \(d_+(v,z)<G\). Hence it suffices
+to return feasible estimates that preserve every successful probe
+whose winner has raw cost less than \(G\). Use the adjusted lower
+bound \(\min J\) and strict adjusted cap \(\max J+1\). All sources have
+\(B\ge\min J\). Cone extension and the signed cap preserve this lower
+bound by \cref{pre:clip}. The long comparisons have length greater than
+the \(O(G)\) span in this cell, so their contributing source and target
+vertices are forward-comparable. A fixed enlargement by \(O(G)\) contains
+all forward paths of raw cost less than \(G\). For installed matrices
+one can use the augmented entries directly.
+
+The exact successful probes form a prefix of \(I_b\) in increasing
+diagonal order by the unit-cone inequality. Thus the same predicate
+can be searched using the feasible estimates. At the rightmost success
+\(z\), store the site \((z,b-z)\) in diagonal and weight coordinates
+if its weight is below \(K\). Its adjusted coordinates are \(b-2z,b\).
+This covers every desired vertex at level \(b\) in the pair of cells.
+In particular, its weight is subcap whenever it covers such a vertex.
+Use simultaneous binary searches across the levels. Each search uses
+only its interval \(I_b\), which enforces the cell boundary and the
+parity of attainable coordinates. For the other orientation use the
+reflected order. The matrices of \cref{grid:leafmatrices}, the batch of
+\cref{short:transfer}, and the signed operation of \cref{loc:near}
+supply the weighted probes. \Cref{grid:clock} accounts for the preparations
+that depend on the weights.
+
+\subsection{Crossing Lists}
+\label{grid:crossings}
+
+For a node \([i,j]\), a crossing list covers every subcap optimal arrival
+at \(j\) whose chosen optimal path from \(i\) crosses a mark inside the
+node. Coverage uses a site in the arrival's pair of cells. An \(A\)-record
+has a key \((L,b)\) for the cell immediately above the \(A\)-mark \(L\)
+and the terminal level \(B=b\in J_{ij}(L)\). It covers arrivals whose
+path begins with \(A_i\le L\) and ends in this cell at level \(b\).
+For \(B\)-records exchange the roles. A path crossing both kinds of marks
+needs coverage by one of the records. The site's path may differ from
+the one being covered. We retain at most one site per key, keeping the
+minimum other coordinate after restoration to the key level. The list
+size is at most the sum of mark advances through the node plus one per
+mark in each coordinate.
+
+The leaf construction is given in \cref{grid:leafupdates}. Suppose the
+children of \([i,j]\) meet at \(c\). Copy the right child's records.
+Their level intervals are contained in the parent's by monotonicity of the
+tables. Consider an uncovered path with a crossing in the left child and
+no crossing in the right child. An \(A\)-record covering its arrival at
+\(c\) has mark \(L\), and both that arrival and the terminal point belong
+to the same pair of cells. Run a local transfer over \([c,j]\) on the
+left records in this pair of cells, with requested interval equal to
+\(J_{ij}(L)\) intersected with the \(B\)-cell. This interval includes the
+sources and also includes the terminal \(B\) by the crossing bound from
+\(i\) to \(j\). It can extend above \(\beta_c(L)\). The cone of the
+representative at \(c\) gives the needed entrance score, so the transfer
+covers the arrival at \(j\). Do the same for \(B\)-records and combine
+by key. This proves the union guarantee inductively. There is at most
+one interval of requested levels per cell and mark in either sign.
+
+There is a useful spacing property at the input to these transfers.
+For any \(A\)-record at cut \(c\) in an \(A\)-cell \((L,M]\)
+and at \(B=b\), soundness of the site gives \(\beta_c(M)\le b\), and
+its key gives \(b\le\beta_c(L)\). For the final \(A\)-cell the lower
+bound can be replaced by \(-6k\). The resulting ranges of \(b\) for
+successive \(A\)-cells decrease, meeting at most at an endpoint.
+If \(j_A,j_B\) are the two cell indices, the differences
+\(j_B-j_A\) are distinct across the occupied pairs of cells.
+Since \(v=(B-A)/2\), the projection of only constantly many such pairs
+can meet any interval of \(O(G)\) diagonals. The reflected lists have
+the same property. In propagation the requested levels may grow
+within the cell, and every such cell still contains a site from the
+left list.
+
+At the root, add the paths with no crossing by a local transfer
+from the exact initial sites in each occupied pair of cells, with all
+levels of that \(B\)-cell requested. There are \(O(k/G)\) occupied pairs
+by the two monotonicities. At most \(O(k)\) levels are requested in
+total. Their sites and the root crossing list cover every subcap
+terminal score. The minimum of their unit cones and \(K\) gives the
+full terminal vector. An array of minimum weights per diagonal and
+two linear scans evaluate these cones.
+
+\subsection{Reading an Implicit Cut}
+\label{grid:reading}
+
+An input request at cut \(c\) asks for a representative that covers all
+true subcap positions at a specified \(B=b\). The rightmost position of
+that level suffices, by the monotonicity of \(A\). At an unrealized level
+any sound candidate, or an empty answer, is allowed. All direct requests
+in this orientation ask for prefixes starting at \(\beta_c(L)\) for
+internal \(A\)-marks \(L\). The root input is explicit. Any other cut
+\(c\) is the split of one node \([p,e]\). Requests at \(c\) arise in
+the calculation on \([c,e]\). At that time the crossing list of
+\([p,c]\) is complete.
+
+For a requested \(b\), let \(M\) be the smallest mark with
+\(\beta_c(M)\le b\). If \(M^-\) is the preceding mark, the levels
+assigned to \(M\) form the interval
+\[
+  \fragmentcc{\beta_c(M)}{\beta_c(M^-)-1},
+\]
+with \(\beta_c(M^-)=6k+1\) before the smallest mark.
+Whenever \(B=b\) occurs, its rightmost position has \(A\) in the cell
+ending at \(M\). Indeed, some position with \(A\le M\) has \(B\le b\),
+and no position with \(A\le M^-\) does. The rightmost position at
+\(B=b\) also minimizes the weight \(b-v\) at that level.
+
+\paragraph{One prefix per mark.}
+A request for mark \(L\) gives only the upper endpoint of a prefix
+starting at \(\beta_c(L)\). For each \(M\), take the largest endpoint
+sent for any \(L\ge M\) and clip it to the interval assigned to \(M\),
+skipping empty intersections. This gives the exact union of requests
+by a single right-to-left scan. Indeed, a level assigned to \(M\)
+lies at or above \(\beta_c(L)\) exactly when \(L\ge M\).
+
+Let \(h\ge1\) be the height of the physical tree, or one for a single
+leaf. Cache one prefix of each assigned interval. If the requested
+endpoint \(x\) exceeds the cache for \(M\), rebuild through
+\[
+ y=\min\left(\beta_c(M^-)-1,
+       x+\left\lfloor\frac{x+1-\beta_c(M)}{h}\right\rfloor\right).
+\]
+Send just the endpoint \(y\) for mark \(M\) to \(p\), requesting
+\(\fragmentcc{\beta_p(M)}{y}\).
+If the requested length was \(d=x+1-\beta_c(M)\), the next rebuild
+requires length at least \(d+\lfloor d/h\rfloor+1>(1+1/h)d\).
+Clipping to the end precludes any further rebuild.
+Thus each mark needs \(O(h\log(2k))\) builds.
+
+\paragraph{Rebuilding a prefix.}
+Index the completed crossing list of \([p,c]\) once in order of \(B\).
+Prefix minima of \(A\) over both types of records give the best
+crossing candidate at each output level \(b\).
+For a path without a crossing, the entrance to \([p,c]\) lies in
+the same pair of cells as its arrival. For the rightmost subcap
+position at \(B=b\), its entrance level is therefore between
+\(\beta_p(M)\) and \(b\).
+
+For each \(B\)-cell meeting the output prefix
+\(\fragmentcc{\beta_c(M)}{y}\), intersect the input prefix
+\(\fragmentcc{\beta_p(M)}{y}\) with that cell. Restore the input
+representatives to their levels in the pair of cells by
+\cref{grid:sites} and run one local transfer on the intersection.
+At each output level take the better candidate from the transfer and
+the crossing list, restoring it to that level in the pair of cells.
+This covers every required position by induction, since \(p\) is
+the root start or a split at strictly smaller depth with horizon at
+least \(e\). The assigned intervals decrease with \(M\), so the
+output cells satisfy the spacing property of \cref{grid:crossings}
+even for unrealized levels. Each build uses only these cell pairs.
+
+\paragraph{Volume across predecessors.}
+The small extension at each rebuild keeps the total extension bounded
+even along a whole chain. Fix the split \(c\) of \([p,e]\).
+For a direct request of mark \(L\) in a leaf \([i,j]\) inside
+\([c,e]\), put \(s_L=\beta_p(L)\). The upper endpoint \(x\) satisfies
+\[
+ x+1-s_L\le 3(1+\beta_e(L)-s_L).
+\]
+Indeed, \cref{grid:leafupdates} requests at most
+\(2(1+\beta_j(L)-\beta_i(L))\) levels starting at \(\beta_i(L)\).
+
+Trace each request back to \(c\), retaining its original mark \(L\).
+When merging requests, keep the mark attached to the largest
+endpoint before clipping. At a split \(z\) the assigned mark
+\(M\) is at most \(L\), since a request for a mark can only pass to
+a smaller or equal mark. Thus \(\beta_z(M)\ge\beta_z(L)\ge s_L\).
+All predecessors down to this split are at or after \(p\).
+The new endpoint satisfies
+\(y+1-s_L\le(1+1/h)(x+1-s_L)\), and the input to its predecessor
+starts at or above \(s_L\). There are at most \(h\) extensions,
+including the one at \(c\), and \((1+1/h)^h<3\).
+
+The final cached prefixes at \(c\) are disjoint. Each lies within
+the first \(9(1+\beta_e(L)-s_L)\) levels starting at some \(s_L\).
+A build for \(M\) reads only \(\beta_c(M)-\beta_p(M)\) levels in
+addition to its output length. Even counting all rebuilds, the total
+input and output volume at \(c\) is therefore
+\[
+  \softO\left(\sum_L (1+\beta_e(L)-\beta_p(L))\right).
+\]
+The reflected bound holds for the other coordinate. At any depth
+the nodes \([p,e]\) have disjoint interiors, so the advances telescope.
+
+\paragraph{Order of computation.}
+Compute the tables at the root start and process the leaves in pattern
+order. Compute the tables and the crossing list at the leaf's end
+together. Complete newly finished internal nodes in children-first
+order using \cref{grid:crossings}. For each prefix length tried at a leaf,
+follow the chain of predecessor cuts once in reverse pattern order.
+Merge all requested endpoints at each cut, determine which prefixes
+grow, and send their rounded endpoints to its predecessor. Then
+visit the same cuts in forward pattern order, rebuilding only those
+prefixes and using only completed crossing lists. Each local transfer
+in a rebuild batches its level searches. Thus each length tried at a
+leaf entails one backward and one forward pass of length at most the
+height of the tree, with polylogarithmically many parallel stages.
+The bound on stages holds independently of the earlier requests.
+
+\subsection{The Physical Tree and the Matrices at Its Leaves}
+\label{grid:leafmatrices}
+
+Use a common balanced tree of whole slabs down to single slabs, with
+the cuts fixed independently of the anchors. Within a slab request,
+use nominal integer midpoint bisections. The decisions to stop depend
+only on the presentations. At a length \(u\) inside a slab, a local
+call uses one of the enlarged text cells of \cref{outer:grids}
+of pitch a small fixed fraction of \(u\), chosen to contain its sources,
+targets and margin. Calls at different diagonals can choose different
+text cells. All comparisons at a node use the same physical pattern
+cuts.
+
+Let \(H_0=C_*\lceil R\rceil^2\) for a sufficiently large fixed \(C_*\).
+For each small individual cell of length
+\(u\le 8H_0(1+\min(a,b))\) with \(b>0\), install the full matrix by
+\cref{outer:install}, increasing its fixed installation constant to
+cover this cutoff. Here \(a,b\) are the actual packet counts on the
+enlarged intervals, including endpoints. An installation can serve
+every subsequent local probe at that comparison. These installations
+leave the physical tree unchanged. Their total cost per scale is
+\(\softO(R^2\sum_{b>0}(1+a)(1+b))\), charged by \cref{wide:dirty}.
+When \(b=0\), the stored comparison with the text image supplies the
+top-to-bottom entries by clean translation. An uninstalled small cell
+with \(b>0\) has \(u=\Omega(R^2\mu)\) for \(\mu\asymp 1+\min(a,b)\).
+
+Stop a nominal bisection at \(u\le 8H_0\). At greater lengths split
+whenever the pattern interval has \(a>0\). If its pattern is exact
+in the presentation, use three leaves instead. In the image use
+one fixed mesh of pitch \(\lceil R\rceil\). Trim inward at each end
+to the unique mesh point at distance in
+\(\fragmentco{H_0}{H_0+\lceil R\rceil}\) from that end. Use a three-leaf binary tree with the middle and two ends as its
+leaves in pattern order. Use the same three leaves for every text cell of the slab
+request. The short leaves have length \(\Theta(R^2)\), since a nominal
+short leaf is reached by midpoint bisection from above \(8H_0\)
+and a trimmed end has length at least \(H_0\).
+Since \(U\ge k\) and an active round has \(k\) larger than a
+sufficiently large multiple of \(R^2\), each slab starts above the
+stopping length. The resulting tree has logarithmic height.
+The middle leaf uses the comparison against literal text, with the
+endpoint windows of \cref{wide:windows} for a long middle.
+Each trimmed end uses its own installed matrix
+or the matrix translated to that end. At a join of these pieces, a local call uses
+\cref{outer:ordinary} in a strip of width \(O(G)\), passing the signed
+scores through constantly many matrices. A forward witness of raw
+cost less than \(G\) stays in the strip by the displacement bound.
+The matrices are already available at these cuts.
+
+The prescribed matrices fit the static allowance of
+\cref{outer:hierarchy}. At any nominal scale there are constantly many
+nominal lengths because the original slabs have constantly many tail
+shapes and cuts within them are integer midpoints. The middle leaf
+has \(O(k/R)\) possible image starts in a neighborhood. Its length
+is a multiple of the image mesh pitch within \(2\lceil R\rceil\) of
+the nominal length minus \(2H_0\), giving constantly many choices
+per scale. For a trimmed end one endpoint is nominal and the second
+has at most \(\lceil R\rceil\) possible positions. There are
+\(O(k/H_0)\) nominal endpoints per scale in the literal neighborhood.
+The untrimmed short pieces also have only \(O(k/H_0)\) choices per scale.
+The two counts are on separate comparisons, the pattern image against
+literal text for the middles and literal pattern against the text image
+for the short pieces. Use \cref{outer:hierarchy} for short windows and \cref{wide:windows}
+for long clean middles, with \(\softO(k)\) preparation per choice.
+The image mesh is fixed before classifying comparisons.
+
+\paragraph{One weighted batch on a full-width leaf.}
+At a leaf the inputs for many grid queries share a single row update.
+All supplied sites are sound for the same incoming vector.
+Taking their union preserves soundness and retains every attaining
+source already present in an individual list. The long middle leaves use
+one matrix for the union. A short leaf \(X\) has length
+\(u=\Theta(R^2)\), but the batch can span \(\Theta(k)\) columns.
+We use its matrices against a sequence of clean text runs and explicit
+text packets, as follows.
+
+For each possible short literal leaf in a neighborhood, bisect the
+static text image to blocks of length \(\Theta(u)\). Obtain the full
+matrix of \(X\) against each canonical node \(Z\) by cropping from
+\cref{outer:hierarchy} with size parameter \(\max(u,|Z|)\).
+At each depth the sum of widths and heights is \(O(k)\).
+The cost is \(\softO(k)\) per possible leaf, hence
+\(\softO(k^2/R)\) per neighborhood. A clean run in the actual text
+is represented by canonical nodes and at most two partial end blocks.
+Obtain each partial block directly from the original neighborhood
+structure in \(\softO(u)\) time. For an explicit text packet install the
+full matrix against \(X\). Split \(X\) into the exact runs and packets
+of its presentation. Compare an exact run in its image against the
+literal text packet, cropping in size \(u\) in the other presentation.
+The enlarged neighborhood contains both axes, even when their image
+translations differ by \(\Theta(k)\). Compare opposing explicit packets
+directly in \(\softO(G^2)\) time each. Balanced full-side joins in the
+original matrix convention give the matrix against the text packet
+in \(\softO(R^2(1+a))\) time. Zero-width packets still count as breaks
+of runs. The rectangles of zero width can be omitted from the sweep.
+
+For this sequence of rectangles, sweep from left to right. At each
+rectangle take its top sites and the arriving vector on the left,
+compute its bottom probes and all \(u+1\) entries of its right side,
+and pass that side to the next rectangle. Each weighted operation
+on a pair of sides is a batched Monge search by \cref{pre:monge}.
+Use augmented entries, converting incomparable entries to Manhattan
+distance as in that lemma. Every forward-comparable source and probe
+have a forward shortest path, which splits at the traversed interfaces.
+Any additional augmented walk is a sound contribution. A source at
+a column \(y>z\) and a bottom probe at column \(z\) have augmented
+distance \(u+y-z\). Include the additional estimate
+\[
+  u-z+\min_{(y,w):\,y>z}(w+y)
+\]
+by a suffix scan over the top sites, written here as column-weight pairs
+\((y,w)\). This also handles sources in rectangles to the right of
+the probe. The sweep and scan give the exact augmented minimum over
+the supplied list at every probe, including incomparable pairs.
+Its overhead aside from sites and probes is
+\(\softO(u(1+b))\) per short leaf per batch, where \(b\) is the number of text packets in the \(O(k)\) text
+neighborhood of the leaf.
+
+At each nominal bisection scale the tree has \(O(1+a_0)\) pieces
+within a slab request. Only intervals meeting a pattern packet are
+bisected, and their enlargements have bounded overlap. Charge all three
+leaves of a trim to the scale of their clean parent, even if the ends
+are much shorter. The pattern packet counts sum to \(O(a_0)\) per nominal
+scale, where \(a_0\) is the packet count of the slab request. The crops, packet matrices and the interface work
+of polylogarithmically many full-width batches on a short leaf cost \(\softO(R^2(1+a)(1+b))\), where \(a\)
+counts the pattern packets of the leaf and \(b\) the text packets in its \(O(k)\) text neighborhood. We do
+not bound this by the packet count of the whole slab, which can exceed the neighborhood count by the factor
+\((m/k)/k\) below the square root. Instead, the sum over leaves with \(b>0\) is bounded by \cref{wide:dirty}
+with this neighborhood count, and leaves with empty neighborhoods cost \(\softO(R^2)\) per pattern packet and
+per unit term, as in \cref{wide:sparse}. The full-width sweep
+is used only to update the two tables and freeze the leaf crossing list.
+If another node needs a local call on a leaf, it uses the appropriate
+cell matrices of span \(O(G)\).
+
+\subsection{Computing the Leaf Tables and Lists}
+\label{grid:leafupdates}
+
+The same searches give both tables and the crossing list.
+At a leaf \([i,j]\), try lengths \(d=1,2,4,\ldots\). For each
+unfinished \(A\)-mark \(L\) request the input levels
+\[
+  \fragmentcc{\beta_i(L)}{\min(6k,\beta_i(L)+d-1)} .
+\]
+An empty input entry stays empty. Read the representatives by
+\cref{grid:reading} and take their union over both orientations.
+Let \(\bar W\) be the weighted minimum from these sites clipped at
+\(K\). Soundness gives \(\bar W\ge F_j\).
+
+For each requested \(b\) find the rightmost \(z\in I\) satisfying
+\(\bar W(z)+z\le b\), if any. Since \(\bar W\) is \(1\)-Lipschitz,
+successes form a prefix and the rightmost minimizes \(\bar W(z)-z\)
+on it. Use one full-width batch of \cref{grid:leafmatrices} per
+binary search depth. The searches range over all of \(I\).
+Only the predecessor reads need \cref{loc:request}, separately in
+each pair of cells. On a long clean middle, \cref{wide:windows}
+preserves \(\bar W\) because site weights are nonnegative, so any
+contribution below \(K\) has raw cost at most \(k\). All pairs are
+forward-comparable when the length exceeds the diagonal span.
+For shorter comparisons use an exact crop including incomparable pairs.
+
+Stop \(L\) at the smallest \(b\) whose rightmost success satisfies
+\(\bar W(z)-z\le L\). This gives \(\beta_j(L)\). Indeed, soundness
+rules out a smaller level. At \(b=\beta_j(L)\), a vertex of score \(K\) has
+\(\bar W=K\) by clipping and soundness. For a subcap score the two monotone
+coordinates force its entrance level into the requested prefix,
+so its representative preserves the score. If the level range is
+exhausted without success, use the empty sentinel.
+
+Use this final batch for \(L\) also for the records at
+\(b\in J_{ij}(L)\). At a required arrival \(z'\) with last
+\(A\)-crossing at \(L\), the entrance level lies between
+\(\beta_i(L)\) and \(b\), so \(\bar W(z')=F_j(z')\).
+The rightmost success \(z\ge z'\) has
+\(\bar W(z)\le b-z\le F_j(z')<K\) and \(\bar W(z)-z\le A_j(z')\).
+Restore \((z,\bar W(z))\) to level \(b\) in the cell above \(L\)
+by \cref{grid:sites}. Skip failed searches and invalid or capped
+sites. Reflect the calculation for \(B\)-marks.
+
+The final prefix has length at most \(2(1+\beta_j(L)-\beta_i(L))\),
+since the preceding length, if any, did not reach the entry.
+This also covers the sentinel. Both the number of lengths and the
+search depths are logarithmic. Apart from the shared sweeps, the
+lists and probes cost \(\softO(1+\beta_j(L)-\beta_i(L))\) per mark.

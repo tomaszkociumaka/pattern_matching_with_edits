@@ -1,0 +1,402 @@
+\section{Ordered Convex Envelopes and Duration Sweeps}
+\label{sec:duration}
+
+Periodic comparisons repeatedly transfer scores by convex kernels. We
+first give an envelope representation that allows these transfers and
+supports bulk reads. The same representation then lets a duration sweep
+combine two lists of periodic comparisons without expanding the long
+free intervals. The short-period and portal calculations use these
+operations on their boundary scores.
+
+\subsection{Ordered Convex Envelopes}
+
+Fix an integer slope interval $\mathcal S=\fragmentcc{\alpha}{\beta}$
+and write $B=\beta-\alpha+1$. Every array has a finite integer domain.
+The slopes of an array are its successive differences. It is
+\emph{discrete convex} if those differences are nondecreasing. All
+values and slopes in this section are integers.
+
+For a convex row $f$ on $\fragmentcc{a}{b}$ with slopes in
+$\mathcal S$, define the intercept $I_f(s)$ and the breakpoint
+$p_f(s)$ by
+\begin{align*}
+ I_f(s)&=\min_{x\in\fragmentcc{a}{b}}(f(x)-sx)
+       &&\text{for }s\in\mathcal S,\\
+ p_f(s)&=I_f(s-1)-I_f(s)
+       &&\text{for }s\in\fragmentcc{\alpha+1}{\beta}.
+\end{align*}
+The first minimum is attained at the position just after all
+the differences strictly smaller than $s$. That position also
+minimizes the expression with slope $s-1$, by integrality.
+Thus $p_f(s)$ is $a$ plus the number of differences strictly
+smaller than $s$. These breakpoints are ordered in $s$. For
+$x\in\fragmentcc{a}{b}$,
+\begin{equation}
+ f(x)=\max_{s\in\mathcal S}(sx+I_f(s)).
+ \label{dur:row}
+\end{equation}
+At an internal position a slope between the adjacent differences
+gives equality. At an endpoint use the extreme slope on that
+side. The same formula extends the row by the rays of slopes
+$\alpha$ on the left and $\beta$ on the right.
+
+The representation exploits a second order, across the rows.
+That order allows point queries and avoids enumerating the
+slopes of each row during a bulk read.
+
+\begin{definition}[Ordered convex envelope]
+\label{dur:envelope}
+An ordered convex envelope on an interval is the pointwise minimum
+of an ordered list of convex rows on that interval with slopes in
+$\mathcal S$. For each $s\in\fragmentcc{\alpha+1}{\beta}$
+the breakpoints $p_{f_j}(s)$ are nondecreasing with the row
+index $j$. A row can carry a label.
+\end{definition}
+
+The largest maximizing slope in \cref{dur:row} is at least $s$
+exactly when $p_{f_j}(s)\le x$. At an integer $x$ before the
+right endpoint the largest maximizing slope equals the forward
+difference. Indeed all breakpoints are integral. Consequently
+the forward differences are nonincreasing down the rows. The
+matrix of values $f_j(x)$ is Monge in increasing row and
+column order, by summing these difference inequalities. The
+smallest minimizing row index is nondecreasing with $x$.
+
+\begin{restatable}[Envelope operations]{lemma}{rslemenvelope}\label{lem:envelope}
+An ordered convex envelope supports point queries with a
+minimizing row, full convolution with a convex kernel having
+slopes in $\mathcal S$, translation of positions and values,
+reflection, clipping, splitting, and joining in $\softO(B)$
+time per operation. A join requires adjacent domains and that
+the joined array have slopes in $\mathcal S$. Reflection changes
+the slope interval to $\fragmentcc{-\beta}{-\alpha}$. A single
+row entry is available in polylogarithmic time.
+
+A consecutive list of $l$ explicit samples of an array with
+slopes in $\mathcal S$ can be installed in $\softO(B+l)$ time.
+An affine interval can be installed in $\softO(B)$ time.
+A supplied ordered list of $l$ convex rows with polylogarithmic
+entry queries can be installed in $\softO(B+l)$ time as well.
+Bulk reading or replacing $l$ consecutive values takes
+$\softO(B+l)$ amortized time over a destructive sequence of
+operations. A bulk read may also return the label of an
+attaining row at each position. The representation can keep
+read-only versions for row retrieval.
+\end{restatable}
+We prove \cref{lem:envelope} in \cref{app:routine}.
+
+\subsection{The Common-Duration Calculation}
+
+Suppose two axis lists are partitioned into consecutive pieces.
+We measure nominal lengths and chosen durations in whole periods of
+a word of length $q\ge1$. Choosing a duration still incurs edit
+cost in letters. Free pieces have just their nominal duration,
+with cost zero. Other pieces supply a convex cost on an integer
+interval of durations. The directions of their slopes determine
+the sign convention in the sweep.
+
+\begin{definition}[Common-duration cost]
+\label{dur:objective}
+On the $X$ axis the duration costs have slopes in
+$\fragmentcc{-2q}{0}$, and on the $Y$ axis they have slopes
+in $\fragmentcc{0}{2q}$. A source or a target can be a
+corner of the resulting grid of piece boundaries, or an
+interior point of an edge in a free piece. A partially
+used free piece contributes only its traversed length.
+For a source $u$ of weight $w(u)$ and a target $v$
+following it coordinatewise, the common-duration cost is the
+minimum over choices of durations between these points of
+\begin{equation}
+ w(u)+\sum\text{piece costs}+h(A-B),
+ \qquad h(z)=2q\max(0,z).
+ \label{dur:cost}
+\end{equation}
+Here $A$ and $B$ are the respective sums of chosen
+durations on $X$ and $Y$, including partial free pieces.
+\end{definition}
+
+For the periodic application, a piece $U$ of physical length $l$
+with duration $a$ on $X$ has cost
+$\ed(U,Q^a)-(qa-l)$, using its fixed starting phase in
+the periodic word. A piece $V$ of length $l$ on $Y$
+has cost $\ed(V,Q^a)-(l-qa)$. The raw cost as a function
+of duration is convex by Monge and periodic translation.
+Its differences lie in $\fragmentcc{-q}{q}$ by endpoint
+Lipschitz continuity. Therefore the adjusted costs have the
+required slopes. To see the cost of the imbalance, join
+the respective periodic fragments on each axis. They start
+in the same phase and their lengths differ by $q|A-B|$.
+Align them by paying this length difference. Adding the
+two adjustments and subtracting the physical diagonal
+change leaves the term $q|A-B|+q(A-B)=h(A-B)$.
+For portions with aligned phases this proves that
+\cref{dur:cost} is an upper bound on the actual adjusted
+distance. Free pieces realize their nominal cost by the
+appropriate one-sided guide. We will show in \cref{port:transfer} which choices of
+durations preserve a required witness.
+
+When the endpoints move along two fixed free edges, the intervening
+nonfree pieces stay the same. We can then evaluate the cost directly.
+Let $i,j$ be the source and target offsets, each the nominal $Y$
+coordinate minus the nominal $X$ coordinate in periods. For a piece
+of nominal length $\ell$ and duration $a$, write $D$ for its cost as
+a function of $x=a-\ell$ on $X$ or $x=\ell-a$ on $Y$. Both kinds of
+costs have slopes in $\mathcal S=\fragmentcc{-2q}{0}$.
+
+\begin{lemma}[Fixed duration lists]\label{dur:fixed}
+Assume all sources precede all targets coordinatewise and the
+same two contiguous sublists of nonfree pieces intervene for
+every pair. The unweighted cost in \cref{dur:cost} is the
+discrete convex function $\mathcal K(j-i)$ given by
+\[
+  \mathcal K(z)=\max_{s\in\mathcal S}
+       \bigl(sz+J(s)\bigr),\qquad J(s)=\sum_D I_D(s),
+\]
+summing over the two sublists. With polylogarithmic piece queries,
+preparation takes $\softO(q)$ time per nonfree piece. One entry
+takes polylogarithmic time. Applying the kernel to an ordered
+convex envelope with slopes in $\mathcal S$ on a source interval
+and retaining a target interval takes $\softO(q)$ time.
+\end{lemma}
+
+\begin{proof}
+Let $E$ be the convolution of the signed error costs $D$, using
+zero on $\{0\}$ for empty lists. Free pieces, even partial ones,
+have zero error and zero cost. For $z=j-i$ the imbalance is
+$A-B=\sum x-z$, so the minimum is $\min_d(E(d)+h(d-z))$.
+Since $E$ has slopes in $\mathcal S$, the closest point of its
+domain to $z$ attains this minimum. This extends $E$ by its
+extreme rays. Now apply \cref{dur:row} and add intercepts as
+in \cref{lem:envelope}.
+
+Compute each $I_D(s)$ by convex binary search. Store prefix sums
+at each slope on each axis, giving $J(s)$ by subtraction for any
+two sublists. The expression maximized over $s$ is concave since
+each intercept is a minimum of affine functions. Binary search
+therefore gives one entry, even with ties.
+
+Including an incoming row $f$ in the convolution gives intercepts
+$I_f(s)+J(s)$. Add $J(s)$ to each column $s$, preserving row order
+and labels as in \cref{lem:envelope}. Extend the product domain
+by its extreme rays to include the target interval, then clip to
+that interval. These extensions leave the intercepts unchanged.
+\end{proof}
+
+\paragraph{Sweeping the grid.}
+The sweep computes \cref{dur:cost} simultaneously over
+weighted sources and prescribed targets. Its state tracks
+the difference in accumulated durations. The sign of this
+difference determines which piece can be processed next.
+
+\begin{lemma}[Duration sweep]
+\label{lem:duration-sweep}
+Assume all sources precede all requested targets coordinatewise.
+The minimum common-duration cost over the sources, with an
+attaining source, can be computed by a sweep through the
+grid of piece boundaries. For a visited state with preceding
+duration intervals $\fragmentcc{a_i}{A_i}$ and
+$\fragmentcc{b_j}{B_j}$ the state costs
+$\softO(q+(A_i-a_i)+(B_j-b_j))$, counting a missing
+interval as having spread zero.
+
+Source and target lists on consecutive parts of free edges
+cost additionally their total explicit lengths plus
+$\softO(q)$ per list, with the amortization of
+\cref{lem:envelope}. A single full free edge may supply the initial
+envelope before any other contribution reaches its far state, and a
+terminal free edge may return an envelope after the last update,
+provided the common slope interval after orientation, including
+$\fragmentcc{-2q}{0}$, has size $O(q)$.
+For an input envelope, attainment can be recorded by an
+incoming row and recovered as a site by a convex minimum
+query on that row. Restricting the grid or its transitions
+gives safe upper estimates and preserves a minimum whenever
+a greedy ordering of some attaining duration choice is retained.
+\end{lemma}
+
+\begin{proof}
+Write $x_i,y_j$ for the nominal coordinates of two
+piece ends and set $A_0=B_0=0$. At state $(i,j)$, after
+whole pieces $i,j$, use residual indices in
+$\fragmentcc{-B_j}{A_i}$. A correction from index $z$ to
+$z'$ at the same state costs $h(z-z')$. Close the state
+under these corrections. Its closed profile is
+nonincreasing with slopes in $\fragmentcc{-2q}{0}$.
+For $z\le0$ one may advance through the next $X$ piece
+of duration $a$ at its piece cost and move to $z+a$.
+For $z\ge0$ one may advance through the next $Y$ piece
+of duration $b$ and move to $z-b$. Both are permitted
+at zero. Discard advances outside the grid.
+
+At a corner inject a source at residual zero. For a
+source point $(u,y_j)$ in a free $X$ piece with far
+coordinate $x_i$, inject at state $(i,j)$ and residual
+$x_i-u$. For a source point $(x_i,v)$ in a free $Y$
+piece use residual $v-y_j$ at this same state. At a
+target use the identical convention to read the residual.
+The residual accounts for the suffix of the free piece
+between a point and the far corner. At the near corner
+use that corner's true state, or route its value through
+the full free piece before using the far state. This
+also covers the case when both endpoints are in the same
+free piece.
+
+\paragraph{Correctness of the recurrence.}
+Along any route let $z_{\mathrm{in}},z_{\mathrm{out}}$ be the
+injected and extracted residuals. The signed sum of the
+corrections is
+$z_{\mathrm{in}}+\sum a-\sum b-z_{\mathrm{out}}$.
+The contributions of both incomplete free pieces in this
+expression cancel the full-piece convention, so the sum is
+$A-B$. Subadditivity of $h$ implies that the route costs
+at least \cref{dur:cost} for its chosen durations.
+This proves safety even if some states are omitted.
+
+Conversely fix a choice of durations and two endpoints.
+While both sides have pieces left, follow the sign rule,
+breaking ties arbitrarily. When a single side remains and
+the sign blocks its next advance, correct to zero.
+At the target state correct to the target residual. The
+indices stay in range. Adding $a$ to a nonpositive index
+cannot exceed the current upper bound $A_i$, and
+subtracting $b$ from a nonnegative index cannot go below
+$-B_j$. The corrections also stay in the domains.
+All corrections have the same direction. Indeed if
+only $X$ remains and a correction is needed, it decreases
+the residual to zero. Later such corrections also
+decrease it. The final residual after the last advance
+is at least the required target index. A positive target
+index belongs to a final free $X$ piece of at least that
+duration. The case with
+only $Y$ left is the reverse inequality. If there are
+no corrections until the end there is only one correction.
+Thus the sum of their costs is exactly $h(A-B)$.
+This constructs an attaining route for the given choice.
+
+\paragraph{Size of a state update.}
+Pass the nonpositive or nonnegative half of each
+predecessor profile to the appropriate neighbor, duplicating
+only its value at zero. A received half undergoes a full
+convex convolution, by the $X$ cost on
+$\fragmentcc{a_i}{A_i}$ or by the reflected $Y$ cost
+on $\fragmentcc{-B_j}{-b_j}$. Both have slopes in
+$\fragmentcc{-2q}{0}$. The resulting vectors have domains
+\[
+ \fragmentcc{a_i-B_j}{A_i}
+ \qquad\text{and}\qquad
+ \fragmentcc{-B_j}{A_i-b_j}.
+\]
+Their overlap has
+$1+(A_i-a_i)+(B_j-b_j)$ indices. Compute its pointwise
+minimum by bulk reading those indices and reinstall it.
+Outside the overlap, the contribution from across it
+extends from the nearest overlap endpoint by the
+corresponding extreme ray. For example, on the left,
+the best value at the leftmost overlap position extends
+with slope $-2q$. It improves precisely a suffix of the
+left part, since the existing slopes there are at least
+$-2q$. Binary search for the change and install the
+affine interval. The right part uses the ray of slope
+zero and an improving prefix. Any ray based on a
+position farther in the overlap is dominated by the ray
+from its nearest endpoint by the slope bound. Thus the
+merged profile is the exact closure of both contributions.
+If there is one contribution, use its exterior rays
+directly. A state with none can be left empty.
+
+An explicit source list is first closed internally.
+Scan its prefix minima and the suffix minima after
+adding $2qz$ to the entry at index $z$, then subtract
+$2qz$ from the latter. The minimum of the two scans
+gives the closure, including attaining labels. Merge
+this interval with the state profile by the same
+overlap operation, installing the two exterior rays
+where they improve old scores. A closed source
+envelope can be supplied directly. If its orientation
+or original slopes differ, first reflect if needed
+and close it by convolving with $z\mapsto h(-z)$ on
+the finite range containing every difference between
+a retained output index and an input index. Use the
+common slope range for the two inputs if needed.
+Enlarging the range adds columns copied from an old
+extreme column with one common shift, since beyond an old
+extreme slope the intercept minimum is at the
+corresponding domain endpoint. On the retained output
+domain each convolved row has slopes in
+$\fragmentcc{-2q}{0}$, since there it is a
+minimum over translates of the full correction function.
+After restricting the domains of the rows, keep just
+these slope columns. The initial full input edge, which no other contribution
+precedes at its far state, can simply be extended by its rays.
+The terminal output edge can be extracted after the last update
+by splitting its state, without
+enumerating the whole edge. These operations have the
+costs of \cref{lem:envelope}. The bulk bound applies
+because the two outgoing profiles use disjoint
+portions of the state envelope except at the single
+value zero.
+
+\paragraph{Attaining input rows.}
+Label each input row by its index in the original
+envelope. A convolution keeps the label of the
+contributing row. Splitting, clipping, and joining
+keep the corresponding labels, and when merging an
+overlap record an attaining label at each sampled
+value. The extreme rays used for an extension are
+allowed index corrections, so they keep the label
+of their base value. When a bulk operation
+reinitializes from explicit samples, each new cone
+carries the label of its source sample. Its extended
+values can be realized by index corrections from
+that sample. Thus every finite score with a row
+label is realized using the corresponding original
+row, even if at an input position that row's value
+is larger than the original envelope value.
+
+For an explicit list, label a source by its site. For an input
+envelope, keep a read-only copy of its rows. Fix a target of
+nominal offset $j$ and let $f$ be the original row named by
+its label, indexed by source offset $i$. The intervening
+nonfree pieces are fixed along the free source edge. Minimize
+$f(i)+\mathcal K(j-i)$ by convex binary search using
+\cref{dur:fixed}. If needed, prepare its prefix tables on
+the distinct pieces crossed by the sweep, charging each to
+a visited state. Every route carrying the label crosses all
+the intervening nonfree pieces.
+
+The recovered site and row value have cost at most the labeled
+score by the route bound. If the sweep retained an optimum,
+equality holds, and $f(i)$ must equal the original envelope
+value there since a cheaper row at $i$ would improve the optimum.
+Any minimizing label and any minimizing $i$ suffice in a tie.
+\end{proof}
+
+\paragraph{Truncating the duration ranges.}
+The running time depends on spreads of duration intervals.
+For a piece with nominal length $\ell$ in periods and guide
+cost $c$, it suffices to keep durations in
+$\fragmentcc{\max(0,\ell-C_0(c+1))}{\ell+C_0(c+1)}$
+for a sufficiently large absolute constant $C_0$.
+Here is the saturation argument. With at most $c$ edits a
+guide consists of exact runs separated by its edits. A pure
+word shorter than the reference by a sufficiently large
+multiple of $(c+1)q$ embeds into the physical word.
+Greedy matching along the exact runs loses fewer than $q$
+letters per restart. Conversely a pure word longer than
+the reference by that margin can contain the exact runs and
+all present edited letters in order, spending fewer than
+$q$ letters per restart, and substituting for each letter
+absent from the period. Every absent letter requires a
+substitution or a deletion. Thus the ordinary distance on
+the short tail is the length difference, and on the long
+tail it is the length difference plus the count of absent
+letters. In the $X$ adjusted cost the two tail slopes in
+period units are $-2q$ and zero. In the $Y$ adjusted cost
+they are zero and $2q$. Clamping a duration toward nominal
+cannot increase \cref{dur:cost} because a zero-cost tail moves
+the imbalance in the favorable direction, and a tail of
+magnitude $2q$ pays for any increase of $h$ caused by that
+move. This proves the claimed truncation, including when a
+lower tail is absent. It also shows that a visited cell
+meeting two such pieces of guide costs $c,c'$ contributes
+only $\softO(q+c+c')$ to the sweep.

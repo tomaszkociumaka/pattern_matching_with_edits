@@ -1,0 +1,319 @@
+\section{Selecting the Exceptional Intervals}\label{loc:selection}
+
+For the signed transfer of \cref{loc:near}, put \(t=G\).
+We consider the range \(C_0\fp<q\le G\) and
+\(r\le C_1 G\fp/q\), where \(C_0\) is sufficiently large and
+\(C_1\) is fixed. The remaining comparisons in \cref{loc:near}
+use the ordinary or short-period calculations. We examine the
+directions of the guide edits and select the intervals where the
+simple connections through their common periodic word may fail.
+For sufficiently separated exceptions we obtain a comparison
+without encounters. We treat it in \cref{sec:unpaired} together
+with the other centers of that kind.
+
+\subsection{Blocks on a Single Reference Axis}\label{loc:blocks}
+
+For this section keep the names pattern and text for the two physical
+words, even if the favorable direction is negative. Use the signed
+reference offset, namely the text reference coordinate minus the
+pattern reference coordinate, multiplied by \(\sigma\). Coordinates
+on the two guides are synchronized with a path by advancing
+past a letter on its guide when the path advances past it.
+Guide steps advancing only the reference are inserted in their
+own order before the next physical step, with a fixed precedence
+between the guides. Include the final steps at the end. At a
+\emph{contact} the phases agree. Its \emph{rail index} is the signed
+reference offset divided by \(q\), measured from the center if
+specified. A positive change of index is favorable. The total
+variation of the offset along a witness is \(O(t)\). Indeed a
+change costs either an edit of the witness or a guide edit.
+We use the precise contact bound proved in \cref{port:contacts},
+whose proof uses only optimality and projection.
+
+\begin{definition}[Free blocks and failures]\label{loc:failure}
+For positive sign a pattern portion is \emph{free} if its guide
+embeds it as a subsequence of its reference, and a text portion
+is free if its guide embeds the reference as a subsequence of the
+text. For negative sign interchange the roles. Choose a scale \(H\)
+divisible by \(q\) and partition each reference into blocks of
+length between \(H\) and \(2H\), allowing internal boundaries to
+move by \(H/10\). Merge short end pieces. A block is \emph{heavy}
+if the number of marks on it and its two neighbors before these
+motions, including boundary marks, is larger than \(\alpha q\)
+for a sufficiently small fixed \(\alpha>0\). Other blocks are
+\emph{light}. A light block that is not free between the prescribed
+lifts of its final boundaries is a \emph{failure}.
+\end{definition}
+
+The free test is a test of the actual guide, since any embedding
+with the prescribed endpoints attains the length difference.
+Optimality forces every edit of any optimal guide with these endpoints
+to have the right direction. On two free portions, contacts at
+indices \(i\le j\) can be joined at zero adjusted cost. The shorter
+reference fragment is a prefix of the longer by equality of the
+starting phases, and the two embeddings compose. The raw cost is
+the sum of the guide costs on the portions plus \(q(j-i)\).
+
+Fix a sufficiently small positive constant \(c_*\). Round the following block scales up to multiples of \(q\).
+\[
+ H=
+ \begin{cases}
+  C_2(t+q^2) & \text{if }q^2\ge c_*t,\\
+  C_2q^2 & \text{if }q^2<c_*t.
+ \end{cases}
+\]
+Choose \(C_2\) large with respect to the contact bounds.
+Take \(\alpha\) small enough that every interval of length \(20q^2\)
+in light portions has fewer than \(q/100\) marks. We can include
+a fixed number of neighbors in each reservation below. For later
+use put \(L=1+G\fp/q\) and \(\lambda=1+t/q\). A required witness
+has raw cost below \(t\) and adjusted path cost at most \(r\).
+
+\begin{lemma}[Failures facing a pure word]\label{loc:failures}
+We can prescribe the block boundaries on each guide independently
+in \(\softO(t^2)\) time. For a required witness of adjusted cost at
+most \(r\), at most \(O(t/q+\min(t,r))\) interior failures
+face a pure opposite neighborhood. Here the neighborhood extends
+by a sufficiently large multiple of \(H+t\) on both sides of the
+translated block. An interior block has that margin inside the
+comparison.
+\end{lemma}
+
+\begin{proof}
+We choose the boundaries so that a path missing a contact at one
+must change rails. Choose a boundary of a light block outside
+every short interval that concentrates marks on its own axis.
+Take the marks within \(H/2\) of the nominal boundary. For each
+set of \(a\ge1\) consecutive such marks of span at most \(4qa\),
+exclude the interval from \(4qa\) before the first to \(4qa\)
+after the last. Round the excluded intervals out to the phase-zero
+grid. Their union has length \(O(q)\) times the number of marks
+there. To see this, greedily take disjoint intervals in order
+of decreasing length. Their triples cover the union and the
+chosen intervals use disjoint sets of marks. This leaves an
+unmarked phase-zero cut in the allowed range by lightness.
+Other boundaries can use fixed lifts. The local
+mark lists have bounded overlap, so all consecutive sets cost
+\(\softO(t^2)\) to examine. Only marked blocks and constantly
+many neighbors need to be listed. The rest of the partition is
+specified by a regular grid.
+
+At a cut facing a pure neighborhood, a witness missing a contact
+there has a contact on each side within \(H/4\) on its own axis.
+Apply \cref{port:contacts} first to a truncated portion in the
+light neighborhood. The opposing word stays pure by its
+additional \(O(t)\) margin. The two advances in a portion without
+a contact differ by at most \(q\), so the truncation cannot reach
+the edge of the neighborhood. If the two flanking contacts are on the
+same rail and the path leaves it, their advances are at most \(3qa\)
+by \cref{port:contacts}. The \(a\ge1\) edits must be on the axis
+of the cut, contradicting its choice. Thus every miss requires a
+rail change. Such a change uses \(q\) variation and can affect only
+constantly many of these cuts.
+
+On a failed block with both contacts present, fix the same contact
+for the two blocks at a shared boundary. If the contacts have
+different indices, charge a rail change between them. Otherwise
+zero adjusted cost would give the required embedding against the
+pure opposite fragment, which is impossible. The charged subpaths
+on one axis have disjoint interiors, so the remaining failures cost
+at most \(r\) in number. There are also only \(O(t)\) marked
+blocks in total. This proves the claim.
+\end{proof}
+
+Since \(C_0\fp<q\le G=t\), we have \(1+t/q+r=O(L)\)
+and \(L=O(t)\).
+Separate the centers into constantly many ranges whose translated
+pattern spans have a common interior point on the text axis.
+For instance use ranges of span at most one quarter of the pattern
+length. Work only with centers whose translated pattern fits
+in the text up to the \(O(t)\) drift. For the isolated case
+below, if \(u=O(H+t)\), run the usual strips at the
+\(O(1+(H+t)/\rho)\) possible centers. Otherwise handle centers
+within a large constant times \(H+t\) of the crop boundary the
+same way, so there is room for the common point. When \(q^2<c_*t\), \(u\gg H+t\) already follows from \(u\gtrsim R^2\fp\).
+The larger end reserves there will also cover these boundary
+centers.
+
+Select all heavy blocks. There are \(O(t/q)\), by bounded overlap.
+On the pattern select \(\lceil C_3L\rceil\) failures outside the end
+regions of length \(O(H+t)\), or all if fewer exist. On the text
+select this many nearest failures on each side of the common point,
+including a block containing the point.
+Reserve the two pattern end regions separately. Their marks
+remain available in every proximity test.
+
+We call the selected blocks, with any fixed additional neighbors,
+\emph{exceptions}. A center is \emph{excluded} if we run an ordinary
+strip there whenever it is needed. A center can instead be
+\emph{discarded} only if it cannot support a required witness
+that remains to be handled. To list the exclusions, a pair of
+positions to be compared within radius \(H'\) gives an interval
+of \(O(1+H'/\rho)\) centers. Sort its endpoints with all the
+other interval endpoints. We can intersect the resulting lists
+with the requested windows before doing any work per center.
+
+\subsection{Isolated Exceptions}\label{loc:isolated}
+
+First suppose \(q^2\ge c_*t\). Here \(H\) dominates the drift.
+Exclude every center bringing an exception within \(200H\) of an
+opposing mark. Also exclude a center if a pattern end is that
+close to a text mark. Increase the numerical factor if any of the
+fixed enlargements in the block or end rules require it. These
+operations use \(O(Lt)\) pairs. After excluding them, discard
+a center if its comparison contains an unselected interior failure.
+Indeed an unselected pattern failure forces the selected pattern
+failures to be present, and a text failure forces all selected
+ones closer to the common point on its side to be present. The
+end and proximity tests put them in the interior opposite pure
+neighborhoods. Taking \(C_3\) sufficiently large contradicts
+\cref{loc:failures}. One additional failure per ordered list
+suffices for this test.
+
+Join consecutive exceptions at distance less than \(20H\), including
+the pattern end regions as exceptions. The intervals in a join must
+come from the same axis. In fact each selected block is within
+\(O(H)\) of a mark or an endpoint, and the intervening gaps are
+short. The opposite word is pure throughout each resulting interval
+and for at least \(5H\) on either side in the interior of the
+comparison. The two exterior intervals are on the pattern.
+One can join on each axis before translating. A joined text interval
+is either used whole or absent, since a pattern endpoint cannot
+lie within it or its margins. The intervals and their margins have
+total length \(O(LH)\).
+
+The exclusions affect \(O(LH)\) centers by pitch \(\Theta(t)\).
+Their ordinary base costs, including the short-length exit above, fit since
+\[
+ LH\lambda\fp
+ =O\bigl((G\fp/q)(t+q^2)(t/q)\fp\bigr)
+ =O(G^2\fp^2)
+\]
+by \(q^2\ge c_*t\). If the end intervals join, the opposite word
+is pure throughout. Use \cref{seam:pure,pre:monge} directly with
+the actual sources and probes. The pattern interval then has length
+\(O(LH)\).
+
+Otherwise prepare the two exteriors and one kernel per interior
+joined interval. On its own reference axis extend each interval
+by \(3H\) into each adjacent gap and use phase-zero ends with
+fixed lifts, rounding within \(q\) positions in reference coordinates. Each exterior fixes
+a pattern cut facing pure text. At each extended end, take a path
+contact between \(H\) and \(2H\) into the same gap from the
+original end. Such a contact exists by \cref{port:contacts} on
+the light buffer facing a pure opposite, stopping the search
+within that buffer as in \cref{loc:failures}. The \(20H\)
+spacing and \(O(t)\) drift keep these choices in path order.
+In particular the two exterior contacts lie outside their cuts
+with more than the working width to spare.
+
+Between the exterior contacts the comparison is one stretch
+without encounters in the terminology of \cref{port:encounters}.
+Each interior interval between its chosen contacts faces a pure
+word. To evaluate its kernel we may extend this unary comparison
+to the fixed ends with the free guides, as in \cref{port:portal-lists}.
+The fixed intervals have total length \(O(LH)\) and total
+guide cost \(O(t)\). Prepare \cref{seam:pure,dur:fixed} once on
+both axes in time
+\[
+  \softO\bigl(t^2+LH+L(q+t/q)\bigr)=\softO(G^2\fp^2).
+\]
+Only nonnegative durations within \(O(t)\) letters of the nominal
+length are needed, by total variation. Use \(W=t\ge q\) in
+\cref{seam:pure} and sum over \(O(L)\) intervals. The text kernels used
+at a center form one consecutive sublist. \Cref{sec:unpaired}
+will use its intercept sums and the ordinary strip cuts.
+
+\subsection{Allowing Encounters on Both Sides}\label{loc:encounter-prep}
+
+We are left with \(C_0\fp<q\le G\), \(q^2<c_*t\), and
+\(r\le C_1G\fp/q\).
+For a group \(G\fp\gtrsim R\). For a small cell \(D=R\).
+Both have \(u\gtrsim R^2\fp\). For longer cells
+\cref{wide:sparse} charges the term \(RG\fp^2/q\) in the
+end exclusions below per request.
+A test of every exceptional block against every nearby opposite
+mark would exclude too many centers. We keep centers with a few
+such pairs and handle their interactions explicitly.
+
+\begin{lemma}[Selection for the portal calculation]\label{loc:select}
+For these groups and small cells, after exclusions and discards of cost
+\(\softO(D^2\fp^2)\) apart from the charges in \cref{loc:near}, the
+following properties hold.
+\begin{enumerate}
+\item Near each translated pattern end the opposite word is pure
+with margins a sufficiently large constant times
+\(E=C_E\fp(R+Gq)\), for a sufficiently large constant \(C_E\).
+Use the upper endpoint of the dyadic class of \(\fp\) here
+when the literal exterior cut is fixed for the pattern interval. The pattern end regions of length \(O(t)\)
+are treated as parts of the exterior comparisons.
+\item Outside these regions every relevant failure or heavy block
+is among \(O(L)\) selected exceptions of scale \(\Theta(q^2)\).
+Intervals joined across nearby exceptions can use free light buffers
+of any prescribed fixed multiple of \(q^2\).
+\item Let \(b_*\) count pairs of a selected exception with an opposing
+mark within a sufficiently large constant times \(t\), and \(w_*\)
+all pairs of opposing marks at this distance. At a retained center
+\(b_*=O(L)\). Over all centers
+\(\sum b_*=O(Lt)\) and \(\sum w_*=O(t^2)\).
+Every joined interval that can interact with an opposing mark has
+length \(O(t)\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Use \(H=\Theta(q^2)\) and the lists in \cref{loc:blocks}.
+First exclude the centers bringing a text mark or crop boundary
+within a large multiple of \(E\) of either pattern end. There
+are \(O(E+t)\) of them, since the pitch is \(\Theta(t)\) and there
+are \(O(t)\) marks. Their base cost
+\(O(E\lambda\fp)=O(\fp^2(RG/q+G^2))=O(D^2\fp^2)\).
+For a group use \(R\lesssim G\fp\le Gq\). For a small cell use
+\(G\le R\) and \(q\ge1\). By \(u\gtrsim R^2\fp\) and
+\(q^2<c_*G\le c_*R\), the reserve fits well inside \(u\),
+after increasing the constant in the minimum installed length
+to cover bounded \(R\). Only the \(O(t)\) pattern end regions are reserved as exterior
+parts for purposes of the failure lists. The larger end margin
+allows choices of seams with a pure opposite word.
+
+Generate the close pairs by their offsets. Each pair affects
+constantly many centers and even the full list of opposing mark
+pairs has size \(O(t^2)\). The stated sums follow. Exclude centers
+with \(b_*>C_5 L\) for a fixed sufficiently large \(C_5\). There are
+\(O(t)\) such centers at cost \(O(t\lambda \fp)\) before the separate
+charges. At a surviving center, \cref{loc:failures} bounds failures
+with a pure opposite neighborhood by \(O(t/q+r)=O(L)\).
+Other selected failures each contribute to \(b_*\). Choose the
+selection constant \(C_3\) above the sum of these two bounds in
+units of \(L\). An unselected interior failure forces the full
+selected list to be present as before. Discard its center.
+These tests can be made from intervals of centers, using the
+first omitted failure in each text direction.
+
+Join exceptions across gaps smaller than a sufficiently large
+constant times \(q^2\). Use free buffers of length \(\Theta(q^2)\)
+and reserve in each buffer an interval of possible end cuts, large
+enough for \cref{seam:coordinates}. Choose the joining distance
+after fixing the buffer constants. Use the outermost possible span
+in all tests, including any fixed extra margins. When a cluster
+continues into the reserved exterior, keep its continuation with
+the exterior until the next free buffer, using the same exclusions
+on the full span. Each interior point of a joined interval is
+within \(O(q^2)\) of a selected mark or a mark responsible for a
+neighboring heavy block. The total length of the joined portions
+outside the reserved end regions is \(O(Lq^2)\).
+Exclude centers that bring any interval of length greater than
+\(t\) within a large multiple of \(t\) of an opposing mark anywhere
+along its span. Indeed, an interval of length \(l>t\) contributes
+\(O(l/t)\) centers per opposing mark. In total these exclusions cost
+\[
+             O(Lq^2\lambda \fp)
+                =O(Lqt\fp)\lesssim G \fp^2t .
+\]
+This test includes the margins used later for the lists of possible
+interactions. A joined interval reaching an exterior is treated
+with the same guard. At a retained center any part absorbed at the
+exterior faces a pure word there. The shared seams below are chosen
+outside all the reserved portions. The cost of the tests and of
+generating the pairs is within the stated bound.
+\end{proof}

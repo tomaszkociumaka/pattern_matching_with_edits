@@ -1,0 +1,26 @@
+\section{Conclusions and Open Problems}\label{sec:conclusion}
+
+We showed that, under the \(4\)-OV Hypothesis, no algorithm saves a factor \((m/k)^{1/3+\eps}\) over the
+\(O(nk)\) algorithm of Landau and Vishkin for \(k\ge\sqrt m\), even for deciding the existence of an occurrence
+over a binary alphabet (\cref{thm:lower}), and that a saving of \((m/k)^{1/3}\), up to polylogarithmic
+factors, is possible for all \(m^{2/5}\le k\le m\) (\cref{thm:upper-large}). For \(n=\Theta(m)\) and
+\(k=\Theta(m^\kappa)\) with rational \(1/2\le\kappa<1\), the exponent of \(m\) is therefore \((2+4\kappa)/3\). We conclude
+with open problems.
+
+\begin{itemize}
+\item \emph{Thresholds \(k<\sqrt m\).} For \(m^{3/8}<k<\sqrt m\), the bounds do not match: \cite{K26} and \cref{thm:upper-large} give
+the exponent \(3\kappa\) for \(\kappa\le2/5\) and \((2+4\kappa)/3\) for \(\kappa\ge2/5\), and \cref{thm:lower} gives
+\(8\kappa/3\). The gap is largest at \(\kappa=2/5\), where it is \(2/15\). Which of the two bounds can be improved in
+this range? Below \(m^{2/5}\), the saving \((m/k)^{1/3}\) over \(O(nk)\) no longer beats the cubic algorithm
+of~\cite{K26}.
+\item \emph{Simpler algorithms.} The treatment of interacting edits in
+\cref{port:transfer,seam:section} is the most intricate part of the algorithm. Is there a simpler way of
+transferring scores through approximately periodic comparisons with interacting edits, perhaps via a
+different decomposition of the small-cost paths?
+\item \emph{More lists.} The reduction of \cref{part:lower} reads two short lists in each change of offset.
+Could it read more of them, for example through a third family of layers, and would this shorten the rows
+relative to the number of tests? Rows of length about \(D^c\) in a reduction of the same shape would give
+the exponent \(2+2/c\) for \(k=\Theta(\sqrt m)\) (\cref{lb:sec:exponent}). By \cref{thm:upper-large}, the rows
+of length about \(D^3\) used here are therefore optimal for such reductions unless the \(4\)-OV Hypothesis
+fails, but thresholds \(k<\sqrt m\) might still benefit.
+\end{itemize}

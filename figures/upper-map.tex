@@ -1,0 +1,68 @@
+% Dependency map of Part I. Nodes are sections or statements; arrows point from a result to its user.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, line join=round, >={Stealth[length=1.6mm]},
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax
+    \hyphenpenalty=10000\exhyphenpenalty=10000}},
+  piece/.style={draw=cmain!80!black, fill=cmain!6, rounded corners=2pt, line width=.6pt,
+    align=center, inner sep=3pt, minimum height=9mm, text width=#1},
+  piece/.default=26mm,
+  tool/.style={draw=cext!85!black, fill=cext!7, line width=.6pt, align=center, inner sep=3pt,
+    minimum height=9mm, text width=#1},
+  root/.style={piece=#1, draw=caccent, line width=1.1pt, fill=caccent!6},
+  case/.style={piece=25mm, minimum height=16mm},
+  use/.style={->, draw=black!55, line width=.5pt},
+  badge/.style={font=\scriptsize\itshape, text=black!60}]
+% the global argument
+\node[root=62mm] (thm) at (0,0) {\textbf{\cref{thm:upper-large}}: \(\softO(nk^{4/3}/m^{1/3})\), \cref{sec:completion}};
+\node[piece=62mm] (bins) at (-3.3,-1.25) {Supplied bins, \cref{wide:sparse}\\[1pt]
+  {\scriptsize\color{black!60}\(k\ge\sqrt m\), or \(O(k)\) bins below \(\sqrt m\)}};
+\node[piece=62mm] (prim) at (3.3,-1.25) {Common primary period, \cref{wide:primary}\\[1pt]
+  {\scriptsize\color{black!60}\(k<\sqrt m\), periodic pattern}};
+\node[piece=104mm] (glob) at (-1.3,-2.75) {Window reduction and stored comparisons, \cref{outer:windows};\\
+  grid of adjusted scores and its schedule, \cref{grid:section,grid:clock}};
+\node[piece=22mm] (long) at (5.4,-2.75) {Long comparisons\\ \cref{wide:common}};
+\node[piece=130mm] (near) at (0,-4.1) {Small-cost transfers, \cref{loc:near}: cases by the period \(q\) of the
+  compared fragments;\\ \(\softO(D^2\fp^2)\) per group or cell and \(\softO(1+r)\) per call};
+% the cases of the local bound
+\node[case] (strip) at (-5.85,-6.05) {Periodic strips\\ \cref{strip:section}\\[1pt]
+  {\scriptsize\color{black!60}\(q>G\)}};
+\node[case] (short) at (-2.925,-6.05) {Short periods\\ \cref{short:section}\\[1pt]
+  {\scriptsize\color{black!60}\(q\le\min(G,C_0\fp)\)}};
+\node[case] (iso) at (0,-6.05) {Exceptional\\ intervals, \cref{loc:selection}\\[1pt]
+  {\scriptsize\color{black!60}\(q^2\ge c_*G\)}};
+\node[case] (port) at (2.925,-6.05) {Portals\\ \cref{port:transfer}\\[1pt]
+  {\scriptsize\color{black!60}other periods}};
+\node[case] (unp) at (5.85,-6.05) {No opposing\\ pair, \cref{sec:unpaired}\\[1pt]
+  {\scriptsize\color{black!60}no encounter}};
+% shared machinery
+\node[piece=46mm] (env) at (-1.45,-8.3) {Ordered convex envelopes and\\ duration sweeps, \cref{sec:duration}};
+\node[piece=30mm] (seam) at (4.4,-8.3) {Shared seams, \cref{seam:section}};
+% tools from the literature
+\node[tool=130mm] (tools) at (0,-9.65) {Alignment tools, \cref{sec:pre}: Monge searches; static
+  comparisons~\cite{GK25}; products on windows~\cite{GGK25}; periodic alternatives~\cite{CKW20}};
+% arrows
+\draw[use] (bins) -- (bins |- thm.south);
+\draw[use] (prim) -- (prim |- thm.south);
+\draw[use] (glob.north -| bins) -- (bins.south);
+\draw[use] (glob.north -| prim) -- (prim.south);
+\draw[use] (long.north) -- (long.north |- prim.south);
+\draw[use] (near.north -| glob) -- (glob.south);
+\foreach \n in {strip,short,iso,port,unp} \draw[use] (\n.north) -- (\n.north |- near.south);
+\draw[use] (env.north) -- ++(0,.3) -| (short.south);
+\draw[use] (env.north) -- ++(0,.3) -| ([xshift=-3mm]port.south);
+\draw[use] (seam.north) -- ++(0,.3) -| ([xshift=3mm]port.south);
+\draw[use] (seam.north) -- ++(0,.3) -| (unp.south);
+\draw[use] (tools.north -| env) -- (env.south);
+\draw[use] (tools.north -| seam) -- (seam.south);
+\draw[use] (tools.north -| strip) -- (strip.south);
+\end{tikzpicture}
+\caption{The structure of \cref{part:upper}. Each box is a section or a statement, and an arrow points
+from a result to a result that uses it. The two verification algorithms cover the windows above and below the
+square root. Both use the window reduction of \cref{outer:windows} and the grid of adjusted scores of
+\cref{grid:section}, which reduce reporting to transfers whose paths have small edit cost, and \cref{loc:near}
+handles these transfers by cases on the period \(q\) of the two compared fragments; each case box shows its
+condition. The simplest case, few intervals of starts, is not shown. The amber box collects the tools taken from
+the literature.}
+\label{fig:upper-map}
+\end{figure}

@@ -1,0 +1,49 @@
+% Overview of the lower bound: where the row length A^3 and the exponent 8/3 come from. Schematic.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, line join=round, >={Stealth[length=1.6mm]},
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  bar/.style={draw=cmain!80!black, fill=cmain!12, line width=.45pt},
+  testbar/.style={draw=caccent, fill=caccent!20, line width=.45pt},
+  lab/.style={font=\scriptsize, text=black!70},
+  brace/.style={decorate, decoration={brace, amplitude=3pt}, draw=black!55, line width=.4pt},
+  pan/.style={font=\footnotesize\bfseries, anchor=west}]
+% ---------------- (a) the sheared stack ----------------
+\node[pan] at (-1.25,1.05) {(a)};
+\def\W{3.2}
+\foreach \x in {0,1,2} \draw[black!35, densely dotted] (\x*\W,.25) -- (\x*\W,-4.5);
+\node[lab, anchor=south] at (0,.25) {text row \(s+\Delta\)};
+\node[lab, anchor=south] at (\W,.25) {row \(s+\Delta+1\)};
+\node[lab, anchor=south] at (2*\W,.25) {row \(s+\Delta+2\)};
+\foreach \j in {0,...,8} {
+  \pgfmathsetmacro{\x}{\W*\j/8}
+  \pgfmathsetmacro{\y}{-.5*\j}
+  \ifnum\j>2 \ifnum\j<6 \def\st{testbar}\else\def\st{bar}\fi\else\def\st{bar}\fi
+  \draw[\st] (\x,\y-.32) rectangle (\x+\W,\y);
+}
+\node[lab, text=caccent!90!black] at (\W*4/8+\W/2,-2.16) {test rows};
+\draw[<->, black!60, line width=.5pt] (0,-4.65) -- node[lab, below] {drift over the change: one text row} (\W,-4.65);
+\draw[brace] (-.12,-4.32) -- (-.12,0) node[midway, left=4pt, lab, align=right] {\(J\approx A^2\)\\ rows};
+% ---------------- (b) batching ----------------
+\begin{scope}[xshift=9.1cm]
+\node[pan] at (-1.1,1.05) {(b)};
+\foreach \i in {0,...,5} \foreach \j in {0,...,5}
+  \draw[black!45, fill=white, line width=.4pt] (.5*\i,-.5*\j) rectangle (.5*\i+.42,-.5*\j-.42);
+\draw[caccent, fill=caccent!25, line width=.8pt] (1.5,-1) rectangle (1.92,-1.42);
+\node[lab, anchor=south] at (1.46,.12) {\(M/A\) batches of one short list};
+\node[lab, anchor=south, rotate=90] at (-.25,-1.46) {\(M/A\) batches of the other};
+\node[lab, align=left, anchor=west, text=caccent!90!black] at (3.1,-1.2)
+  {one instance:\\ \(k\approx M\),\\ \(m\approx M^2\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Where the row length and the exponent come from (schematic). (a) The \(J\) rows of the change,
+each drawn at the position where the greedy embedding starts it, relative to its text row. A row moves the
+embedding by about the number of its rich tokens, which is about \(A\), and the stack drifts by exactly one
+text row over the change, which contains one test row for each of the \(A^2\) pairs \((u,v)\) (orange). Hence
+rows have length about \(A^2\cdot A=A^3\). (b) A pattern of about \(k\approx M\) rows of length \(A^3\) fits into
+\(m\approx k^2\) only if \(A^3\lesssim M\). With \(A=M^{1/3}\), the reduction runs on each of the
+\((M/A)^2=M^{4/3}\) pairs of batches of the short lists, so an \(O(k^{8/3-\eps})\) algorithm would solve
+\(4\)-OV in time \(M^{4/3}\cdot M^{8/3-\eps}=M^{4-\eps}\). Factors polynomial in \(d\) and logarithmic in \(M\)
+are ignored.}
+\label{fig:lower-balance}
+\end{figure}

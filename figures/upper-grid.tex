@@ -1,0 +1,46 @@
+% Overview of the algorithm: the adjusted coordinates of one cut and the grid of marks. Schematic.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, line join=round, line cap=round, >={Stealth[length=1.6mm]},
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  lab/.style={inner sep=1.5pt}]
+% ---------------- (a) scores on one cut ----------------
+\begin{scope}
+\draw[->, black!70] (0,0) -- (6.2,0) node[below left] {diagonal \(v\)};
+\draw[->, black!70] (0,0) -- (0,3.3) node[left] {\(F_i(v)\)};
+\draw[cmain!80!black, line width=1pt] (0.2,2.6) -- (1.2,1.6) -- (1.6,1.6) -- (2.6,0.6) -- (3.4,0.6)
+  -- (4.2,1.4) -- (4.6,1.0) -- (5.8,2.2);
+\node[lab, text=cmain!80!black] at (5.4,2.5) {\(1\)-Lipschitz};
+\draw[black!45, dashed] (2.6,0.6) -- (2.6,0) node[below, black!70] {\(v_0\)};
+\node[font=\small] at (3,-0.9) {(a) Scores on a cut};
+\end{scope}
+% ---------------- (b) the two adjusted coordinates ----------------
+\begin{scope}[xshift=7.6cm]
+\fill[cmain!8] (1.5,1.5) rectangle (3.0,3.0);
+\foreach \x in {1.5,3.0,4.5} \draw[black!25] (\x,0) -- (\x,4.2);
+\foreach \y in {1.5,3.0} \draw[black!25] (0,\y) -- (5.6,\y);
+\draw[->, black!70] (0,0) -- (5.8,0) node[below left] {\(A=F-v\)};
+\draw[->, black!70] (0,0) -- (0,4.4) node[left] {\(B=F+v\)};
+\node[below, black!70] at (1.5,0) {\(L\)};
+% the cut, as a decreasing staircase in (A,B): A nonincreasing, B nondecreasing in v
+\draw[crecall!85!black, line width=1pt] (5.2,0.35) -- (4.1,0.6) -- (3.3,1.05) -- (2.2,1.55) -- (1.35,2.1)
+  -- (0.6,3.1) -- (0.3,4.0);
+\node[lab, text=crecall!85!black, anchor=west] at (4.3,0.95) {cut \(i\)};
+% beta_i(L): smallest B with A <= L
+\fill[crecall!85!black] (1.35,2.1) circle (1.4pt);
+\draw[black!45, dashed] (1.35,2.1) -- (0,2.1) node[left, black!70] {\(\beta_i(L)\)};
+% a path: nondecreasing in both coordinates, crossing L, then staying in one cell
+\draw[caccent, line width=1.1pt, ->] (0.7,2.3) -- (1.1,2.45) -- (1.9,2.6) -- (2.3,2.85) -- (2.6,2.95);
+\fill[caccent] (0.7,2.3) circle (1.4pt);
+\node[lab, text=caccent, anchor=south] at (2.0,3.0) {last crossing};
+\node[font=\small] at (2.9,-0.9) {(b) Adjusted coordinates and marks};
+\end{scope}
+\end{tikzpicture}
+\caption{The grid of adjusted scores, schematic. (a) The capped scores \(F_i\) on a cut are \(1\)-Lipschitz in the
+diagonal \(v\). (b) In the coordinates \(A=F-v\) and \(B=F+v\), a cut is a staircase on which \(A\) decreases and
+\(B\) increases with \(v\), and every path moves up and to the right, because an edge costs at least its change
+of diagonal. The grid lines are the marks, \(G\) levels apart. For each \(A\)-mark \(L\), the table at cut \(i\)
+stores \(\beta_i(L)\), the smallest \(B\) on the cut with \(A\le L\). After its last crossing of a mark, a path
+stays in one cell (shaded), so its remaining raw cost is below \(G\).}
+\label{fig:upper-grid}
+\end{figure}

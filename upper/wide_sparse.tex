@@ -1,0 +1,439 @@
+\section{Verification on Supplied Bins}\label{wide:sparse}
+
+We verify the bins selected by the filter, using the same calculation
+on either side of the square-root threshold. When \(k\ge\sqrt m\),
+all bins in a window form a list of size \(O(k)\). Below that
+threshold this section is used when \cref{pre:structure} supplies
+such a list. A slab of length \(\Theta(U)\) may span many \(k\)-blocks.
+We choose presentations using counts on the \(k\)-grid.
+Their sums over slabs control shared preparations, and the
+individual block counts control nearby pairs.
+
+\subsection{Selection on the Two Grids}
+
+Use the rounds and parameters of \cref{outer:filtering} and the
+slabs of \cref{outer:presentation}. Put \(H=k/N\), the allowance
+for a \(k\)-block, and recall that \(S=U/N\). For a slab
+request with left endpoint \(x\) and origin \(s\), use coarse
+indices \(l=\lfloor x/z\rfloor\) and \(h=\lfloor(x+s)/z\rfloor\).
+On the fine grid let \(i,j\) index blocks beginning at \(ik,jk\)
+on the pattern and text axes. Write \(i\sim_s j\) if
+\(\lvert jk-ik-s\rvert\le C_1 k\), with \(C_1\) a sufficiently
+large fixed constant covering the margins used below.
+
+Let \(a_0,b_0\) be the actual packet counts of a slab request.
+Let \(a_{s,i},b_{s,j}\) count actual packets in fixed constant
+enlargements of the fine blocks, summing over the presentations
+of all slabs at this origin that meet the respective enlargements.
+Use closed projections as in \cref{outer:packets}, so a point
+change is included. Physical ends are counted separately.
+
+\begin{lemma}[Selection on two grids]\label{wide:anchors}
+In \(\softO(T_*)\) time per round we can choose the two
+presentations once per slab request, using \(O(\log k)\) anchor
+pairs for each orientation. The static comparison for each
+presentation stays within \(O(k)\) of the corresponding anchor
+diagonal. There are nonnegative arrays
+\(A_l,C_h\), each of sum \(O(k)\), such that
+\[
+  a_0=O(A_l+S),\qquad b_0=O(C_h+S).
+\]
+The following sums are over all slab requests or all indicated
+fine blocks in the round.
+\begin{align}
+  \sum(1+a_0+b_0)&=\softO(Nk),&
+  \sum(1+a_0)(1+b_0)&=\softO(\Lambda k^2),\label{wide:coarse}\\
+  \sum_{s,i,j:\,i\sim_s j} a_{s,i} b_{s,j}
+      &=\softO(k^2).&&\label{wide:fine}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Use the anchor chain of \cref{outer:anchorchain}. Write \(r,q\)
+for its two anchors. We may choose a different pair for each
+of the two images. The first four steps give the pattern image
+and the last four in reverse give the text image. All interior
+lifts exist since the separation from either pool is
+\(\Omega(Nk)\), \(Nk/U\gtrsim R\), and the shifts have span
+at most \(m/20\). Extend the scripts by \(O(k)\) literal columns
+at the outer ends as in that proof. The drift remains \(O(k)\).
+
+For a nominal pattern position \(v\), count original packets at
+the following positions in the five steps, respectively,
+\[
+   v,\quad v+r,\quad v+s+r-q,\quad v+s+r-q,\quad v+s .
+\]
+Use the pattern axis of \(A_r\) in step one and the text axes
+of \(A_q,A_s,A_r,A_q\) in steps two through five. Use
+\(v=ik\) for a pattern block and \(v=jk-s\) for a text
+block. A fixed radius \(O(k)\) absorbs the fine block enlargement
+and the drift of the chain.
+
+The sum of the four relevant counts bounds the number of packets
+of an image there up to a constant, even if the sum is zero.
+Indeed, intersect the ordered exact matches at each composition.
+An interruption comes from an original explicit portion, and
+the unmatched positions on either final axis charge to positions
+of these portions by following the exact matches until they stop.
+The charges are injective on each side for each step. Fill gaps
+in order and split the filler into packets of at most \(G\) columns.
+The length charge divided by \(G\) and the rounding charge per
+interruption are both bounded by the original packet counts.
+For a restriction one can count the contributing columns and
+breaks in the enlarged range. Even a partially counted filler
+packet has an original interruption or an uncovered position
+within \(O(k)\), by the drift and \(G\le k\).
+A restriction of an uninterrupted exact run creates no packet.
+
+\emph{Mean counts.}
+For each half take the fine-grid means of steps one and five
+over their respective pools. Sum the two halves' arrays to obtain
+\(\bar A_i,\bar C_j\), each of sum \(O(k)\).
+Each middle count has mean \(O(H)\). For step two fix \(q\) and
+vary \(r\). For steps three and four fix \(r\) and vary \(q\).
+In each case an original packet meets the radius for only
+constantly many of the \(\Theta(N)\) choices.
+
+For a coarse grid index \(l\), use the fine blocks centered
+within a sufficiently large fixed multiple of \(U\) of \(lz\).
+These blocks cover the enlarged pattern neighborhoods for index
+\(l\). Define \(A_l\) as the sum of their \(\bar A_i\).
+Use the same rule for \(C_h\) on the text grid. Each set has
+\(\Theta(\Lambda)\) fine blocks and the sets have bounded overlap,
+so each coarse array sums to \(O(k)\). Any packet on the slab
+is counted in at least one of its covering blocks, including
+packets with a zero-width projection. Thus the sum of the four-step
+counts over those blocks bounds the slab packet count.
+
+\emph{Choosing anchors.}
+For one image and one half, give each fine block in each slab
+request a nonnegative weight \(w\), zero on extra covering blocks.
+For the unresolved requests \(\mathcal U\), put \(L=|\mathcal U|\).
+Set the fine allowance \(F=\bar A_i+H\) on the pattern and
+\(F=\bar C_j+H\) on the text. Let \(D\) for a slab request be
+the sum of \(F\) on its covering blocks, rounded up to a power of
+two. Thus \(D\asymp A_l+S\) or \(D\asymp C_h+S\).
+Put \(B=\sum wF\) over the fine blocks of \(\mathcal U\).
+Give each fine count weight
+\[
+                  1/D+Lw/B,
+\]
+omitting the second term if \(B=0\).
+Write \(W_e\) for the weighted sum in step \(e\), setting the
+unused outer step to zero.
+
+Each \(W_e\) has mean \(O(L)\) over the pools, since the
+terms with \(1/D\) contribute \(O(1)\) per request and
+the terms with \(Lw/B\) contribute \(O(L)\) in total. Choose
+\(r\) minimizing \(W_1(r)+\mathop{\rm mean}_q W_2(r,q)\).
+For this fixed \(r\), each of \(W_3,W_4,W_5\) still has
+mean \(O(L)\) over \(q\). Choosing \(q\) to minimize
+\(\sum_{e=2}^5 W_e(r,q)\) therefore gives
+\(\sum_{e=1}^5 W_e=O(L)\).
+Assign this pair to the \(\lceil L/2\rceil\) requests with
+smallest contributions from the \(1/D\) terms. Each has count
+\(O(D)\), and together they have fine count \(O(B)\) with
+the original weights \(w\). Repeating on the rest takes
+\(O(\log k)\) pairs since there are \(O(Nk)\) requests.
+As \(B\) never increases, the total weighted fine count is at
+most \(O(\log k)\) times the initial \(B\).
+
+For a fixed origin and a fixed chosen pair, the restrictions at
+one step have bounded overlap over all slabs. Hence the actual
+packet totals per origin are \(\softO(k)\), on both grids.
+There are \(O(k)\) slabs. This proves the linear bound in
+\cref{wide:coarse}. A coarse pair \(l,h\) permits \(O(\Lambda)\)
+origins. Subtract a sufficiently large multiple of \(S\) from
+each of \(a_0,b_0\), truncating at zero. The remaining product
+is \(O(A_lC_h)\) and the removed part including the two unit
+terms is \(O(S(1+a_0+b_0))\), since \(S=\Omega(1)\).
+Summing gives \(\softO(\Lambda k^2+SNk)=\softO(\Lambda k^2)\).
+
+Choose the pattern images first with weight
+\(\sum_{j:\,i\sim_s j}\bar C_j\) on block \(i\).
+The initial \(B\) is \(O(k^2+HN k)=O(k^2)\). Indeed a fine
+pair permits only constantly many origins, a fixed origin gives
+constantly many neighbors per block, and each block occurs in
+constantly many slab enlargements. For the text images now use
+weight \(\sum_{i:\,i\sim_s j}a_{s,i}\) on \(j\).
+The contribution of \(\bar C_j\) is bounded by the first
+selection. The contribution of \(H\) is \(\softO(HNk)\) by
+the actual totals. This proves \cref{wide:fine}, including
+pairs from adjacent slabs.
+
+\emph{Finding both minima.}
+There are \(O(MN)\) block entries including overlapping margins.
+Tabulate the fine counts on the \(k\)-grid for each script by
+range counting. All centers and shifts lie on this grid.
+Sum the weights by \(v\). For each \(r\) take
+the dot product with step one at \(v\) and the mean array of
+step two at \(v+r\). With \(r\) fixed, sum the weights by
+\(v+r\) and \(v+s\) for steps two and five, respectively.
+These dot products cost \(O(M)\) per candidate. For steps
+three and four, group the weights by \(v\) separately for each
+origin \(s\) and correlate with the text counts of \(A_s,A_r\).
+Read the result at shift \(s+r-q\) for every \(q\).
+Integer convolution takes \(\softO(M)\) time per origin.
+For the weights used above, clearing denominators needs only
+\(O(\log m)\) bits. The reciprocals \(1/D\) are dyadic, the
+means and \(H\) use constantly many common denominators, and
+\(L/B\) is shared by all fine blocks.
+Sum the \(1/D\) contributions directly for the chosen pair.
+Extracting the assigned restrictions takes
+\(\softO(NkG+Nk)\) time by the bounded overlap for each pair.
+In all, \(\softO(MN+NkG)\) fits \(\softO(T_*)\).
+\end{proof}
+
+\subsection{Static Comparisons and the Physical Tree}
+
+Apply \cref{outer:hierarchy} to the chosen anchors and use
+\cref{wide:windows} on their static diagonals for longer intervals.
+Each preparation costs \(\softO(T_*)\) over its static
+neighborhoods. All requested endpoints are within \(O(k)\)
+of these diagonals by \cref{outer:anchorchain}. Keep enough
+additional width for every path of cost at most a sufficiently
+large fixed multiple of \(k\). For instance, every contribution below the cap in
+\cref{grid:leafupdates} has raw cost at most \(k\).
+Only the two retained endpoints need to be on the translated
+exact run. The unrestricted augmented distance between them is
+already a lower bound for any walk in the larger static comparison,
+and is attainable on the physical strings by \cref{pre:monge}.
+For intervals of length at most a sufficiently large multiple of
+\(k\) use the local exact crop, including all incomparable pairs.
+On longer intervals the requested endpoints are forward-comparable
+because their diagonal difference is \(O(k)\).
+
+Use the physical trees, stopping length \(8H_0\), and trims of
+\cref{grid:leafmatrices}. Keep each slab request's two presentations
+for all its descendants. Use the same enlargements for all split
+tests and pattern counts. A slab request has \(\softO(1+a_0)\)
+leaves, since each split requires a packet in its parent.
+
+We record two consequences for comparisons inside a slab.
+As in \cref{outer:grids}, use a common text grid of pitch
+\(\Theta(u)\) at each nominal scale \(u\) and a constant number
+of enlarged variants. Write \(a,b\) for the packet counts and
+\(a'\) for the count on the pattern sibling. Call an individual cell
+small if \(u\le C_{\mathrm{cell}}k\), for the fixed cutoff of
+\cref{outer:grids}.
+\begin{itemize}
+\item For longer comparisons only constantly many text cells meet the
+\(O(k)\) band per pattern piece. At a fixed scale the counts
+\(1+a+a'+b\) sum to \(O(1+a_0+b_0)\) per slab request by
+bounded overlap. Include the ends of the pieces in the unit terms.
+\item For small cells, group pattern pieces by the fine block \(i\)
+of their left endpoint. For fixed \(s,i\) at this scale,
+\(\sum(1+a+a')=O(1+a_{s,i})\). Each noninitial piece has a
+parent meeting a packet, and the parents have bounded overlap.
+The same holds for trimmed ends charged at the nominal parent's
+scale, since a block meets only constantly many ends of longer parents. The possible text cells with \(b>0\) have
+\(\sum(1+b)=O(\sum_{j:\,i\sim_s j}b_{s,j})\) on their common
+grid. Indeed each such cell contributes at most \(2b\), and
+each packet meets only constantly many cells on this grid.
+Multiplying the two bounds and using \cref{wide:fine} gives
+\begin{equation}\label{wide:dirty}
+  \sum_{b>0}(1+a+a')(1+b)=\softO(k^2).
+\end{equation}
+The same bound holds for short leaves and roots of length
+\(O(k)\) if \(b\) counts the whole \(O(k)\) text neighborhood.
+Indeed, one such block neighborhood meets only constantly many
+fine blocks, and the same pattern count applies. Empty
+neighborhoods cost \(\softO(Nk)\) in total.
+\end{itemize}
+
+\paragraph{Which matrices to install.}
+For a small cell with \(b>0\) install the full matrix whenever
+\(u\le 8H_0(1+\min(a,b))\), even at internal nodes.
+The cost \(\softO(R^2(1+a)(1+b))\) of \cref{outer:install}
+fits by \cref{wide:dirty}. Omit these installations for longer comparisons.
+Clean text cells at either scale use the literal pattern
+interval against one static text image window, covering every
+possible translation for that anchor. For the middle of a
+trimmed interval use the opposite orientation. At a given
+scale there are \(O(m/R)\) possible image starts on the mesh,
+each with constantly many possible middle lengths. For the
+literal short pieces there are \(O(m/H_0)\) nominal endpoints
+and \(O(R)\) possible trim offsets per endpoint. Thus the
+\(\softO(k)\) preparations of \cref{grid:leafmatrices,wide:windows}
+per choice fit, including the final product for a long clean middle.
+
+For each short leaf of length \(\Theta(R^2)\) use the full-width
+sweep of \cref{grid:leafmatrices} only to update the tables and
+freeze the records. Its text interval has width \(O(k)\) even in
+a wide slab. Each clean run uses canonical blocks and at most
+two partial end blocks. Against a text packet split the pattern
+into its runs and packets, using \(G^2\le R^2\) for an explicit
+pair. Computing the complete right sides and the suffix minimum
+for incomparable entries gives the exact batch in
+\(\softO(R^2(1+a)(1+b))\) time apart from lists and probes,
+where \(b\) counts the whole text neighborhood. For later local
+calls use the installed cell matrices. A join of trimmed pieces
+uses the signed operation of \cref{outer:ordinary} through at
+most three matrices on an \(O(G)\) strip, with cost
+\(\softO(1+r)\) apart from lists and probes for \(1+r\) levels.
+This avoids repeating a full-width sweep at an ancestor.
+
+\subsection{Sharing the Weighted Preparations}
+
+Use one threshold \(t=G\) throughout the round. For whole-slab
+groups use the clock of \cref{grid:clockstages,grid:clocksharing},
+including the synchronized final slot of every slab. In
+\cref{grid:clockcharge} use sums of \(1+A_l+S\) and \(1+C_h+S\)
+over the enlarged coarse intervals and the corresponding
+pattern sibling sum. These pay for the maximum leaf count in
+each sibling slab up to logarithms by \cref{wide:anchors}.
+Let \(\mu\) be the smaller of the two interval sums, rounded
+up to a power of two. Both sums dominate \((u/U)S=u/N\)
+up to a constant. Each array sums to \(O(k+m/N)\) per scale.
+The common preparations and all short-period stages therefore
+cost \(\softO(G^2(k+m/N)^2)=\softO(T_*)\).
+Scanning all origin flags in \(\softO(k+m/N)\) slots costs
+\(\softO(Nk+m)\).
+
+Inside a slab each comparison has one origin. For small cells take \(\mu\asymp 1+\min(a,b)\), rounding up as above.
+The individual allowance in \cref{grid:clockcharge}, including
+the sibling stages, is paid by \(R^2\) times \cref{wide:dirty}.
+Skip cells already served by matrices. For longer cells, apply the same product with
+\(P_i=1+a+u/k\), \(T_j=1+b+u/k\) and \(P'_i=1+a'\).
+At one scale in one slab request the sum of products is bounded by
+\[
+  O\big((1+a_0)(1+b_0)+\Lambda(1+a_0+b_0)+\Lambda^2\big).
+\]
+The terms without length follow by bounded overlap. The terms linear
+in length use \(u/k=O(\Lambda)\), and the quadratic terms use
+\(\sum u/k=O(\Lambda)\). There are \(O(Nk)\) requests and
+\cref{wide:coarse} bounds the first two sums. Multiplying by
+\(G^2\) gives \(\softO(G^2\Lambda^2 k^2)=\softO(T_*)\).
+
+\subsection{Ordinary and Periodic Transfers}
+
+We check the remaining uses of \cref{loc:near}. In every case
+use the physical positions and the original grid levels.
+The spacing of \cref{grid:crossings,grid:reading} applies at
+each cut. Across origins the physical diagonal ranges overlap
+only constantly often, since they have width \(O(k)\) and the
+origins are \(k\)-spaced.
+
+\paragraph{Ordinary strips.}
+For long comparisons use the true runs in a slab throughout
+the ordinary calculation, including the horizontal partition
+of \cref{strip:partition} for dense strips. The number of factors
+before opposing pairs is bounded by the cheaper count plus the
+cuts and end pieces. Its sum at a scale is \(\softO(Nk)\) by
+\cref{wide:coarse} and bounded overlap over slabs and their
+restrictions. In \cref{loc:centers} take span \(O(\min(k,u))\)
+per origin. Thus the length charge above \(k\) sums to
+\(\softO((G+k/G)Nk)\). For a piece at small-cell scales the
+\(O(1+k/u)\) cells per piece cost
+\(\softO((k/G)(1+a))\) together since \(u\gtrsim G^2\).
+This also pays for listing clean cells. Both totals fit
+\(\softO(T_*)\). The case of few intervals and the short
+residue exit cost \(\softO(G^2\mu)\) per comparison before
+opposing pairs and lists, as in \cref{loc:centers}.
+
+For periodic strips with \(q\le GR\) the pitch \(d=O(GR)\)
+and the mark radius \(U_{\mathrm{mark}}=O(R+G^2R)\) of \cref{strip:parameters}
+are \(O(k)\) by \cref{outer:parameters}. Include the \(O(t)\) exterior
+marks of \cref{sec:unpaired}. Keep the mandatory switch
+slack \(\Theta(k)\), so the average in \cref{strip:cuts}
+still costs \(O(\lambda(1+U_{\mathrm{mark}}/d))\) per mark there.
+For a clearance or middle bucket of scale \(v>k\), the same
+proof uses at most \(O(1+v/d)\) centers per opposing endpoint.
+For \(v\) much larger than \(U_{\mathrm{mark}}\), a pattern mark affects an
+\(O(U_{\mathrm{mark}}/v)\) fraction of the selectable runs. For a text mark
+there are constantly many buckets per incident pattern boundary
+and \(O(1+U_{\mathrm{mark}}/d)\) centers after selection. For \(v=O(U_{\mathrm{mark}})\)
+the direct count in \cref{strip:mark-one} applies. A whole
+unswitched segment has center span \(O(v)\). Hence the weighted
+choice still costs \(\softO(RG(1+a+b))\) per use in aggregate,
+by \cref{strip:coefficient}. For long comparisons sum over constituent
+slabs and restrictions, and for small cells use \cref{wide:dirty}.
+The switch runs on one neighborhood require only
+\(\softO(R+k/R)=\softO(k/R)\) positions, summing
+\(O(R(1+k/v))\) at dyadic scales \(v\gtrsim R^2\).
+Use the selected common middles of \cref{strip:cuts} also
+for the products of \cref{wide:windows}.
+
+Prepare only opposing pairs within \(O(k)\) after translation,
+by merging the ordered lists of pieces with the enlarged band.
+The trimming in \cref{outer:pairs} moves a piece by \(O(R^2)\).
+Every part used to build a patch matrix in \cref{outer:install}
+therefore charges a nearby packet or end. By \cref{wide:fine}
+there are \(\softO(k^2)\) packet pairs per scale. For longer comparisons
+the constantly many ends per constituent add \(O(1+a+b)\)
+pairs per use. For small cells use \cref{wide:dirty},
+skipping clean cells. The \(\softO(R^2)\) charge per pair of
+\cref{outer:ordinary,strip:partition} covers all its visits.
+
+\paragraph{Intermediate periods.}
+Now suppose \(C_0\mu<q\le G\). In an uninstalled small cell
+\(u\gtrsim R^2\mu\) by the installation rule.
+For longer comparisons this follows from \(R^2G\le k\).
+The isolated case \(q^2\ge c_*G\) uses
+\cref{loc:isolated,unpaired:transfer} directly.
+Its block length is \(O(G+q^2)=O(R^2)\), with the short
+length exit of \cref{loc:blocks} available. Its shared
+exclusion cost is \(\softO(G^2\mu^2)\).
+
+For \(q^2<c_*G\) split the presentations into overlapping
+\(O(k)\) neighborhoods \emph{only for the seam calculation}.
+Treat a change of neighborhood just like a change of slab in
+\cref{seam:family}. The number of added boundaries per request
+is \(O(1+u/k)=O(\mu)\), since \(u=O(N\mu)\) in groups and
+\(N=O(k)\). Keep the same cheaper axis for the whole request.
+Each factor is now local, so the complete lines required in
+\cref{lem:static-seams} are available in the original rectangles.
+In \cref{seam:coordinates} tiles of length \(cR^2\mu\) fit
+inside the overlaps for small enough \(c\). On the enlarged
+restriction the composed guide costs \(O(G+G\mu)\) and
+\((G+G\mu)q/(R^2\mu)=O(R^{-1/2})\). The proof there gives
+\[
+    O\bigl((1+k/(R^2\mu))(1+G+G\mu)\bigr)=O(k/R)
+\]
+prescribed lines per neighborhood, since \(R^2\mu=O(k)\).
+The end reserve \(E=O(\mu(R+Gq))\) is \(o(R^2\mu)\), so
+the margins of \cref{loc:select,seam:selection} fit.
+
+For small cells use the individual \(R^2\mu^2\) allowance.
+For longer comparisons the number of origins may exceed the
+earlier bound \(O(\mu G/R)\). We account separately for work
+depending on a presentation. The end exclusions of
+\cref{loc:select} cost \(O(G^2\mu^2+RG\mu^2/q)\).
+The retained bins in Step~3 of \cref{seam:selection} and the
+paired visits of \cref{port:local} still cost
+\(\softO(G^2\mu^2)\) once by bounded overlap at a physical
+center. Charge the second end term and the separate exclusions
+around packets, seams and switches at
+\(\softO(RG\mu^2/q)=\softO(RG\mu)\) per actual request.
+The interval records of Step~5 and the pure preparations of
+\cref{seam:exteriors} cost
+\(\softO(G(G+\mu)+\mu R+G\mu q)\) per request, also within
+this bound. The unpaired calls use \cref{unpaired:transfer}.
+
+At each whole-slab scale an origin contributes \(O(k+m/N)\)
+to the sum of \(\mu\) by bounded overlap. Inside a slab at the longer scales, the \(u/k\) terms sum to \(O(\Lambda)\) per request
+at a scale and the other terms sum to \(O(1+a_0+b_0)\).
+The total over actual requests is therefore
+\(\softO(m+Nk)\). Multiplying by \(RG\) gives \(\softO(T_*)\)
+since \(\Lambda G\le R\).
+
+\begin{proposition}[Supplied bins]\label{wide:bins}
+For \(k\le m\le k^{5/2}\), in a text window of length \(O(m)\)
+one can compute the exact capped scores at all endpoints of
+\(O(k)\) supplied bins deterministically in \(\softO(T_*)\) time.
+\end{proposition}
+\begin{proof}
+Split the window into constantly many ranges of origin span
+at most \(m/20\), keeping the full margins for each.
+The filter discards only bins with no subcap endpoint.
+The preceding constructions supply the leaf operations of
+\cref{grid:leafupdates} and the successful probes of
+\cref{grid:sites} in both orientations. Hence the induction of
+\cref{grid:crossings,grid:reading} yields the exact terminal
+minimum, including the initial sites for paths with no crossing.
+The total advances are \(O(Nk^2/G)\) per depth. Scanning the
+marks and paying the additive list terms costs
+\(\softO(k/G)\) per leaf over \(\softO(Nk)\) leaves.
+Together with the preparations and the logarithmic number of
+rounds this gives \(\softO(T_*)\) by \cref{outer:parameters}.
+\end{proof}

@@ -1,0 +1,44 @@
+% Overview of the algorithm: the chain of five coarse alignments and the two presentations. Schematic.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, font=\footnotesize, line join=round, >={Stealth[length=1.6mm]},
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  lab/.style={font=\scriptsize, text=black!70},
+  frag/.style={draw=black!60, fill=white, line width=.5pt, minimum width=8mm, minimum height=3mm, inner sep=0pt},
+  chainstep/.style={->, black!60, line width=.6pt, shorten >=1pt, shorten <=1pt},
+  brace/.style={decorate, decoration={brace, amplitude=4pt}, line width=.6pt}]
+% the six fragments, in the order of the chain (not in the order of positions)
+\node[frag, fill=cmain!20] (n1) at (0,1.9) {};
+\node[frag] (n2) at (2.5,0) {};
+\node[frag] (n3) at (5.0,1.9) {};
+\node[frag] (n4) at (7.5,0) {};
+\node[frag, fill=cmain!20] (n5) at (10.0,1.9) {};
+\node[frag, fill=crecall!18] (n6) at (12.5,0) {};
+\node[lab, above=1pt] at (n1.north) {\(X_0\) at \(x\)};
+\node[lab, below=1pt] at (n2.south) {\(Y_0\) at \(x+s_1\)};
+\node[lab, above=1pt] at (n3.north) {\(X_0\) at \(x+s_1-s_2\)};
+\node[lab, below=1pt] at (n4.south) {\(Y_0\) at \(x+s+s_1-s_2\)};
+\node[lab, above=1pt] at (n5.north) {\(X_0\) at \(x+s-s_2\)};
+\node[lab, below=1pt] at (n6.south) {\(Y_0\) at \(x+s\)};
+\draw[chainstep] (n1.south east) -- node[lab, above right=-1pt, align=left] {1: \(A_{s_1}\)\\[-1pt] \(\approx A_i\) packets} (n2.north west);
+\draw[chainstep] (n2.north east) -- node[lab, below right=-1pt] {2: \(A_{s_2}^{-1}\)} (n3.south west);
+\draw[chainstep] (n3.south east) -- node[lab, above right=-1pt] {3: \(A_s\)} (n4.north west);
+\draw[chainstep] (n4.north east) -- node[lab, below right=-1pt] {4: \(A_{s_1}^{-1}\)} (n5.south west);
+\draw[chainstep] (n5.south east) -- node[lab, above right=-1pt, align=left] {5: \(A_{s_2}\)\\[-1pt] \(\approx C_j\) packets} (n6.north west);
+% the two presentations
+\draw[brace, draw=cmain!80!black] (-.4,2.75) -- node[above=5pt, lab, text=cmain!80!black]
+  {pattern presentation: steps 1--4 map the pattern fragment to an image at \(x+s-s_2\)} (10.4,2.75);
+\draw[brace, draw=crecall!85!black] (12.9,-.85) -- node[below=5pt, lab, text=crecall!85!black]
+  {text presentation: steps 2--5, reversed, map the text fragment to an image at \(x+s_1\)} (2.1,-.85);
+\end{tikzpicture}
+\caption{The chain of five coarse alignments behind the two presentations of a slab request, with the fragments
+in the order of the chain rather than of their positions. The request compares the pattern fragment at \(x\)
+(first box) with the text fragment at \(x+s\) (last box) for an origin \(s\).
+The coarse alignments \(A_{s_1}\) and \(A_{s_2}\) of two anchors and \(A_s\) map fragments between the two
+strings; Part~I writes \(r\) and \(q\) for \(s_1\) and \(s_2\). Steps 1--4 map the pattern fragment to an image
+at \(x+s-s_2\), which faces the text fragment in the stored comparison of anchor \(s_2\) (step 5). Steps 2--5,
+reversed, map the text fragment to an image at \(x+s_1\), which faces the pattern fragment in the stored
+comparison of anchor \(s_1\) (step 1). The packets of step 1 depend only on the pattern position, those of step 5
+only on the text position, and the middle steps contribute \(O(k/N)\) on average.}
+\label{fig:upper-anchors}
+\end{figure}

@@ -1,0 +1,253 @@
+\section{Transfers for Short Periods}
+\label{short:section}
+
+The grid supplies weighted sites and a list of probes for each batch.
+When the guides have a short common period, we can prepare the
+comparisons between their pieces once and then carry just the needed
+boundary scores through the rectangles. The clock of
+\cref{grid:clock} charges the weighted batches.
+
+\begin{lemma}[Short-Period Transfer]
+\label{short:transfer}
+Let $X,Y$ have guides of total cost $O(t)$ to a common primitive word
+$Q$ of length $q$, where $1\le q\le t$. Given access to the letters of $X,Y,Q$
+and to the guide endpoints and edits, we can prepare the comparison
+in $\softO(t^2q^2)$ time. A batch supplies $r$ top sites with
+word-sized integer weights and $p$ bottom probes. At each probe the
+operation returns the minimum weight plus augmented distance from a
+supplied site, in total time $\softO(t^2q+r+p)$. An empty source list
+returns infinity.
+\end{lemma}
+
+\subsection{Scores and Side Descriptions}
+\label{short:setup}
+
+Let $F_0(y)$ be the unit-cone extension of the sites supplied to this
+batch. On the left column the value at row $i$ is $F_0(0)+i$.
+The minimum of the weighted augmented distances is $1$-Lipschitz
+along either axis. From the cone-extended top, every value has a
+forward winner. Indeed, a top source to the right of a target can
+first move to the target column and then delete the pattern prefix.
+The triangle inequality makes the cone extension exact. Consequently
+the entering weights on the top and left of any rectangle determine
+its bottom and right scores. A forward winner supplies equality at
+one of the entering sides, and no augmented continuation can
+improve the true value. This also handles the empty-axis cases.
+
+Put $D=q^2+q$. From the phase-zero copies in each exact guide run
+of length at least $4D$, remove $D$ letters on either side, retaining
+a pure piece. Here the length test is on the complete phase-zero
+copies. The intervening intervals, including both ends of a word,
+are dirty pieces. There are $O(t+1)$ pieces and $O(tD)$ dirty letters
+on each axis. Immediately before every internal piece boundary
+there are $D$ pure letters ending in phase zero.
+
+\paragraph{Scores between gates.}
+\label{short:cones}
+On a side parallel to a moving word, consider a complete phase-zero
+copy at $[x,x+q]$, with $x\ge D$, where the fixed axis has the preceding
+pure guard. For the raw scores $F$ let
+\[
+  C(h)=\min(F(x)+h,F(x+q)+q-h),\qquad 0\le h\le q.
+\]
+Write $e_x$ for the number of guide edits in the preceding $D$ moving
+letters, measured from the last lift at $x-D$ to the beginning lift
+of this copy. Count zero-width edits between the two lifts. In the
+rectangle of the preceding $D$ fixed letters against $[x-D,x+q]$,
+the entering weights give the true raw profile by
+\cref{short:setup}. When $e_x<q$, the moving guide image has
+length at least $D-e_x\ge q^2$. The fixed guide is pure.
+Apply \cref{pre:bracket} to get
+\[
+             0\le C(h)-F(x+h)\le 2e_x .
+\]
+
+\paragraph{Storing a side.}
+\label{short:profile}
+On a pure piece $e_x=0$ at every bracket, so it suffices to keep the
+phase-zero samples. On a dirty piece use the unit-slope runs and
+singletons of \cref{pre:bracket}. A guide edit affects only $O(q)$
+brackets, since complete copies have disjoint interiors. The first
+$D+q$ letters can be explicit once per axis and all other uncovered
+letters number $O(tq)$ by trimming the exact runs. Thus if $c_U$
+bounds the description on dirty piece $U$ at an internal boundary
+of the other axis, then
+\[
+                  \sum_U c_U=O(tq)
+\]
+on either axis. Use the subdivision in \cref{pre:bracket} and batch
+the probes at each depth. On an input unit-slope run only its cheaper endpoint
+is needed, since the distances are $1$-Lipschitz in the source.
+
+\subsection{Static Preparation}
+\label{short:pieces}
+
+For a dirty piece $U$ let $L_U=|U|$ and let $a_U$ be its restricted
+guide cost. Split its exact runs into whole powers and end fragments
+of length at most $q$, keeping unmatched or substituted letters
+separately. There are $d_U=O(1+a_U)$ parts. Use disjoint cut lifts in
+the guides, so $\sum_U d_U=O(t)$ and $\sum_U L_U=O(tq^2)$ on either
+axis. Start the comparison of two parts of lengths $l,l'$ with a
+matrix on at most $q$ letters per side. Double and concatenate
+copies on either axis to obtain its rectangle in
+$\softO(q^2+l+l')$ time by \cref{pre:hierarchy}. Join the parts along
+both axes in balanced order. A dirty pair $U,V$ costs
+\[
+       \softO(d_Ud_Vq^2+d_VL_U+d_UL_V).
+\]
+Their sum is $\softO(t^2q^2)$. Keep the original convention for
+matrix joins, and use \cref{pre:monge} to answer incomparable
+entries.
+
+\paragraph{A dirty piece and a power.}
+\label{short:dyadic}
+Take $B_U$ to be the least multiple of $q$ at least
+$L_U+(2a_U+1)q$. For any fragment $V$ of $U$ write $h(V)$ for the
+number of its letters absent from $Q$. For any periodic fragment
+$W$ with $|W|\ge B_U$,
+\begin{equation}
+ \ed(V,W)=|W|-|V|+h(V).
+ \label{short:long}
+\end{equation}
+Indeed, embed each exact run at its next phase and each other
+present letter at its next occurrence, substituting for absent
+letters. There are at most $a_U+1$ runs and $a_U$ other letters,
+so at most $|V|+(2a_U+1)q$ positions suffice. The unused positions
+are insertions. The length bound plus the cost of each absent
+letter proves the reverse inequality. Store prefix counts for $h$.
+
+Prepare $U$ against $Q$ as above. Double and concatenate this whole
+matrix to make widths $B_U$, $2B_U$ and the widths $N\le B_U$ of its
+pure partners. Each width costs $\softO(L_U+B_U)$, and there are
+$O(t)$ partners. Since $\sum_U B_U=O(tq^2)$, this is in the static
+budget. In particular every required width is prepared from whole
+matrices before the batch.
+
+\subsection{A Weighted Batch}
+\label{short:pure}
+
+Process the piece rectangles in row order. On a restriction of the
+original top retain the supplied sites inside and the cone values
+$F_0$ at both ends. An outside cone reaches the interval through
+an end. Sorted sites give these two values by prefix and suffix
+minima. The original left column takes just the first point on
+each restriction, since its slope is one. Read exterior sides
+parallel to dirty pieces explicitly, for total length $O(tq^2)$
+on either axis. For two dirty pieces use their prepared matrix,
+\cref{pre:monge} and the boundary searches above.
+
+On an internal pure side keep the samples as an ordered convex
+envelope with slopes in $[-q,q]$, using \cref{lem:envelope}.
+For two pure pieces, each in-phase diagonal propagates its incoming
+sample by exact matches. The Lipschitz bound supplies the reverse
+inequality. In a rectangle of height $L$ and width $N$, the sampled
+left and top diagonals occupy the consecutive ranges $[-L,0]$ and
+$[0,N]$ at step $q$. Reverse the left list to order its offsets, join
+the two lists and count the corner once. The bottom and right lists
+are the restrictions to $[-L,N-L]$ and $[N-L,N]$, respectively.
+These splits and joins take $\softO(q)$ time.
+
+\subsubsection{One Dirty Piece Against a Power}
+\label{short:mixed}
+
+Transpose if necessary. Let the row word be dirty $U$ of length
+$L$, let the pure column word have length $N$, and abbreviate
+$B=B_U$. Write $F$ for the top scores.
+
+\paragraph{Right column.}
+Read the final $\min(N,B)$ letters of the top side, including
+the first position of this suffix. When $N>B$ the top contribution
+from $z\le N-B$ at row $i$ is
+$F(z)+N-z-i+h(U\fragmentco{0}{i})$. The last such $z$ dominates
+since $F(z)-z$ is nonincreasing. At an original boundary include
+its value at the cutoff even when there is no supplied site
+there. Use the cone rule for the original top and the affine
+rule for the original left. Query the matrix of width $\min(N,B)$
+with its top shifted to the suffix. This translation preserves
+the phase because $N$ and $B$ are multiples of $q$. Left-to-right
+entries use the same width, adding $(N-B)_+$ by
+\cref{short:long} or the Manhattan formula. Use a batched Monge search to recover the
+right description. The internal top read contains at most
+$1+B/q$ samples. Reinstall that suffix and join it to the untouched
+prefix before using the top envelope for the bottom calculation.
+
+\paragraph{Internal bottom.}
+The top-to-bottom entries are
+\begin{equation}
+ E(z,y)=
+ \begin{cases}
+ L+z-y & \text{if }z>y,\\
+ \ed(U,Q^\infty\fragmentco{z}{y}) & \text{if }z\le y .
+ \end{cases}
+ \label{short:matrix}
+\end{equation}
+For $y-z>B$ use \cref{short:long}. For $0\le y-z\le B$,
+translate both positions by a multiple of $q$ so that $y$
+becomes $B+(y\bmod q)$ in the matrix of width $2B$.
+For an internal top convolve the samples with $K(d)=E(0,dq)$ on
+$[-N/q,N/q]$ and restrict to the output samples. For an exterior top
+install one row $F(z)+E(z,iq)$ for each retained site. Each row and
+the kernel are convex by applying Monge to starts $z,z+q$ and
+targets $y,y+q$. Translating both coordinates by $q$ rewrites
+the inequality as
+$2E(z,y)\le E(z,y-q)+E(z,y+q)$. Monge in the source order orders
+the breakpoints of these rows, and their slopes lie in $[-q,q]$
+by the endpoint Lipschitz bound. Thus \cref{lem:envelope} applies. Unit cones and the
+source Lipschitz bound justify retaining just the samples or sites.
+
+Call the top contribution $g(i)$. For $iq\le B$ obtain the left
+contribution by batched search in the matrix of width $\min(N,B)$
+and take its minimum with $g$. Split off this prefix first, without
+joining to the uncorrected suffix. If the suffix exists, its left
+contribution has slope $q$ by \cref{short:long}. Prepend to the
+untouched suffix the convex row
+\[
+                         F_{\mathrm{out}}(B)+iq-B,
+\]
+where $F_{\mathrm{out}}(B)$ is the corrected value at $B$. Its
+breakpoints are all at the left endpoint. In the column tree at
+slope $s$ insert the intercept
+$F_{\mathrm{out}}(B)-B+(q-s)(B/q+1)$. This takes $\softO(q)$.
+If $g$ attained the value at $B$, the new line cannot improve $g$
+by Lipschitz continuity. Otherwise the line gives the left
+contribution exactly. Join the two corrected pieces.
+
+\paragraph{Terminal bottom.}
+\label{short:terminal}
+For each probe $y$ query the left contribution at $\min(y,B)$ and
+add $(y-B)_+$. For an internal top with surviving convex rows
+$f_j$, the top contribution uses the matrix
+\[
+                      M(j,y)=\min_i(f_j(i)+E(iq,y)).
+\]
+For a fixed $j,y$ the sum inside the minimum is convex in $i$.
+For $E$ this follows by applying Monge at starts one period apart
+and targets $y,y+q$, then translating. A binary search evaluates
+one entry of $M$. Min-plus composition preserves Monge by
+\cref{pre:product}, so a batched search over rows and probes
+suffices. Retire the rows after the
+read. For an exterior top use a direct Monge search on its
+retained sites. If the bottom is the original final text column
+after transposition, obtain its corner from the right computation.
+
+\subsection{Total Work}
+
+A mixed pair costs $\softO(q+c_U+B_U/q)$ amortized plus supplied
+records and probes. A dirty pair costs $\softO(c_U+c_V)$ apart from
+exterior reads. Each exterior record participates in constantly
+many restrictions, since the whole pieces are disjoint and each
+adds at most one suffix. Each envelope split duplicates at most one
+row, and prepending the suffix line inserts one row per mixed
+rectangle. Charge destroyed rows, including those retired by a
+terminal read, to their installation or duplication. Reinstalling
+the samples read for a right column costs only its suffix size.
+There are $O(t)$ opposing pieces and
+$\sum_U(c_U+B_U/q)=O(tq)$ on either axis. The total is
+\[
+  \softO\bigl(t^2q+t\sum_U(c_U+B_U/q)+tq^2+r+p\bigr)
+    =\softO(t^2q+r+p).
+\]
+Here the third term reads the dirty exterior sides and the sum
+includes both axes. Each rectangle used
+its true entering weights and exact weighted minima, so the final
+probes have the asserted values.

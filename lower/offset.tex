@@ -1,0 +1,260 @@
+\section{The Offset Change}\label{lb:sec:offset}
+
+This section proves \cref{lb:prop:offset}: every cheap alignment, with free endpoints and arbitrary edits, contains
+the subsequence embedding analysed in \cref{lb:sec:test}. Exact matches of fillers cut the alignment into parts
+whose offsets are well defined (\cref{lb:sec:anchors}). Counting the surplus over the baselines shows that the
+offset changes at most once, and the guards show that it changes exactly once, by \(+1\)
+(\cref{lb:sec:guards}). The threshold then leaves no excess to the change if it spans exactly \(J\) rows, and a
+potential function shows that it cannot span more (\cref{lb:sec:length}).
+
+Throughout this section, we fix an alignment of \(P\) with a fragment of \(T\) of cost at most \(k\). The core
+\(\core\) is a prefix of \(P\), so the alignment restricts to an alignment \(\mathcal A\) of \(\core\) with a
+fragment of \(T\) of cost at most \(k\). We regard this fragment as a fragment of \(\Tinf\).
+
+\subsection{Anchors and Surplus}\label{lb:sec:anchors}
+
+\begin{definition}\label{lb:def:anchors}
+An \emph{anchor} is a vertex of \(\mathcal A\) of the form \((\pos{i}{f}_P,\pos{i'}{f}_T)\), with the same filler
+\(f\) on both sides; its \emph{offset} is \(i'-i\). Cutting \(\mathcal A\) at all anchors yields the \emph{prefix}
+before the first anchor, the \emph{suffix} after the last anchor, and the \emph{interior segments} between
+consecutive anchors. Each full core row is \emph{assigned} to one of these parts:
+\begin{itemize}
+\item an interior segment between anchors in pattern rows \(i\) and \(i+r\) is assigned the rows
+\(i+1,\dots,i+r\), where \(r\ge0\);
+\item the prefix is assigned the rows up to the row of the first anchor, and the suffix is assigned the rows after
+the row of the last anchor.
+\end{itemize}
+For each part, \(r\) denotes the number of assigned rows and \(S\) the sum of their baselines. The
+\emph{surplus} of a part is \(X\coloneqq\mathrm{cost}-S\). For an interior segment, \(\mu\) denotes the offset
+of its right anchor minus that of its left anchor, and its \emph{excess} \(E\) is its cost minus the difference
+between the lengths of its text part and its pattern part, that is, the number of substitutions plus twice the
+number of deletions.
+\end{definition}
+
+\begin{lemma}\label{lb:lem:unanchored}
+If no anchor lies just after a filler of pattern row \(i\ge-1\), then \(\mathcal A\) makes at least \(F/3\)
+edits on the letters of the filler block of row \(i\), including insertions between two of its letters. In
+particular, \(\mathcal A\) has an anchor.
+\end{lemma}
+\begin{proof}
+Split the \(F\) fillers into \(F/2\) disjoint pairs of consecutive fillers. If \(\mathcal A\) makes no edit on a
+pair, then \cref{lb:lem:exactpair} applies, since the text bodies form a prefix-free set by
+\cref{lb:lem:payloads}\ref{lb:pay:pf} and the filler body occurs in the text. So the second filler of the pair ends
+together with a text token with the same body, which is the same filler of some text row, and this vertex is an
+anchor. Hence every pair carries an edit, and distinct pairs carry distinct edits. If there were no anchor at all,
+the \(n_c+1\) filler blocks of \(\core\) would cost at least \((n_c+1)F/3>n_c\beta_*+\tau\ge k\), because
+\(n_c\ge200\tau\) and \(\beta_*<F/10^4\).
+\end{proof}
+
+\begin{lemma}\label{lb:lem:surplus}
+The parts of \(\mathcal A\) satisfy the following.
+\begin{enumerate}[label=(\alph*)]
+\item\label{lb:sur:ends} The prefix and the suffix have \(X\ge rF/4\).
+\item\label{lb:sur:int} An interior segment has \(X\ge(r-1)F/4\) if \(r\ge2\), \(X\ge0\) if \(\mu=0\), and
+\(X\ge0.9|\mu|\tau\) if \(\mu\ne0\).
+\item\label{lb:sur:sum} The surpluses are nonnegative integers with sum at most \(\tau-2J\beta_*<\tau\).
+\end{enumerate}
+Consequently, at most one interior segment has \(\mu\ne0\); it has \(|\mu|=1\) and \(r\ge1\). Moreover, at most
+\(4\tau/F\) filler blocks of \(\core\) contain no anchor, and at most \(\tau\) parts have positive surplus.
+\end{lemma}
+\begin{proof}
+\ref{lb:sur:ends} The prefix assigned the rows \(0,\dots,i\) contains the anchor-free filler blocks of the rows
+\(-1,\dots,i-1\), one per assigned row, and the suffix contains the anchor-free blocks of all its assigned rows.
+By \cref{lb:lem:unanchored}, each such block costs at least \(F/3\ge\beta_*+F/4\).
+
+\ref{lb:sur:int} If \(r\ge2\), then the blocks of the rows \(i+1,\dots,i+r-1\) contain no anchor, so the cost is at
+least \((r-1)F/3\ge S+(r-1)F/4\), as \(S\le r\beta_*\le2(r-1)\beta_*\). For the length bounds, let the anchors
+lie after filler \(f\) in rows \(i\) and \(i+\Delta\) and after filler \(f'\) in rows \(i+r\) and
+\(i+r+\Delta+\mu\). All rows end with the same fillers, so the text part is longer than the pattern part by
+\((r+\mu)\tau-\sum_{i''}(\tau+\beta_{i''})=\mu\tau-S\), where the sum ranges over the assigned rows. The cost is
+at least the absolute value of this difference, so \(X\ge|\mu\tau-S|-S\). This is nonnegative if \(\mu=0\), and
+at least \(|\mu|\tau-2r\beta_*\) in general. If \(r\le1\), this is at least \(0.9|\mu|\tau\) because
+\(2\beta_*<\tau/100\). If \(r\ge2\), substituting \(r\le1+4X/F\) gives \((1+8\beta_*/F)X\ge|\mu|\tau-2\beta_*\),
+and again \(X\ge0.9|\mu|\tau\).
+
+\ref{lb:sur:sum} The parts partition \(\mathcal A\), and the assigned rows partition the full rows, so the surpluses
+sum to \(\mathrm{cost}(\mathcal A)-\sum_i\beta_i\le k-\sum_i\beta_i=\tau-2J\beta_*\). Costs and baselines are
+integers.
+
+For the consequences, note that two segments with \(\mu\ne0\), or one with \(|\mu|\ge2\), would need a total
+surplus of at least \(1.8\tau\), and a segment with \(\mu\ne0\) and \(r=0\) would have \(X\ge|\mu|\tau\ge\tau\).
+Each anchor-free block of a full row lies in a part whose surplus pays \(F/4\) for it, and the block of row
+\(-1\) lies in the prefix, so there are at most \(4\tau/F\) such blocks. Finally, positive integer surpluses are
+at least \(1\).
+\end{proof}
+
+\subsection{Guards Force One Forward Change}\label{lb:sec:guards}
+
+\begin{lemma}\label{lb:lem:guards}
+Exactly one interior segment has \(\mu\ne0\), and it has \(\mu=+1\).
+\end{lemma}
+\begin{proof}
+\emph{Claim: in a zero-surplus row, the guards agree.} Consider an interior segment with \(r=1\), \(\mu=0\) and
+\(X=0\) whose assigned row \(i\) is inactive, and let \(\Delta\) be its offset. Its cost equals the length
+difference \(\beta_0\) of its pattern and text parts, so it makes only deletions, and every letter of its text
+part is matched. Both parts start just after filler \(f\), at token boundaries. The text part has \(d\) fewer
+tokens than the pattern part: it consists of the fillers after \(f\), the \(Q-F\) other tokens of text row
+\(i+\Delta\), and the fillers \(0,\dots,f'\), whereas the pattern row has \(q-1-F=Q-F+d\) other tokens. We apply
+\cref{lb:lem:counting} to all tokens of the text part, with the roles of the pattern and the text exchanged. The
+indices \(\iota_j\) of the matching pattern tokens increase by at least one per text token and end at most
+at the number of pattern tokens, so at most \(d\) increments exceed one. Hence one of the \(d+1\) pins in slots
+\(4,\dots,4+d\) of the text row has increment one and is a subsequence of a single pattern token. By
+\cref{lb:lem:onetwo,lb:lem:payloads}, that token is neither ordinary nor a different rich token, and inactive rows
+have no heavy tokens, so it is the same pin of pattern row \(i\). By \cref{lb:lem:layout}\ref{lb:lay:order}, both rows
+omit exactly one slot before this pin, so the pin has the same index on both sides. Since every increment is at
+least one, all earlier increments equal one, and each earlier text token is a subsequence of the pattern token of
+the same index. If the guards differed, the pin in slot \(2\) of the text row would have the index of slot \(1\) or
+slot \(3\) of the pattern row, which are ordinary. This is impossible, so the guards agree.
+
+\emph{The two guard regions.} The pattern rows \(\fragmentco{0}{100\tau}\) are inactive with guards
+\(\gamma(i)\). Call a pair \((i-1,i)\) of adjacent rows in this range \emph{good} if both filler blocks contain
+anchors and the interior segment between the last anchor of the first block and the first anchor of the second
+block has \(\mu=0\) and \(X=0\); this segment has \(r=1\). By \cref{lb:lem:surplus}, at most \(8\tau/F\) pairs
+touch an anchor-free block, and at most \(\tau\) pairs have positive surplus, which includes a segment with
+\(\mu\ne0\). Fewer than \(2\tau\) of the \(100\tau-1\) pairs are bad, so some three consecutive pairs are good.
+Between their anchors, the offset is constant, because a segment inside one block has \(r=0\) and hence
+\(\mu=0\); call this offset \(\Delta_L\). By the claim, \(\gamma(i)=\gamma(i+\Delta_L)\) for three consecutive
+rows \(i\), one of which is divisible by \(3\), so \(\Delta_L\equiv0\pmod3\). The last \(100\tau+4R+4+Z\) core rows
+are inactive with guards \(\gamma(i+1)\), and the same argument yields an offset \(\Delta_R\equiv1\pmod3\) there.
+Hence the offset changes between the two regions. By \cref{lb:lem:surplus}, it changes exactly once, by \(\pm1\),
+and \(\Delta_R-\Delta_L\equiv1\pmod3\) forces \(+1\).
+\end{proof}
+
+From now on, the \emph{change} is the interior segment with \(\mu=1\). Its left anchor lies after filler \(f\) of
+pattern row \(s-1\) and text row \(s-1+\Delta\), and its right anchor lies after filler \(f'\) of pattern row
+\(s+r-1\) and text row \(s+r+\Delta\). It is assigned the rows \(s,\dots,s+r-1\), of which \(r_0\) are inactive.
+
+\begin{lemma}\label{lb:lem:excess}
+The excess of the change satisfies \(0\le E/2\le(r-J)\beta_*-r_0(\beta_*-\beta_0)\). In particular,
+\(r\ge J\). If \(r=J\), then the rows \(s,\dots,s+J-1\) are active and \(E=0\), so the pattern part of the change
+is a subsequence of its text part.
+\end{lemma}
+\begin{proof}
+By the length computation in the proof of \cref{lb:lem:surplus}, the text part is longer than the pattern part by
+\(\tau-S\), so \(X=E+\tau-2S\). All other surpluses are nonnegative, so \(X\le\tau-2J\beta_*\), that is,
+\(E\le2S-2J\beta_*=2(r-J)\beta_*-2r_0(\beta_*-\beta_0)\). If \(r=J\), this forces \(r_0=0\) and \(E=0\), and a
+segment without substitutions and deletions embeds its pattern part into its text part.
+\end{proof}
+
+\subsection{The Change Has Exactly \texorpdfstring{\(J\)}{J} Rows}\label{lb:sec:length}
+
+It remains to exclude \(r>J\). A longer change has a small positive excess, which it might use to collect hits in
+many rows. The potential \(\Phi\) of \cref{lb:fig:potential} charges every row of the change about \(K\) tokens,
+including test rows. Since the change has only about \(JK\) text tokens available, it cannot have more than
+\(J\) rows.
+
+\input{lower/figures/potential}
+
+\begin{lemma}\label{lb:lem:length}
+The change is assigned exactly \(J\) rows.
+\end{lemma}
+\begin{proof}
+Suppose that \(r\ge J+1\). The proof has four steps.
+
+\emph{Losses and displacement.} A pattern token of the change is \emph{good} if it is fully matched and
+\emph{bad} otherwise. Every bad token contributes at least one to \(E\). Let \(\lambda\) be the number of bad
+tokens plus the number \(r_0\) of slots omitted in the assigned rows, and let \(\lambda_j\) be the same count within
+row \(s+j\). \Cref{lb:lem:excess} gives \(E\le2(r-J)\beta_*\) and, as \(\beta_*-\beta_0\ge d+2\),
+\((d+2)r_0\le(r-J)\beta_*\); hence \(\lambda\le3(r-J)\beta_*\).
+
+We number the tokens of \(\Tinf\) from \(0\). Let \(\pi\) initially be the number of text tokens up to the left
+anchor, and, at each good token, set \(\pi\) to one plus the number of the text token that contains the match of
+its last letter. When the alignment is about to process slot \(y\) of pattern row \(s+j\), the
+\emph{displacement} is \(w\coloneqq\pi-(s+j+\Delta)Q-y\), where \(y\) counts omitted slots as well; this extends
+\cref{lb:def:displacement} to arbitrary alignments. By \cref{lb:lem:counting}, a good token raises \(w\) by its
+increment minus one, which is nonnegative and zero only if the token is a subsequence of the single next text
+token. A bad token or an omitted slot lowers \(w\) by one, and a row boundary raises it by \(d+1\). At the left
+anchor, \(w=Q-q=-(d+1)\), and at the right anchor, \(w\le2Q-q=Q-d-1\), because \(\pi\) never exceeds the number of
+text tokens up to the right anchor. The total decrease is at most \(\lambda\), so
+\begin{equation}\label{lb:eq:wrange}
+  -(d+1)-\lambda\le w\le Q+\lambda\quad\text{throughout the change.}
+\end{equation}
+Let \(w_j\) be the displacement at the start of row \(s+j\); then \(w_0\ge-\lambda\) and \(w_{r-1}\le Q+\lambda\).
+
+\emph{The change has fewer than \(2J\) rows.} The filler blocks of the rows \(s,\dots,s+r-2\) lie inside the
+change and contain no anchor. If a good filler had increment one, then \cref{lb:lem:counting} would match its body
+into the body of the next text token, which by \cref{lb:lem:payloads} is the same filler of some text row. The two
+bodies have equal lengths, so they would be matched letter by letter, and the two fillers would end together,
+yielding an anchor. Hence each good filler of these blocks raises \(w\) by at least one, and
+\(w_{j+1}-w_j\ge F-2\lambda_j\) for \(j\le r-2\). Summing up, we obtain \((r-1)F-2\lambda\le w_{r-1}-w_0\le
+Q+2\lambda\), so
+\[
+  (r-1)F\le Q+4\lambda\le JK+12(r-J)\beta_*.
+\]
+For \(r=2J\), this fails because \((J-1)F>J(K-F+12\beta_*)\) by~\ref{lb:m:small}, \ref{lb:m:BF} and
+\cref{lb:lem:layout}\ref{lb:lay:len}, and increasing \(r\) adds \(F\) on the left and only \(12\beta_*\) on the right.
+Therefore, \(r<2J\) and \(\lambda<3J\beta_*<3JF/10^4<Q/100\) by~\ref{lb:m:Q}.
+
+\emph{Identities.} An \emph{identity} is a good rich token that is a subsequence of the identical next text token.
+By the previous step, no identity in the rows \(s,\dots,s+r-2\) is a filler. After an identity in slot \(y\)
+matched into text row \(i'\), we have \(w=(i'-s-j-\Delta)Q-o\) with \(o\in\fragmentcc{0}{d+1}\), so
+\(w\in\fragmentcc{aQ-d-1}{aQ}\) for an integer \(a\), and~\eqref{lb:eq:wrange} with \(\lambda<Q/100\) yields
+\(a\in\{0,1\}\). Once \(a=1\) occurs, \(w\ge Q-d-1-\lambda>0\) for the rest of the change, so \(a=0\) does not
+occur again. Select one identity in each row among \(s,\dots,s+r-2\) that contains one. Between two consecutive
+selected identities with the same \(a\) lies the whole filler block of the earlier row, so \(w\) rises by at least
+\(F-2\lambda'\) there, where \(\lambda'\) is the loss between them, and by at most \(d+1\) in total. These
+stretches are disjoint, and at most one pair of consecutive selected identities has different values of \(a\).
+Hence
+\[
+  \bigl|\{j\le r-2:\ \text{row } s+j \text{ contains an identity}\}\bigr|\le2+\frac{2\lambda}{F-d-1}.
+\]
+
+\emph{The potential.} Let \(\Phi_0\) be the nondecreasing function that equals \(\rho_0+tK\) on
+\(\fragmentcc{\rho_t-B}{\rho_t+B}\) for every integer \(t\) and is linear in between, and let
+\[
+  \Phi(z)\coloneqq\min\bigl(z+D^2(d-1)+2B,\ \max(z-2B,\Phi_0(z))\bigr).
+\]
+Since \(\rho_{t+1}-\rho_t=g\), the slope of \(\Phi_0\) is at most \(K/(g-2B)\le2\) by~\ref{lb:m:slope}, and
+\(\Phi_0(z+g)=\Phi_0(z)+K\). The three functions in the definition of \(\Phi\) are nondecreasing and
+\(2\)-Lipschitz, and they increase by at least \(K\) when the argument increases by \(K\) (for \(\Phi_0\) because
+\(K\ge g\)); hence so does \(\Phi\). Consequently, \(z'\ge z+K-x\) with \(x\ge0\) implies
+\(\Phi(z')\ge\Phi(z)+K-2x\). Moreover, \(z-2B\le\Phi(z)\le z+D^2(d-1)+2B\), and \(\Phi=\rho_0+tK\) on
+\(\fragmentcc{\rho_t-B}{\rho_t+B}\) for \(t\in\fragmentcc{0}{D^2}\), because \(\rho_0+tK-\rho_t=t(d-1)\le
+D^2(d-1)\).
+
+We claim that, for every \(j\le r-2\),
+\begin{equation}\label{lb:eq:rowphi}
+  \Phi(w_{j+1})-\Phi(w_j)\ge K-6\lambda_j-2(d+2)\iv{s+j\text{ is inactive}}-2N\iv{s+j\text{ contains an
+  identity}}.
+\end{equation}
+We call a good source with increment one a \emph{cross}; by \cref{lb:lem:payloads}, its next text token is a target
+of its layer.
+\begin{itemize}
+\item If row \(s+j\) contains no cross, then every good rich or heavy token has increment at least two, except for
+at most \(N\) identities. An active row has \(F+N\) rich and \(d+2\) heavy tokens, a bad token loses at most two
+relative to this count, an inactive row lacks the heavy tokens, and the row boundary adds \(d+1\). Hence
+\(w_{j+1}-w_j\ge K-2\lambda_j-(d+2)\iv{s+j\text{ is inactive}}-N\iv{s+j\text{ contains an identity}}\),
+and~\eqref{lb:eq:rowphi} follows.
+\item If row \(s+j\) contains a cross from \(\sigma_{\ell,u}\) to \(\theta_{\ell,v,h}\) of text row \(i'\), then,
+after the cross, \(w=(i'-s-j-\Delta)Q+\rho_t+(H_\ell+h-u-o)\) by~\eqref{lb:eq:cross}, where
+\(t\coloneqq uD+v\in\fragmentco{0}{D^2}\). By \cref{lb:lem:layout}\ref{lb:lay:cross}, \ref{lb:m:rho} and~\eqref{lb:eq:wrange},
+the multiple of \(Q\) is zero and \(|w-\rho_t|<B/10\). Before the cross, the row loses at most \(\lambda_j\), so
+\(w_j\le\rho_t+B+\lambda_j\). After the cross, the row still contains its whole filler block, so
+\(w_{j+1}\ge w+F-2\lambda_j\ge\rho_{t+1}-B-2\lambda_j\), using \(g-F<B/50\). Since \(\Phi\) is constant on the
+two intervals around \(\rho_t\) and \(\rho_{t+1}\) and \(2\)-Lipschitz, we obtain
+\(\Phi(w_{j+1})-\Phi(w_j)\ge K-6\lambda_j\).
+\end{itemize}
+
+\emph{Conclusion.} Summing~\eqref{lb:eq:rowphi} over \(j\le r-2\) and using the bound on the number of rows with
+identities, we obtain
+\[
+\begin{aligned}
+  \Phi(w_{r-1})-\Phi(w_0)&\ge(r-1)K-6\lambda-2(d+2)r_0-4N-\frac{4N\lambda}{F-d-1},\\
+  \Phi(w_{r-1})-\Phi(w_0)&\le Q+2\lambda+D^2(d-1)+4B=JK-F-1+2\lambda+4B.
+\end{aligned}
+\]
+With \(4N\le F-d-1\), \(\lambda\le3(r-J)\beta_*\) and \((d+2)r_0\le(r-J)\beta_*\), this gives
+\[
+  (r-J)K\le K-F-1+4B+4N+9\lambda+2(d+2)r_0\le K-F+4B+4N+29(r-J)\beta_*.
+\]
+Since \(r-J\ge1\) and \(K>29\beta_*\), we get \(K-29\beta_*\le(r-J)(K-29\beta_*)\le K-F+4B+4N\), and hence
+\(F\le29\beta_*+4B+4N\). This contradicts \(\beta_*<F/10^4\), \(B<F/10^4\) and \(N<B\).
+\end{proof}
+
+\rslbpropoffset*
+
+\begin{proof}[Proof of \cref{lb:prop:offset}]
+By \cref{lb:lem:guards,lb:lem:length,lb:lem:excess}, the change is assigned the active rows \(s,\dots,s+J-1\), its anchors
+are \((\pos{s-1}{f}_P,\pos{s-1+\Delta}{f}_T)\) and \((\pos{s+J-1}{f'}_P,\pos{s+J+\Delta}{f'}_T)\), and its
+pattern part is a subsequence of its text part. Text rows are numbered from \(0\), so \(s-1+\Delta\ge0\).
+\end{proof}

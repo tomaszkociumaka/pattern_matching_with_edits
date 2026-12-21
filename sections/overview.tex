@@ -1,0 +1,287 @@
+\section{Technical Overview}\label{sec:overview}
+
+\subsection{The Algorithm}\label{sec:overview-upper}
+
+We describe the algorithm for a text of length \(n=\Theta(m)\); a longer text is cut into \(O(n/m)\)
+overlapping windows of length \(O(m)\). The algorithm of Landau and Vishkin spends \(\Theta(mk)\) time on such a
+window. We aim at time \(\softO(mk/R)\) for
+\[
+  R\coloneqq(m/k)^{1/3},\qquad\text{so that}\qquad mk/R=k^2R^2=m^{2/3}k^{4/3}.
+\]
+The reader may keep the case \(m=k^2\) in mind, where \(R=k^{1/3}\) and the time per window is
+\(\softO(k^{8/3})\). For \(k\ge\sqrt m\), a window contains \(O(m/k)=O(k)\) bins, defined below. Below the square
+root it contains more than \(k\) bins, and the last paragraph of this subsection explains how such windows are
+reduced to the same calculation. \Cref{fig:upper-map} shows the structure of the proof.
+
+\input{figures/upper-map}
+
+\paragraph{Scores on cuts.}
+Reverse both strings, so that the starting positions of \(k\)-edit occurrences become ending positions, and group
+the candidate endpoints into \emph{bins} of \(k\) consecutive positions. For one bin, we follow the alignment
+graph of the pattern and the text from its first row. At a \emph{cut} \(i\) of the pattern, the \emph{score}
+\(F_i(v)\) of a diagonal \(v\) in a band \(I\) of \(O(k)\) diagonals is the minimum cost of reaching that diagonal,
+capped at \(K=k+1\). Between two cuts, the scores are updated through the distances inside the comparison
+(\cref{pre:update}). The vectors \(F_i\) are \(1\)-Lipschitz and nondecreasing along the cuts (\cref{pre:clip}),
+and the requested answers are the entries of the last one. Computing every vector would cost \(\Theta(mk)\) per
+bin. The algorithm instead keeps a small table at each cut of a balanced binary tree of pattern intervals and
+recovers only the scores that the table cannot determine.
+
+\paragraph{A grid of adjusted scores.}
+The table uses the two \emph{adjusted coordinates} \(A_i(v)=F_i(v)-v\) and \(B_i(v)=F_i(v)+v\)
+(\cref{fig:upper-grid}). Along a cut, \(A_i\) is nonincreasing and \(B_i\) is nondecreasing in \(v\). Along a path,
+measured by its input weight plus the cost of the prefix visited so far, both coordinates are nondecreasing,
+because an edge costs at least the change of its diagonal. Each coordinate range is divided into cells of \(G\)
+levels, for a parameter \(G\le R\) chosen below, and the last level of a cell is a \emph{mark}. For every
+\(A\)-mark \(L\), the table at cut \(i\) stores \(\beta_i(L)=\min\{B_i(v):A_i(v)\le L\}\), and symmetrically for the
+\(B\)-marks (\cref{grid:entries}). These entries are nondecreasing along the cuts, with total advance \(O(k)\) for
+each of the \(O(k/G)\) marks, and hence \(O(k^2/G)\) per bin.
+
+Suppose that an optimal path from cut \(i\) to cut \(j\) crosses an \(A\)-mark, and let \(L\) be the largest such
+mark. Then the path ends in the cell just above \(L\), at a \(B\)-level in the interval
+\(\fragmentcc{\beta_i(L)}{\beta_j(L)}\), whose length is the advance of the entry. A \emph{crossing list} records
+one site per such pair of a mark and a level, so its size is bounded by the advances. The crossing lists are
+computed up the tree: a parent copies the list of its right child and propagates the records of its left child
+through the right child, requesting only the levels allowed by the tables (\cref{grid:crossings}). A path that
+crosses no mark stays in one pair of cells, and its raw cost is \((\Delta A+\Delta B)/2<G\). All the remaining work
+is therefore a \emph{small-cost transfer}: a local call that must be exact only for winners of raw cost below
+\(G\) (\cref{loc:request}). Scores at a cut that the tables do not determine are read from the completed lists of
+earlier nodes, with a rounding rule that bounds the total work of nested requests (\cref{grid:reading}). For short
+periods, the weighted calls of many origins are synchronized by a common schedule (\cref{grid:clock}).
+
+\input{figures/upper-grid}
+
+\paragraph{Filtering and two presentations.}
+To evaluate transfers, we need distance matrices of comparisons between pattern fragments and text fragments.
+The algorithm verifies a list of \(N\) bins in rounds. A filter in the spirit of Landau and Vishkin keeps only one
+furthest reach per group of \(G\) consecutive diagonals. In \(\softO(k^2/G)\) time per bin, it either discards the
+bin, which then contains no endpoint of a \(k\)-edit occurrence, or produces a coarse alignment of the pattern
+with the text of the bin: exact runs separated by \(O(k)\) explicit \emph{packets} of at most \(G\) columns each
+(\cref{outer:filter}). With \(G\asymp N/R^2\) at most \(R\), a round costs \(\softO(Nk^2/G)=\softO(k^2R^2)\)
+(\cref{outer:parameters}). If fewer than half of the bins survive, the round restarts with the survivors.
+Otherwise, it verifies the middle half of the survivors and keeps the two outer quarters, whose coarse alignments
+serve as \emph{anchors}, for the next round. After \(O(\lg k)\) rounds, all bins are processed.
+
+The coarse alignment of a verified bin may have many packets on some part of the pattern, so we never use it
+alone. The pattern is cut into \emph{slabs}, and a \emph{slab request} pairs a slab with a verified origin
+\(s\). Composing the coarse alignment of \(s\) with those of two anchors along a chain of five alignments
+represents the comparison of the request in two ways (\cref{fig:upper-anchors}): the pattern fragment by an image
+in the stored comparison of one anchor, and the text fragment by an image in the stored comparison of the other,
+each by exact runs with intervening packets (\cref{outer:presentation,outer:anchorchain}). These are the two
+\emph{presentations}. The anchors are chosen so that the packet count of the first depends essentially only on
+the position in the pattern, and that of the second only on the position in the text; the products of the two
+counts then sum to \(\softO(k^2)\) per window for \(k\ge\sqrt m\), and below the square root for the counts
+near each \(k\)-block (\cref{wide:anchors}).
+
+\input{figures/upper-anchors}
+
+\paragraph{Stored comparisons and opposing pairs.}
+For each anchor, the algorithm prepares static comparisons of the pattern with the text around the anchor's
+diagonal, with a mesh of cuts of pitch \(p=\lceil R\rceil\) and \(\softO(k/R)\) further prescribed positions in
+each neighborhood of length \(O(k)\) (\cref{outer:hierarchy}). They expose the boundary distances of every
+canonical rectangle and cost \(\softO(k^2/R)\) per neighborhood, that is \(\softO(mk/R)\) per anchor. This is
+affordable because the exact hierarchical structures of~\cite{GK25} are transported along an approximate
+self-translation of the pattern instead of being rebuilt for every neighborhood. On each literal axis, the
+algorithm also tags \(p\) consecutive positions at every multiple of \(p^2\); whatever the translation of a
+presentation, every tagged run contains one position that lands on the mesh. Trimming every exact run to its
+extreme such positions leaves \emph{patches} of length \(O(R^2)\) on one axis and pieces of length \(O(R)\) on the
+other, the packets and the trimmed ends of runs (\cref{outer:pairs}). Rectangles that contain a clean run are
+crops of stored comparisons. Only a patch facing a piece, an \emph{opposing pair}, needs a new rectangle, of size
+\(O(R^2)\times O(R)\), at cost \(\softO(R^2)\) (\cref{outer:install}), and the products of the packet counts bound
+the number of such pairs.
+
+\paragraph{Where the exponent comes from.}
+Two costs fix \(R\) (\cref{fig:upper-balance}). Meshes of pitch \(p\) cost about \(mk/p\) per anchor, and
+opposing pairs, with patches of length about \(p^2\), cost about \(p^2\) each, for about \(k^2p^2\) in total.
+The two balance at \(p^3=m/k\), that is, at \(p=R\), where both equal \(mk/R=k^2R^2\). The filter agrees with
+this choice, since its packets have length \(G\le R\). Transfers use comparisons of two kinds: \emph{groups},
+which consist of whole slabs and serve many origins at once through a common text crop, and individual
+\emph{cells}, which are pieces of a single slab request (\cref{outer:grids}). Each has a parameter \(\fp\) that
+bounds the number of packets on its cheaper axis, and its small-cost transfers may spend \(\softO(D^2\fp^2)\) once,
+where \(D=G\) for a group and \(D=R\) for a small cell, and \(\softO(1+r)\) per call at \(r\) adjusted levels
+(\cref{loc:near}). Over a window, these budgets sum to \(\softO(k^2R^2)\).
+
+\input{figures/upper-balance}
+
+\paragraph{Small-cost transfers and periodicity.}
+A local call asks for the contributions of paths of raw cost below \(t=G\) between a pattern fragment \(X\) of
+length \(u\) and a text fragment \(Y\) of length \(O(u)\), at \(1+r\) adjusted levels. The structural dichotomy
+of~\cite{CKW20} (\cref{pre:structure}) gives one of two outcomes in \(\softO(t^2)\) time. Either the starting
+positions of all fragments of \(Y\) within distance \(t\) of \(X\) lie in \(O(t)\) short intervals, and strips of
+width \(O(t)\) through the stored matrices handle them; or there is a primitive string \(Q\) of length \(q\), and
+alignments of cost \(O(t)\) of \(X\) and of a crop of \(Y\) to substrings of \(Q^\infty\). We call these
+alignments \emph{guides} and their edits \emph{marks}. Through the guides, every vertex of the alignment graph gets
+a reference offset. A \emph{contact} is a vertex at which the two guides place both positions at the same phase
+of \(Q\), and its \emph{rail} is its reference offset divided by \(q\) (\cref{fig:upper-rails}(a)). A path of cost
+\(O(t)\) changes its reference offset by \(O(t)\) in total, so it changes rails \(O(t/q)\) times. The cases depend
+on \(q\) (\cref{loc:centers,loc:periods}).
+\begin{itemize}
+\item If \(q>G\), periodic strips are used (\cref{strip:section}). Away from marks, the scores on a cut form the
+lower envelope of unit tents at the in-phase diagonals, one score per rail (\cref{fig:upper-rails}(b)), so a
+strip of width \(w\) needs \(O(1+w/q)\) numbers per cut instead of \(w\).
+\item If \(q\le\min(G,C_0\fp)\) for a large constant \(C_0\), one structure per pair of words, built once in
+\(\softO(t^2q^2)\) time, answers each batch of singleton sources in \(\softO(t^2q)\) time plus the batch size (\cref{short:section}). Along exact periodic pieces it
+keeps one score per period, and it represents score vectors by ordered convex envelopes (\cref{sec:duration}).
+\item The intermediate periods \(C_0\fp<q\le G\) are the core of the algorithm. If \(r\ge G\fp/q\), an ordinary
+strip at each of the constantly many centers of a call is affordable. Otherwise, every required witness has
+adjusted cost at most \(G\fp/q\), and so it makes only few unfavorable rail changes.
+\end{itemize}
+
+\input{figures/upper-rails}
+
+\paragraph{Intermediate periods.}
+The sign \(\sigma\) of the call fixes a \emph{favorable} direction of rail changes. For \(\sigma=1\), a portion of
+the pattern is \emph{free} if its guide embeds it into its reference as a subsequence, and a portion of the text
+is free if its reference embeds into it; the roles swap for \(\sigma=-1\). Across free portions, a path moves
+from a contact to a contact on a later rail at zero adjusted cost. Obstacles to this motion are \emph{heavy}
+blocks, which contain many marks, and \emph{failures}, light blocks that are not free; only few failures facing a
+pure neighborhood can matter for a witness of small adjusted cost (\cref{loc:failures}), and these are selected
+(\cref{loc:select}). If \(q^2\ge c_*G\) for a small constant \(c_*\), the selected exceptions are far apart, and
+the centers that bring an exception near an opposing mark are excluded and handled by ordinary strips
+(\cref{loc:isolated}). The remaining centers have no opposing pair, and their whole middle is a single stretch,
+handled as described below (\cref{sec:unpaired}).
+
+\paragraph{Encounters, seams and portals.}
+If \(q^2<c_*G\), the exceptions have scale only \(q^2\), and excluding every center that brings an exception near
+an opposing mark would be too expensive. The algorithm keeps the centers with \(O(L)\) such pairs, where
+\(L=1+G\fp/q\). Exceptions closer than a constant times \(q^2\) are merged into \emph{joined intervals}, and a path
+that traverses a joined interval on one axis while it passes an opposing mark or joined interval is in an
+\emph{encounter} (\cref{fig:upper-portals}). The comparison is cut by \(\softO(\fp)\) \emph{seams}, fixed positions
+of one guide in free light buffers, facing pure portions of the other guide (\cref{seam:selection}). A
+\emph{gate} is a vertex of a seam on a rail, and a \emph{factor} is the comparison between two consecutive seams.
+Outside encounters, a path consists of \emph{stretches}.
+\begin{itemize}
+\item A \emph{good} stretch can be rerouted through gates. The choices of how many periods each side spends in
+each piece combine by a \emph{duration sweep}, a dynamic program over the boundaries of the pieces whose states
+are convex profiles in ordered convex envelopes. Its penalty \(2q\max(0,A-B)\) for durations \(A\) and \(B\) on
+the two sides vanishes in the favorable direction (\cref{lem:duration-sweep}).
+\item A \emph{bad} stretch moves back by \(a_-\ge1\) rails in total and cannot be rerouted. Comparing it with the
+guide routes on the rails of its two ends shows that the safe prefix scores drop by at least \(a_-q/2\) between two
+gates on \emph{every} seam inside the stretch, wherever the path crosses it (\cref{port:drops}). The algorithm
+therefore searches each seam only at the levels \(b+iq/2\) below the cap, \(O((1+r)/q)\) of them, and computes
+exact distances only inside the marked brackets around the few drops (\cref{port:level-search,pre:bracket}).
+\end{itemize}
+Encounters are crossed through \emph{portals}, the rail vertices at the ends of a joined interval that lie close
+to a possible opposing event. For each entrance portal, the algorithm keeps one attaining input gate with its
+weight, which serves every continuation by the triangle inequality, and a single exact weighted search from these
+representatives reaches all exit portals of the factor (\cref{port:representative,lem:boundary-sites}). For this
+to be efficient, the same seams must serve many centers and many requests. Seams are placed on clean runs of the
+stored comparisons, where a presentation is a translation, and canonical guides make all requests agree near a
+shared cut. An \(O(k)\) neighborhood then needs only \(\softO(k/R)\) seam and portal lines, so these distances
+cost \(\softO(k^2/R)\) per neighborhood (\cref{seam:section,seam:coordinates}). Centers without an opposing pair
+have no encounter, and their whole middle is a single stretch: one convex kernel if it is good, and a drop at the
+first seam if it is bad (\cref{sec:unpaired}).
+
+\input{figures/upper-portals}
+
+\paragraph{Thresholds below the square root.}
+For \(m^{2/5}\le k<\sqrt m\), a window has \(m/k>k\) bins, too many to verify one by one. The dichotomy
+of~\cite{CKW20} is applied once to the whole pattern at threshold \(k\) (\cref{sec:completion}). If it supplies
+\(O(k)\) bins, these are verified as above; slabs then have length \(\Theta(m/k)\), longer than \(k\), and the
+anchors are selected on two grids, a coarse one of slabs and a fine one of \(k\)-blocks, so that the counts that
+pay for opposing pairs are those near each block (\cref{wide:sparse}). Otherwise, the pattern and a text crop are
+close to a common periodic word \(Q_0\), and the \(O(m/k)\) translations of \(Q_0\) that can carry an
+occurrence are verified together: one tree of pattern cuts and one schedule serve all of them, ordinary strips
+are shared through runs of consecutive cuts, and the seams are repeated on the primary reference and selected by
+one shifted dyadic grid (\cref{wide:primary}). Both cases use products on long comparisons
+(\cref{wide:common}). The two cases need \(k\) larger than a constant times \(R^2\), that is, \(k\gtrsim m^{2/5}\);
+for \(k\) close to \(m^{2/5}\), the algorithm runs at a slightly larger threshold \(k'=O(k)\) and keeps the scores
+at most \(k\).
+
+\FloatBarrier
+
+\subsection{The Lower Bound}\label{sec:overview-lower}
+
+\Cref{part:lower} reduces \(4\)-OV with two \emph{long} lists of \(M\) vectors and two \emph{short} lists of
+\(A\approx M^{1/3}\) vectors to the decision version on binary strings with \(n=2m\) and \(k\approx M\approx\sqrt m\);
+\cref{part:lower} writes \(R\) and \(D\) for \(M\) and \(A\). In this overview, we ignore factors polynomial in
+the dimension \(d\) and logarithmic in \(M\). The construction has two layers. A coarse layer of \emph{rows}
+forces every cheap alignment to change its row offset exactly once, by one row, and to do so without
+substitutions or deletions. A fine layer of \emph{tokens} turns the question whether this change fits into a
+count, which depends on the four lists only through their orthogonality.
+
+\paragraph{Tokens and greedy embeddings.}
+Both strings are concatenations of \emph{tokens}. A token consists of a delimiter \(\lb^{2L+1}\) and a body
+that starts with \(\la\) and contains at most \(2L\) letters \(\lb\); the body ends with a short
+\emph{payload}, which distinguishes the kinds of tokens. Since the delimiter alone has more letters \(\lb\) than
+the rest of any token, an alignment maps the fully matched tokens of one string to tokens of the other in
+increasing order (\cref{lb:lem:counting}). Every token is a subsequence of any two consecutive tokens, and it
+is a subsequence of a single token exactly when its payload is a subsequence of that token's payload
+(\cref{lb:lem:onetwo}). Consequently, a string of tokens embeds into another as a subsequence if and only if
+the greedy embedding does, which spends one text token on a pattern token that fits into it and two otherwise
+(\cref{lb:cor:greedy}). Whether an embedding exists thus becomes a counting question. \emph{Ordinary} tokens,
+with an empty payload, always take one text token, and the \emph{heavy} tokens of the pattern always take two.
+The payloads of the \emph{rich} tokens are codes chosen so that a rich token fits into a single different
+rich token exactly when the two form a prescribed pair, called a \emph{cross}.
+
+\paragraph{Rows and the threshold.}
+Both strings consist of \emph{rows}, built from one template of tokens; \cref{fig:lower-rows} shows their
+arrangement. A text row has length \(\tau\approx A^3\). It carries a vector \(b\) of the second long list
+through the positions of \(d\) omitted tokens. An \emph{active} pattern row carries a vector \(a\) of the
+first long list through the positions of \(d\) heavy tokens, and an \emph{inactive} pattern row carries no
+vector. Every row ends with the same block of distinct \emph{filler} tokens. Aligning a pattern row with a
+text row costs at least a fixed number of edits, the \emph{baseline} of the pattern row, which is attained by
+deleting the surplus tokens and letters of the pattern row. The pattern consists of inactive rows, a block of
+active rows, one for each vector of the first long list and some for margins, more inactive rows, and padding
+rows that copy text rows exactly. The text rows carry the vectors of the second long list cyclically. The
+threshold \(k\) is the total baseline of the pattern rows plus slightly less than one row length. There is one
+active row per long-list vector, so \(k\ge M\); the construction keeps \(k\approx M\).
+
+\input{figures/lower-rows}
+
+\paragraph{One change of offset.}
+Whenever an alignment matches two consecutive fillers without edits, it matches a filler of a pattern row with
+the same filler of a text row; the difference of the two row indices is the \emph{offset} there. Since the
+fillers are distinct and the bodies are prefix-free, a block of fillers without such an \emph{anchor} costs
+many edits, so the offset is defined at all but a few rows. Between two anchors with offsets differing by
+\(\mu\), the alignment stretches pattern rows over text rows whose total length differs by about \(\mu\tau\).
+The threshold leaves less than \(\tau\) on top of the baselines, so the offset changes at most once, by one
+row. The \emph{guards} are the residues modulo three of the row indices, encoded by omitting one of two
+tokens. They force the offset to be \(0\) modulo \(3\) at the beginning and \(1\) modulo \(3\) at the end, so the
+change happens, by \(+1\). Inside the change, the pattern rows no longer pay their baselines, while the text
+part is about one row longer than the pattern part. Balancing these two shows that the change spans at least
+\(J\approx A^2\) pattern rows, and that if it spans exactly \(J\) rows, they are active and the change uses
+neither substitutions nor deletions. Its pattern part is then a subsequence of its text part
+(\cref{lb:prop:offset}). A potential function of the displacement defined below excludes longer changes
+(\cref{lb:lem:length}).
+
+\paragraph{Reading the short lists.}
+Consider the greedy embedding of the \(J\) rows of the change into \(J+1\) text rows. Its
+\emph{displacement} measures how far the embedding has advanced in the text, relative to the start of the text
+row aligned with the current pattern row. Every row advances the displacement by a nominal amount, and the
+template is calibrated so that the \(J\) rows end one token too late if every row advances by exactly that
+amount: the change fits exactly when one row saves an extra token. The \(A^2\) middle rows of the change are
+\emph{test rows}, one for each pair \((u,v)\) of indices of the two short lists. In every row, each of the
+\(2d\) \emph{layers} contains \(A\) \emph{source} tokens, spaced \(A\) target clusters apart, and \(A\) clusters
+of \emph{target} tokens. The displacement moves by one cluster per test row, so in test row \(t=uA+v\) source
+\(u\) of every layer faces target cluster \(v\) of the aligned text row, like the scale of a vernier
+(\cref{fig:lower-test}(a)). Within the cluster of coordinate \(z\), a heavy token before the sources (when
+\(a[z]=1\)) and an omitted token before the targets (when \(b[z]=1\)) each move the faced slot by one, and the
+payloads make the source fit unless it faces the slot reached when both bits are \(1\) and also
+\(c_u[z]=e_v[z]=1\) (\cref{fig:lower-test}(b)). A coordinate where all four bits are \(1\) thus makes the source
+miss and costs one token. A \emph{reset} layer after each coordinate turns the offset of the faced slot into a
+three-state automaton, so that every later coordinate collects exactly one \emph{hit} regardless of its bits
+(\cref{fig:lower-test}(c)). Hence a test row collects one hit fewer than the number of coordinates unless
+\(a\), \(b\), \(c_u\) and \(e_v\) are orthogonal, and the change fits exactly when some test row tests an
+orthogonal quadruple (\cref{lb:prop:test}). The position and the offset of the change select the long-list
+vectors that the test rows pair, so every quadruple is tested by some cheap alignment
+(\cref{lb:lem:completeness}).
+
+\input{figures/lower-test}
+
+\paragraph{Where the exponent comes from.}
+The change contains one test row per pair \((u,v)\), so \(J\gtrsim A^2\). Every row moves the embedding by at
+least the number of its rich tokens, which is about \(A\), because every row carries all sources and targets
+of all layers. Over the change, the embedding drifts by exactly one text row, so a text row has about
+\(J\cdot A\approx A^3\) tokens (\cref{fig:lower-balance}(a)). The pattern has about \(k\approx M\) rows of this
+length, and it fits into length \(m\approx k^2\) only if \(A^3\lesssim M\). With \(A=M^{1/3}\), the reduction
+runs on each of the \((M/A)^2=M^{4/3}\) pairs of batches of \(A\) vectors from the two short lists
+(\cref{fig:lower-balance}(b)). An algorithm running in time \(O(k^{8/3-\eps})\) on these instances would
+solve \(4\)-OV in time \(M^{4/3}\cdot M^{8/3-\eps}=M^{4-\eps}\). In a reduction of the same shape, rows of
+length about \(A^c\) would give the exponent \(2+2/c\) for \(k=\Theta(\sqrt m)\)
+(\cref{lb:sec:exponent}). For \(k=\Theta(m^\kappa)\) with \(\kappa>1/2\), the same construction with smaller
+batches \(A\approx M^{(1-\kappa)/(3\kappa)}\) gives \cref{thm:lower}, and for \(\kappa<1/2\) padding
+fills the pattern instead. \Cref{lb:sec:outline} gives a more detailed overview.
+
+\input{figures/lower-balance}
+
+\FloatBarrier

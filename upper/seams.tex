@@ -1,0 +1,690 @@
+\section{Sharing Seams and Distances Across Requests}\label{seam:section}
+
+We supply the cuts and the distance queries used in
+\cref{port:transfer}. A seam fixed on the physical strings
+lets all centers of a comparison use the same cuts. We choose
+their images in a stored string so several comparisons can share
+a distance matrix. We then show how a small collection of matrices
+exposes distances to portals inside a factor.
+
+Fix a length scale, a dyadic factor class and a sign. After
+\cref{loc:select} we have
+\[
+ 1\le t=G\le R,\qquad R^2G\lesssim k,\qquad
+ C_0\fp<q\le G,\qquad q^2<c_*G.
+\]
+Use \(D=R\) for a small cell and \(D=G\) for groups and long cells. The
+pattern interval has length \(u\gtrsim R^2\fp\). A group has
+\(u\gtrsim k\), \(G\fp\gtrsim R\), and \(O(\fp G/R)\) origins.
+A cell has one origin. For the work local to a group or cell we
+use the allowance \(D^2\fp^2\).
+The guides to the same primitive word $Q$ of length $q$ have total
+cost $O(t)$.  We have $O(L)$ selected exceptions, where
+$L=1+G\fp/q$, and the end exclusions use
+$E=C_E\fp(R+Gq)$.  The centers have pitch $q\lceil t/q\rceil$.
+Excluding a center means using an ordinary strip there if needed.
+Its base cost is $\softO(\lambda \fp)$, where $\lambda=1+t/q$.
+The separate charges for marks, opposing packets, inputs and probes
+continue to apply.
+
+We use the seams, gates, joined intervals $U$ and factors of
+\cref{port:geometry}.  All choices below precede the score computations.
+The constants can be fixed in the following order.  First, fix the
+local bounds on light portions and on paths between contacts.  Choose
+the width of a bin for a portal cut, the buffers on either side of a
+cut, and then the distance for joining exceptions.  Make the guard
+tested at a seam wider than all these distances.  In units of $t$,
+allow for the path drift, the portal lists and the auxiliary windows
+in the duration calculation before fixing the proximity tests of
+\cref{loc:select}.  Choose the seam spacing and the exclusions at
+packets wider still.  Finally, increase the constant in the end
+exclusions and the minimum length if necessary.  Take \(c_*\) sufficiently small for the
+required guards and choose the minimum installed length sufficiently
+large that the two end reserves are disjoint.
+
+\subsection{Consistent Choices of Optimal Guides}\label{seam:guides}
+
+Two requests can use the same letters of a stored string through
+different translations.  We want their guides to agree near a cut,
+even when the two guides start at unrelated positions.
+
+\begin{definition}[Canonical guide]\label{seam:canonical-def}
+Represent a primitive word by its lexicographically least rotation.
+Among minimum-cost guides from the given physical string to fragments
+of $Q^\infty$, choose the smallest starting phase, then the
+lexicographically least sequence of steps in a fixed order with a
+match first.  Call this the \emph{canonical guide}.
+\end{definition}
+
+Use this choice when obtaining the guides for \cref{loc:select}.
+For a fixed \(Q\), the pattern guide depends only on the pattern
+interval. In the portal range, two candidate words for the same
+literal pattern interval agree on a common exact run of length
+at least twice the larger period. Indeed, the \(O(G)\) guide
+edits remove \(O(G)\) physical letters and split the rest into
+\(O(G)\) runs, while \(u\gtrsim R^2\fp\) and \(q^2<c_*G\).
+Take the installed length constant large enough for bounded
+\(R\). On the common run the shorter period acts as a cyclic
+shift preserving the longer word, so primitivity forces the same
+normalized word. The literal pattern guide is therefore shared
+across these comparisons. A common exact run of one period
+determines a common phase. Two such runs determine the whole
+canonical guide between them.
+
+\begin{restatable}[Local agreement of guides]{lemma}{rsseamcanonical}\label{seam:canonical}
+Given a cost bound $O(t)$ and longest common extension queries, one
+can compute a canonical guide in $\softO(qt+q+t)$ time.
+Suppose two canonical guides to the same primitive word cover two
+copies of the same physical fragment.  If one has at most $q/100$
+edits on the fragment, the guides agree in steps and phases after
+trimming $10q^2$ physical letters from both ends of the fragment.
+\end{restatable}
+We prove \cref{seam:canonical} in \cref{app:routine}.
+
+\subsection{One Family of Seams per Request}\label{seam:family}
+
+Fix the cheaper side of a request across its slabs.  Its script
+maps it to an image in a stored comparison.  The opposite side of
+that comparison is literal.  We call the side mapped by the script
+the \emph{transported side}.  The script has $O(\fp)$ packets of
+width $O(G)$ on each axis.  Divide the transported side into clean
+runs at the packets, including packets of zero width, and at changes
+of slab presentation.  Use fixed changes inside the slab overlaps,
+with the prescribed margins on both sides.  A clean run maps by a
+translation.  For a transported text, cover the whole nominal range
+of the request with its usual margins, clipped to the actual crop.
+There are $O(\fp)$ clean runs.
+
+The following construction uses a tree on the image of the
+transported side.  A gap around a packet can then be compared
+against a pure periodic word.  We pay for the exceptions to this
+rule by excluding a small set of centers.
+
+\begin{lemma}[Choice of seams]\label{seam:selection}
+Within $\softO(D^2\fp^2)$ time per group or cell, including the base
+cost of further exclusions, and $\softO(k/R)$ time per static
+neighborhood, one can choose $\softO(\fp)$ physical seams per request.
+Every remaining center uses a subsequence satisfying
+\cref{port:geometry}.  Both exterior seams fix pattern positions
+independent of the center.  The seams avoid the joined intervals,
+have $O(1+q/\fp)$ marks within $10q^2$ positions on the fixed side,
+and are separated on both axes by a sufficiently large multiple of
+$t$.  Each joined interval that can be involved in an encounter is
+farther than the working width from either adjacent seam.
+Each factor uses a single clean run of a stored comparison or
+belongs to a gap with pure opposite.  The chosen gaps and the
+two exteriors have total length $O(\fp(R+t)+E)$ per request.
+\end{lemma}
+\begin{proof}
+We first identify places where a seam may fail on its own axis.
+Bounding their length on the original strings lets us charge a long
+failed region once across many translations.
+
+\emph{Step 1. Unsuitable positions.}
+Use the same physical crop and guides for the origins of a group.
+Work on the two physical guides common to the group or cell.
+On the text side use the span of the comparisons still viable after
+\cref{loc:select}, including a margin of several times
+\[
+                          Z=C_0(R+t)
+\]
+at both ends, with $C_0$ a sufficiently large constant.  Work
+separately on each of the constantly many ranges with a common
+interior point.  The viable comparisons cover their span and the
+additional margins are pure by the endpoint exclusions.  An empty
+range requires no work.
+
+Call a position unsuitable if any of the following tests holds.
+Use a sufficiently large constant $C$ and a sufficiently small
+constant $\delta_0>0$.
+\begin{enumerate}
+\item The position is in an end reserve of length $O(t)$, or within
+  $Cq^2$ of a joined interval, allowing every permitted motion of its
+  endpoints.  Also forbid the $Cq^2$ neighborhood of every edit of
+  the wrong direction for a free portion, including substitutions.
+\item The physical neighborhood of radius $Cq^2$ contains at least
+  $\delta_0 q/\fp$ edits.
+\item The position is within $Cq$ of an edit.
+\end{enumerate}
+Include guide steps of zero width in all three tests.  Use a further
+margin of $q$ for rounding.  In the first test check \emph{all}
+wrong-direction edits, even for an interval used only to choose a
+representative for other requests.  Within the above span each such
+edit lies in a selected failure or a heavy block, apart from the
+reserved ends.  This follows from \cref{loc:select} and optimality
+of the guide on a passing block.
+
+The total unsuitable length on the two axes is
+\begin{equation}\label{seam:bad-length}
+  O(t+Lq^2+t\fp q+tq)=O((G+t)\fp q).
+\end{equation}
+Indeed, enlarging the selected exceptions and joining across short
+gaps takes $O(Lq^2)$ reference positions.  Conversion to physical
+positions adds $O(t)$ on disjoint intervals.  For the second test
+divide each physical axis into bins of length $q^2$.  A bin meeting
+the test has $\Omega(q/\fp)$ edits in its constant enlargement.  These
+enlargements have bounded overlap.  The last test costs $O(tq)$
+positions directly.
+
+\emph{Step 2. Shared choices on the image.}
+Use separate trees for each static neighborhood, transported side,
+sign, dyadic class of $\fp$, and dyadic class of $q$.
+Take cells of length $Z$ on the image.  A use of a cell requires
+the entire cell with several cells of margin inside one clean run.
+It passes if at least nine tenths of the positions in the middle
+third are suitable in its physical preimage.
+
+Two passing uses have the same normalized primitive word.  Indeed,
+they share a suitable position.  The third test gives a common exact
+run of length at least twice the larger period, since the periods
+belong to one dyadic class.  Two primitive periodic strings agreeing
+on this run are rotations of the same word.  For example, the
+shorter period acts as a cyclic shift preserving the whole longer
+word, which by primitivity forces equality of the lengths.
+
+In each passing cell choose one passing use and one suitable position,
+then round forward by fewer than $q$ letters to phase zero.  Use
+this image cut for \emph{every} use of the same word covering the
+cell cleanly with margins.  Such a use need not itself have passed
+the fraction test.  By \cref{seam:canonical}, its guide agrees with
+the chosen one throughout a smaller guard around the cut.  Choose
+the tested radius so that this smaller guard still contains the
+joining distance and the enlarged neighborhoods for testing heavy
+blocks.  With $\delta_0$ small enough, no such block can be heavy
+near the cut.  No failure is possible there either, since the
+chosen guard contains no wrong-direction edit.  This rules out
+joined intervals even when different uses place block boundaries
+differently.  The cut is unmarked and has $O(1+q/\fp)$ edits within
+$10q^2$ positions on either side.
+
+For each word build a binary tree balanced by rank on the elementary
+intervals between consecutive chosen cuts.  The cuts of that word
+available in a clean run form a consecutive sublist.  Retain the
+interval between its extreme cuts if it has positive length.  Split
+it into $O(\log k)$ maximal tree nodes, using their endpoints as
+seams.  We specify the exterior truncation below.  The spacing
+between distinct seams on this side is $\Omega(Z)$, also across
+run boundaries.  Each image cell supplies at most one cut over
+all the words of this class.  Thus, all trees in the neighborhood
+have $O(1+k/Z)=O(k/R)$ cuts and nodes in total.
+
+\emph{Step 3. Accounting for missing cuts.}
+Use a grid of bins of length $Z$ on each original physical axis.
+Retain a bin and a fixed number of neighbors if its constant
+enlargement contains at least $Z/100$ unsuitable positions.
+Bounded overlap and \cref{seam:bad-length} give total retained
+length $O((G+t)\fp q)$, also after further constant enlargement.
+An interior cell with no available cut failed the fraction test.
+Its preimage and a margin of several cells therefore lie in the
+retained bins.  This conclusion holds for every translation.
+
+Any gap between the retained intervals of clean runs lies in these
+bins or within $O(Z)$ of a packet or a slab boundary.  Indeed, away
+from run ends, consecutive missing cells are covered by the bins.
+A single available cut in a discarded run has either a missing
+neighbor or a nearby run end.  This proves the claimed covering
+also for a sequence of discarded runs.  It bounds the total gap
+length by $O((G+t)\fp q+\fp Z)$.
+
+Exclude centers that bring any opposing guide mark within a large
+multiple of $t$ of the retained bins.  When the text is transported,
+include the pattern ends and the two literal exterior seams
+as opposing marks in this and the next test.  For a physical
+interval of length $v\ge t$, one mark excludes $O(v/t)$ centers
+by their pitch and the $O(t)$ guide drift.  There are $O(t)$ marks.
+The bins are common to the group or cell, so this test costs
+\[
+ \softO\bigl((G+t)\fp q\lambda \fp\bigr)
+       =\softO\bigl((G+t)t\fp^2\bigr)
+\]
+in all, by bounded overlap of request windows at a center.
+
+For each request separately exclude the centers that bring an
+opposing mark within a sufficiently large multiple of $Z$ of a
+packet, run end or chosen seam on the transported side.  This
+removes $\softO(\fp Z)$ centers per request.  The base cost over the origins of a group is
+\[
+ \softO\left(\frac{\fp G}{R}\,\fp^2(R+t)\frac{t}{q}\right)
+   =\softO(G^2\fp^3/q)=\softO(G^2\fp^2),
+\]
+since \(t=G\le R\) and \(q>C_0\fp\). For a cell the
+cost is \(\softO(\fp^2RG/q)\), within \(R^2\fp^2\).
+
+Every surviving gap now faces a pure opposite on the entire working
+strip with margins.  The same is true near each seam.  A joined
+interval on the opposite side cannot meet a seam, since every point
+of the interval lies within $O(q^2)$ of a mark.  A short interval
+involved in an encounter must be farther than the full working
+width from both adjacent seams, by the same exclusions.  Long
+intervals involved in encounters were ruled out in \cref{loc:select}.
+
+\emph{Step 4. Exterior seams.}
+Each pattern end faces pure text over a sufficiently large multiple
+of \(E\). In both groups and cells \(\fp Z=O(E)\), directly
+from the definition of the reserve.
+In each end reserve take a subinterval of length a large
+multiple of \(E\), farther than the working width from the end.
+Increase the constant in the end exclusions to allow this. The
+unsuitable bins and packet and boundary margins take only
+\(O((G+t)\fp q+\fp Z)\) positions. Allowing an isolated cut
+per run costs another \(O(\fp Z)\). Hence we can choose an
+exterior seam with a free light guard there. Its own guard
+will supply the exterior contact in \cref{port:encounters}.
+
+If the pattern is transported, choose the exterior seams among
+available image cuts.  Truncate the retained ranges at those cuts
+\emph{before} decomposing into tree nodes.  Use the resulting fixed
+seam list in the proximity tests.  If the text is transported, choose the two
+exterior seams by the pattern guide alone, applying the guard tests
+on the literal pattern. Use the upper endpoint of the dyadic
+class of \(\fp\) in the reserve and guard tests to obtain one
+choice per pattern interval, sign and factor class.  The proximity tests force the
+entire opposing window of each such seam to lie inside one retained
+text node, far from its ends.  Use the suffix or prefix of that
+node ending or starting on the pattern seam.  If both windows are
+in one node, use the portion between them.  This operation only
+omits seams outside the comparison.  In particular, it introduces
+no moving cut on the text image.  The exteriors add $O(E)$ to
+the length bound.
+
+\emph{Step 5. Implementation.}
+Sweep the sorted edits and exception endpoints on each axis to
+obtain the unsuitable intervals.  The density test changes only
+when a window edge crosses a mark.  Merge overlapping intervals
+and count their lengths by prefix sums.  Intersect with the clean
+runs and translate.  Fully covered cells occur in ranges, and
+only the cells containing interval endpoints need individual
+fraction tests.  Sweep the resulting ranges of passing cells in
+each static neighborhood, keeping one representative per covered
+cell.  For a prescribed range, test its leftmost position by
+predecessor search in the representative's merged intervals.
+If it is unsuitable, jump to the position following the interval
+that contains it.  This gives the leftmost suitable position
+whenever one exists.  The reverse search gives the rightmost one.
+Recover its phase and the local mark count by predecessor searches
+in the guide.  The sweep visits
+each image cell once, apart from the range endpoints.
+
+There are $O(t+\fp)$ interval records per request before the tree
+decompositions, since every selected interior exception contains
+or neighbors a mark.  For the exclusions, sort the intervals of
+centers contributed by pairs of marks and retained ranges or run
+boundaries.  This costs $\softO(t(t+\fp))$ per request before
+processing the excluded centers.  These costs fit \(\softO(D^2\fp^2)\)
+because \(t=G\), \(\fp=O(G)\), and a group has \(O(\fp G/R)\) origins.
+All tree construction and representative choices beyond these
+records cost $\softO(k/R)$ per static neighborhood.
+\end{proof}
+
+\subsection{Comparisons with a Pure Opposite}\label{seam:exteriors}
+
+When one side is pure, translating it by whole periods preserves
+all raw distances.  We can therefore prepare the exterior matrices,
+the gaps around packets and the individual duration costs once.
+The next bound also applies when one interval is much longer than
+the windows of offsets.
+
+\begin{restatable}[Distances against a periodic word]{lemma}{rsseampure}\label{seam:pure}
+Let $W\ge q$.  For a fixed $Q$ one can spend $\softO(W^2)$ time,
+then $\softO(h+W(1+e))$ time for each physical fragment $F$ of
+length $h$ with a given guide of cost $e=O(W)$ to
+$Q^\infty\fragmentco{a}{a+\ell}$.
+For $z,z'$ within $O(W)$ of $a,a+\ell$, respectively, the resulting
+structure returns
+$\ed(F,Q^\infty\fragmentco{z}{z'})$ in $\softO(1)$ time whenever
+$z\le z'$.  It also returns the augmented grid distance between
+the corresponding boundary vertices for arbitrary $z,z'$.
+\end{restatable}
+We prove \cref{seam:pure} in \cref{app:routine}.
+
+Apply \cref{seam:pure} with $W=t$ to the retained comparison.
+The moving endpoints of a seam in a pure opposite word are determined
+by their phases and the offset window.  Subtract the center shift,
+a whole number of periods, to obtain the two windows of the lemma.
+For a physical endpoint, recover its reference position from the
+ordered guide edits by a predecessor query.  In the initial and
+terminal comparisons the text is pure throughout the enlarged
+window.  Thus, the same entries cover the true sources and probes,
+including positions off the rails.  Use the actual physical
+coordinates when applying the adjustment.
+
+For a kernel inside a joined interval, query the pure distances at
+each nonnegative whole-period duration within $O(t)$ letters of the
+nominal length.  The raw bound on the duration choices in
+\cref{port:transfer} permits this restriction.  There are
+$O(1+t/q)$ entries per kernel. Preparing these entries and
+the prefix sums of intercepts in \cref{dur:fixed} costs
+$\softO(L(t/q+q))$.
+The total length of the kernels is $O(Lq^2)$ and the sum of their
+guide costs is $O(t)$.  Together with the gaps and exteriors in
+\cref{seam:selection}, preparation per request takes
+\[
+          \softO\bigl(t^2+Lt+\fp Z+E+Lq^2\bigr).
+\]
+With \(t=G\), \(q>C_0\fp\), and \(q\le G\), this is
+\(\softO(G^2+\fp R+G\fp q)\). For a cell it fits
+\(R^2\fp^2\). Multiplying by \(O(\fp G/R)\) in a group
+gives \(\softO(G^2\fp^2)\), since \(G\le R\).
+The lists of endpoint guards, exceptional centers, and static
+distances depend only on the comparison, not on the local weights.
+
+\subsection{How Many Lines Must Expose Portals?}\label{seam:lines}
+
+We now turn to a factor in a stored comparison.  Each portal in
+\cref{port:portal-lists} fixes a cut on one side at an endpoint
+of some $U$.  Its other coordinate can take many values.  We will
+expose a whole row or column at each such fixed cut.  We count
+these lines on the literal axis in physical coordinates, and on
+the transported axis after translation to the image.
+
+Choose the two ends of $U$ on their own axis in the wide free
+buffers of \cref{port:geometry}.  Use a fixed grid of pitch
+$C_3q^2$ on the corresponding \emph{stored} string.  Take a
+complete bin in the allowed buffer and choose the leftmost
+unmarked phase-zero position in its middle third.  The bin
+constant and the buffers leave room for the contact estimates on
+both sides.  A position exists since a light portion contains
+exact runs of a full period with room to spare.  In particular,
+in $20q^2$ free reference letters, fewer than $q/100$ edits
+leave a run of more than $2q$ exact matches.
+
+Use the local agreement of \cref{seam:canonical} throughout the
+middle third.  For example, apply it on overlapping neighborhoods
+with $10q^2$ of physical margin on both sides, using the slack
+in the lightness threshold and the buffer width to allow for
+conversion between reference and physical length.  The same
+bin and normalized word therefore give the same cut.  One can
+find the cut by inspecting the exact runs and their phases in
+the bin.  On each axis the end buffers have bounded overlap,
+so this costs $\softO(t+L)$ per request.
+
+On the image side these choices may depend on the request.  They
+are fixed before choosing a center.  If a packet or a change of
+presentation prevents a clean neighborhood of a sufficiently large
+constant times $q^2$ about the cut, the exclusions of
+\cref{seam:selection} prevent any encounter involving that end.
+In fact, a short $U$ then lies close to the packet or change,
+and a long $U$ cannot have an encounter.  Use any admissible
+local end there.  These choices lie within the outer intervals
+used by \cref{loc:select}.  Every portal cut which is needed has
+a guide mark within $O(q^2)$ reference letters.
+
+Merely counting the bins would lose a factor of order $R/q^2$
+for small $q$.  Instead, we use a longer interval containing
+each cut to limit how many bins can ever be requested.
+
+\begin{lemma}[Number of prescribed lines]\label{seam:coordinates}
+At fixed length, factor and period classes and sign, an $O(k)$ static neighborhood
+requires $\softO(k/R)$ distinct portal and seam coordinates
+on each axis, counting each coordinate together with its
+normalized primitive word.
+\end{lemma}
+\begin{proof}
+Use tiles of length $cR^2\fp$ for a sufficiently small positive
+constant $c$.  We may consider whole tiles and their neighbors
+on the underlying string, including the ends of the string in
+the partition.  We show that each use of a portal cut extends
+to a comparison with the same periodic word on a stored interval
+containing the cut, of length at least four tiles and cost
+$O(t+G\fp)$.
+
+On the literal side use the given guide.  For the image of an
+individual cell use the script on the entire relevant restriction,
+including the packets.  Align the image back to the physical
+string by this script and then to the periodic word by the guide.
+This costs $O(G\fp+t)$, since the transported side has $O(\fp)$
+packets with $O(G)$ changes each.  The length assertion follows
+from $u\gtrsim R^2\fp$ and $G\fp+t=o(R^2\fp)$.  For a group use the
+slab presentation with its overlaps.  Even if the cut is close
+to an end, the part of the guide in the enlarged slab extends
+$\Omega(k)$ on at least one side.  Indeed, the comparison has
+length $\Omega(k)$ and the slab overlaps allow $\Omega(k)$
+letters before a change of presentation.  Use the actual end
+of the string for an exterior slab.  As $R^2\fp=O(k)$, this also
+suffices.  This use of a long comparison only bounds the number
+of cuts.  The cut and its guard are still on a clean run.
+
+Fix a tile.  Split the uses into those whose comparison covers
+the whole neighboring tile on the left and those covering the one
+on the right.  Assign ties arbitrarily.  In each class all the
+primitive words agree.  Indeed, two comparisons on the common
+neighbor have $O(t+G\fp)$ edits, leaving a common exact run of length
+at least twice the larger period, since the ratios satisfy
+\[
+       \frac{(t+G\fp)q}{R^2\fp}
+            =O(Gq/R^2)=O(R^{-1/2}).
+\]
+Here \(q\) can denote the larger period since the class is fixed.
+For the bounded scales use the constant in the installed length
+bound to ensure the same margin.  Primitivity gives the
+claim as in the choice of shared image cuts.
+
+In the left class take a comparison extending farthest to the
+right into the tile, and symmetrically in the right class.
+This representative covers all cut positions of its class in
+the tile. The comparison on the chosen neighbor may be restricted
+to the portion covered by the two guides without increasing their
+combined edit bound.  Include the endpoints of its exact runs, its two
+ends and the tile ends in a list of $O(1+t+G\fp)$ positions.
+Every required cut is within $O(q^2)$ of this list.  Otherwise,
+the stored string is pure in a sufficiently large $q^2$
+neighborhood of the cut.  The physical string agrees there by
+the clean translation.  Apply \cref{seam:canonical} with the
+exact guide on this pure fragment.  The guide of the request
+must be exact throughout the middle, including farther than the
+distance to the required mark.  This is impossible.  In particular,
+a mark of zero physical width cannot remain in this middle
+portion.
+
+Each listed position accounts for constantly many bins, with
+one cut per bin for this word.  The total count of portal cuts is
+\[
+      O\bigl((1+k/(R^2\fp))(1+t+G\fp)\bigr)=O(k/R),
+\]
+using $t\lesssim G\fp$, $\fp=O(G)$, $G\le R$ and $R^2G\lesssim k$.
+The image seams were counted in \cref{seam:selection}.  When
+the text is transported the literal exterior pattern cuts have
+one fixed choice per pattern interval and end at this scale.
+There are $O(1+k/u)$ such intervals by the common pattern grids.
+This suffices since $u\gtrsim R^2\fp$.
+\end{proof}
+
+We need no search for the representatives in this counting
+argument.  Collect the proposed coordinates, discard those
+unavailable for a static comparison, and remove duplicates by
+sorting.  The word can be named by sorting the normalized
+rotations, reading $O(q)$ letters per original guide up to
+logarithmic factors.
+
+\subsection{Searching from Weighted Sites on a Boundary}
+\label{seam:search}
+
+Fix a rectangle of the augmented edit grid.  Interchange the axes
+if necessary so that the incoming seam
+is on its top row.  The next lemma uses the distance $d_+$ before
+adjustment.  The diagonal potential $\delta$ from \cref{port:transfer}
+can be added to the site weights and subtracted at the targets.
+The main point is that we need distance queries on only a few
+complete lines of the rectangle.
+
+\begin{restatable}[Weighted boundary sites]{lemma}{rslemboundarysites}\label{lem:boundary-sites}
+Let $s$ sites on the top row have finite additive weights $w$.
+Let $p$ targets be on specified rows or specified columns, where
+every specified column lies strictly to the right of all sites.
+Suppose that, for each such row or column, one can query $d_+$
+from any site to any vertex of the whole line in time $\tau$.
+One can find
+\[
+                  \min_v\bigl(w(v)+d_+(v,z)\bigr)
+\]
+and an attaining site $v$ for each target $z$ in
+$\softO((1+s+p)(1+\tau))$ time.  The minimum of an empty site
+list is infinite.
+\end{restatable}
+We prove \cref{lem:boundary-sites} in \cref{app:routine}.
+
+\subsection{Preparing the Static Matrices}\label{seam:matrices}
+
+A boundary matrix directly supplies a query to the outgoing seam.
+To query an interior portal we crop a rectangle so the portal lies
+on its bottom row or right side.  In the former case we charge
+the rectangle to a cut in a tree node.  In the latter we charge
+its cost to the length of the node.  The distinction is important
+when many short nodes need the same column.
+
+\begin{lemma}[Static distances for the seam calculation]
+\label{lem:static-seams}
+For the remaining centers one can supply the geometry of
+\cref{port:geometry}, with $\softO(\fp)$ fixed physical seams per
+request, and prepare the following queries.  A distance between
+the two seam windows of a factor or across an exterior comparison
+takes $\softO(1)$ time.  In a factor, given $s$ weighted sites on
+the incoming seam and $p$ targets from the portal lists or the
+outgoing seam, one can compute all minimum weighted distances
+and attaining sites in $\softO(1+s+p)$ time.  The bounds hold for
+raw and adjusted distances.  Preparation costs $\softO(D^2\fp^2)$ per
+group or cell and $\softO(k^2/R)$ per static neighborhood.
+\end{lemma}
+\begin{proof}
+Use \cref{seam:selection,seam:pure} for the cuts, the exteriors
+and the gaps with pure opposite.  No portal involved in an
+encounter lies in such a gap.  The remaining factors use intervals
+in the stored strings, since the transport along a clean run is a
+translation.  Use all prescribed lines from \cref{seam:coordinates},
+including the seam lines.
+
+For $h\ge R$, a crop of dimensions $O(h)$ by $O(h)$ costs
+$\softO(h)$ by \cref{pre:hierarchy}.  In detail, cover each
+interval by logarithmically many canonical pieces on the ordinary
+mesh, of lengths $O(h)$, including the two elementary pieces at
+its ends.  Crop each required pair of pieces separately before
+joining the resulting matrices by \cite[Lemma~5.8 and
+Theorem~5.10]{GK25}.  This works also for endpoints less than $R$
+apart.  Keep the original boundary-matrix convention for all
+operations.  On a final query use the ordinary entry for ordered
+endpoints and the explicit Manhattan formula otherwise.
+
+Write $A$ for the axis fixed at the incoming seam and $B$ for
+the other one.  Draw $A$ vertically and $B$ horizontally.
+The two types of rectangle in \cref{seam:fig-crops} put the sites
+on the top row and a complete target line on an output side.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \foreach \shift in {0,7} {
+    \begin{scope}[xshift=\shift cm]
+      \draw[black!45] (0,0) rectangle (5.4,-2.35);
+      \node[anchor=mid east] at (-.08,0) {$a_0$};
+      \node[anchor=mid east] at (-.08,-2.35) {$a_1$};
+    \end{scope}
+  }
+  \fill[color1!8] (0,0) rectangle (5.4,-1.47);
+  \draw[color1] (0,0) rectangle (5.4,-1.47);
+  \draw[color4,very thick] (0,-1.47) -- (5.4,-1.47);
+  \node[anchor=mid east] at (-.08,-1.47) {$a$};
+  \node[anchor=base] at (2.7,-2.95) {Row $A=a$};
+  \begin{scope}[xshift=7cm]
+    \fill[color1!8] (.33,0) rectangle (4.38,-2.35);
+    \draw[color1] (.33,0) rectangle (4.38,-2.35);
+    \draw[color4,very thick] (4.38,0) -- (4.38,-2.35);
+    \node[anchor=base] at (4.38,.22) {$b$};
+    \node[anchor=base] at (2.7,-2.95) {Column $B=b$};
+  \end{scope}
+  \foreach \shift in {0,7} {
+    \begin{scope}[xshift=\shift cm]
+      \draw[color2,very thick] (.75,0) -- (2.18,0);
+      \foreach \j in {.88,1.14,1.68,1.99} {
+        \fill[color2] (\j,0) circle (1.7pt);
+      }
+      \node[anchor=base,text=color2] at (1.47,.22) {sites};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Two crops of a node with ends $a_0,a_1$.  Each shaded
+rectangle exposes the distances from the sites to the orange line.
+The row crop can use the full opposite neighborhood.  The column
+crop needs only a suffix ending at $b$ of length $O(a_1-a_0)$.}
+\label{seam:fig-crops}
+\end{figure}
+
+\emph{Step 1. Incoming cut on the transported side.}
+Consider a tree node $\fragmentco{a_0}{a_1}$ on that side and put
+$h=a_1-a_0$.  Distinct cuts are separated by $\Omega(R+t)$, so
+$h\gtrsim R+t$.  For a portal fixing $A=a$ in this node, store
+the prefix $\fragmentco{a_0}{a}$ against the full opposite
+neighborhood.  Include $a=a_1$ for an outgoing seam on the same
+axis.  The cost is $\softO(k)$ per prefix.  For a fixed word
+and tree level a prescribed cut belongs to at most two nodes,
+including ties at endpoints.  Hence, \cref{seam:coordinates}
+bounds this preparation by $\softO(k^2/R)$.
+
+For a portal fixing $B=b$, store the node against an interval on
+$B$ of length $C_4h$ \emph{ending} at $b$, clipped at the left
+edge of the neighborhood.  This includes all relevant site
+columns.  Indeed, the change in either physical coordinate is at
+most $h+O(t)$ since both endpoints lie in the same working strip.
+Translations to the stored strings preserve coordinate differences.
+The matrix gives the whole column from row $a_0$ to row $a_1$.
+For an outgoing literal pattern seam inside the node include
+its fixed coordinate among the choices of $b$.  Such a seam uses
+just a prefix of the node, with a different end for each position
+in the outgoing window.
+
+The cost for a node and column is $\softO(h)$.  For a fixed
+prescribed $b$ with its word, the node lengths for that word sum
+to $O(k)$ on each tree level, because their interiors are disjoint.
+Summing over the $\softO(k/R)$ choices of $b$ with their words gives
+another $\softO(k^2/R)$.  In both constructions enumerate only
+cuts of the required word, using sorted lists for the prefix ranges.
+
+\emph{Step 2. Incoming literal pattern seam.}
+When the text is transported the left exterior seam may enter a
+text node in its interior.  Now $A$ is the literal pattern axis.
+Put $h_0=\min(u,k)$.  The portion used has both dimensions
+$O(h_0)$, since it is in one static neighborhood and in one
+comparison of length $O(u)$.  Each possible initial pattern cut
+requires two preparations.
+
+For prescribed pattern lines within $O(h_0)$ of the cut store
+the prefixes from the cut to those lines against the full opposite
+neighborhood.  This includes the final pattern seam if both
+exterior seams are in one node.  By the pattern grids there
+are $O(1+k/h_0)$ initial cuts, and the intervals of radius
+$O(h_0)$ about them have bounded overlap.  Each prescribed
+pattern line costs $\softO(k)$ over all these cuts.  For each
+prescribed text line store a rectangle starting at the pattern
+cut and ending at the text line, of height and width a sufficiently
+large multiple of $h_0$, clipped at the neighborhood boundaries.
+This includes the outgoing text seam if there is one.  Their
+total cost is
+\[
+            \softO\bigl((1+k/h_0)(k/R)h_0\bigr)
+                        =\softO(k^2/R).
+\]
+In these preparations the unused part of a rectangle may extend
+beyond the actual clean restriction.  For any ordered pair in
+the restriction a forward path stays between its endpoint
+coordinates.  The larger rectangle therefore gives exactly the
+required distance.  For incomparable endpoints use the explicit
+formula as before.
+
+\emph{Step 3. Complete lines for the searches.}
+In a factor take the bounding rectangle of its site window and
+the required part of the clean comparison.  For a partially used
+node restrict the rectangle to that part.  All target rows on
+axis $A$ are available across this rectangle.  All target columns
+on axis $B$ are available at every row of the rectangle and lie
+strictly beyond the site columns, by the separation from possible
+encounters and from the outgoing seam.  Thus, \cref{lem:boundary-sites}
+applies even when only a few positions of each line are targets.
+For a pure gap apply the usual Monge search to the two ordered
+boundary lists using \cref{seam:pure}.  Apply the adjustment in
+physical coordinates.  This proves both query bounds and
+completes the preparation.
+\end{proof}
+
+There are $O(m/k)$ static neighborhoods for a fixed choice of
+anchors. With the logarithmic families of anchors, length, factor
+and period classes, the static part of \cref{lem:static-seams} therefore
+costs $\softO(mk/R)$ per comparable window.

@@ -1,0 +1,961 @@
+\section{Portals for Periodic Comparisons}
+\label{port:transfer}
+
+A shortest path can cross a long stretch of a periodic comparison by using a
+common periodic word. This section identifies the stretches for which that
+calculation suffices and locates physical crossings in the others. It then
+shows how to combine these two kinds of crossings using one weighted site per
+possible entrance into an encounter. The resulting transfer uses the duration
+sweep of \cref{lem:duration-sweep} and the static comparisons supplied by
+\cref{lem:static-seams}.
+
+\subsection{Local Geometry}
+
+Fix one local transfer of \cref{loc:near} with \(t=G\).
+Write \(X,Y\) for its two strings, interchanging their roles if
+necessary so that \(\delta(x,y)=y-x\) is the signed physical diagonal. For vertices $u,v$ let
+$d_+(u,v)$ be the unit edit distance in the grid with reverse axis edges of
+unit cost. The adjusted distance is
+$d_+(u,v)-\delta(v)+\delta(u)$. We denote it by $d_{\mathrm a}(u,v)$.
+Every adjusted edge cost is nonnegative. Forward steps on $Y$
+and reverse steps on $X$ cost zero. By \cref{pre:monge}, ordered endpoints have ordinary edit
+distance and other pairs have Manhattan distance. We use augmented
+distances internally and forward witnesses for required minima.
+
+The sources are weighted singleton sites. Their adjusted
+weights \(F(v)=f(v)-\sigma v\) lie in \([b,b+r]\), and the
+adjusted cap is \(K=b+r+1\), in the same diagonal coordinates
+as \cref{loc:near}. A witness is a forward path of raw cost
+below \(G\) attaining a required strict subcap minimum at a real
+probe, including its source score. Its subpaths are shortest
+for their endpoints and spend at most \(r\) in adjusted cost.
+We are in the range
+\[
+ t=G,\qquad C_0\fp<q\le G,\qquad
+ r\le C_1 G\fp/q,\qquad L=1+G\fp/q .
+\]
+The construction with encounters assumes \(q^2<c_*G\).
+The contact bounds, the decomposition into unary comparisons
+and free gaps, and the drop argument use only the indicated local
+geometry. We will apply these also to \cref{loc:isolated}, where
+there are no encounters and \(H=\Theta(q^2)\).
+Here \(Q\) is the common primitive word of length \(q\).
+The two guides align $X,Y$ to fragments of $Q^\infty$ at total cost $O(t)$.
+Each guide minimizes the cost to any fragment of this periodic word.
+In particular, its restriction between specified guide vertices still
+minimizes the cost if the reference length can vary by whole periods. An
+improvement would replace the restriction and translate the remaining
+reference by a whole number of periods.
+
+Project a path through these guides by pairing each step that advances
+past a physical letter with the corresponding guide step. At a guide step that
+advances the reference alone, advance that reference coordinate before
+proceeding. Fix an order when both guides have steps at the same physical
+vertex. This gives an ordered projection which can repeat a physical or
+reference vertex. Each projected step advances either reference coordinate by
+at most one. For a portion of the path, the projected edit cost is at most
+its raw cost plus the encountered guide costs. This follows by composing each
+of its two restricted guides with the alignment of the path portion.
+A projected vertex is a \emph{contact} if its reference offset, the $Y$
+reference position minus the $X$ reference position, is a multiple of $q$.
+The corresponding rail index is that multiple divided by $q$. We retain
+the projected vertices in their path order, including all guide steps of zero
+physical width. In any witness the total variation of the reference offset
+is $O(t)$, since each unit of variation costs a projected edit. Thus the
+reference offsets of a witness assigned to a center lie in an $O(t)$
+interval about it. The centers have pitch $q\lceil t/q\rceil$.
+
+A contact cannot be avoided for long in a region with few guide edits. We
+will use both a bound for an arbitrary portion between contacts and a
+stronger bound when the two contacts are on the same rail.
+
+\begin{lemma}[Distance to a contact]
+\label{port:contacts}
+Let a portion of a shortest path have no internal contact and encounter
+$a$ guide edits. Each reference advance is at most $q(3q+2a+1)$.
+If the end contacts are on the same rail and the portion leaves that rail,
+then $a\ge1$ and each advance is at most $3qa$.
+\end{lemma}
+
+\begin{proof}
+Outside the single-step case, a portion without an internal contact has no
+run of $q$ projected matching diagonals. Equality of two length-$q$
+rotations of the primitive word forces equal phases. Splitting the
+projection at its paid steps therefore bounds each advance by
+$q(c'+a+1)$, where $c'$ is the raw cost of the physical portion.
+The projected offset stays between adjacent rail offsets on the portion,
+so the reference lengths differ by at most $q$. Align the two reference
+fragments by correcting the starting phase with fewer than $q$ axis steps,
+then matching and correcting the remaining length difference. This costs
+at most $3q$. The guides give $c'\le 3q+a$. If the end contacts are on
+the same rail, the two reference fragments agree, which gives $c'\le a$.
+Here $a=0$ forces the whole portion to stay on the rail. The stated bounds
+also cover one step.
+\end{proof}
+
+We group guide edits into short intervals so that the regions between them
+admit connections in the favorable direction. A larger cut in such a region
+will serve as an interface between exact static comparisons.
+
+\begin{definition}[Free portions, joined intervals, and seams]
+\label{port:geometry}
+A portion of the $X$ guide is \emph{free} if the physical string embeds
+into its reference by that guide. A portion of the $Y$ guide is free if
+the reference embeds into the physical string by that guide. A portion is
+\emph{pure} if the guide matches throughout it. A \emph{mark} is a guide
+edit, with multiplicity and with its order when positions coincide.
+
+On each reference axis, small blocks have length $\Theta(q^2)$.
+Exceptions are the selected heavy blocks and one-sided failures, including
+the fixed number of neighboring blocks reserved as buffers. Join adjacent
+exceptions on the same axis across gaps below a sufficiently large
+constant times $q^2$. Give the resulting interval $U$ free buffers at both
+ends, with room on both sides of each chosen end, and place the ends at
+phase zero. Let $e_U$ be the number of exceptions it contains, $\ell_U$
+its reference length, and $a_U$ the guide cost in it with its margin.
+
+A \emph{seam} fixes a phase-zero position of one guide in a free light
+buffer and faces a pure portion on the other axis throughout the retained
+offset window with margins. This window consists of the signed offsets within a sufficiently large multiple
+of $t$ of the translated center, as in \cref{sec:unpaired}. A \emph{gate} on a seam is its vertex on a
+retained rail, using the prescribed guide lifts. A \emph{factor} is a
+comparison between consecutive seams.
+\end{definition}
+
+The geometric preparation supplies the following conditions. Outside the
+exceptions the guides are free and every reference interval of length
+$20q^2$ has fewer than $q/100$ marks, with fixed slack in the choices of
+buffers. Each joined interval has $\ell_U=O(e_Uq^2)$ and
+$\sum_U e_U=O(L)$. The total guide cost $\sum_U a_U$ is $O(t)$.
+The sums are over both axes. The seams are separated in both coordinates
+throughout the strip by a sufficiently large multiple of $t$. They avoid
+the joined intervals. A joined interval that can encounter the opposite
+axis's edits is separated from both neighboring seams by more than the
+working width on both axes. The first and last seams fix the pattern and
+face pure text throughout the exterior comparisons. These conditions and
+the required boundary distances are supplied by \cref{lem:static-seams}.
+
+The bound on the number of exceptions follows from
+\cref{loc:failures,loc:select}. The latter also gives the
+pair bounds used to charge visits to centers with encounters.
+
+\subsection{Encounters and the Common Periodic Word}
+
+Within a factor, we isolate the part in which neither side can always be
+treated as pure. The portions before and after it have a simple
+description in terms of unary comparisons.
+
+\begin{definition}[Encounters and stretches]
+\label{port:encounters}
+An \emph{encounter} occurs when the witness traverses a joined interval
+on one axis and passes an opposing mark or overlaps a joined interval on
+the other axis. Simultaneous boundary events count. In an overlap, count
+the later entry and earlier exit as events.
+The entrance of the encounter part of a factor is the beginning of the
+earlier-entered joined interval involved in its earliest event. The exit
+is the end of the later-leaving joined interval involved in its latest
+event. A \emph{stretch} is a portion between consecutive encounter
+parts, or between an exterior comparison and an encounter part.
+\end{definition}
+
+
+\Cref{fig:encounter-order} illustrates why the two ends of an
+encounter part need not be the ends of the same interval.
+The order here is the order of the witness. The algorithm will
+locate candidate entrances and exits without knowing this order.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \fill[color2!7] (2.6,-.42) rectangle (9.5,1.26);
+  \fill[color1!22] (2.6,.62) rectangle (6.8,1.08);
+  \fill[color3!22] (5.1,-.22) rectangle (9.5,.24);
+  \draw[color1,thick] (.6,.85) -- (11.5,.85);
+  \draw[color3,thick] (.6,.01) -- (11.5,.01);
+  \node[anchor=base east,text=color1] at (.43,.77) {$X$};
+  \node[anchor=base east,text=color3] at (.43,-.07) {$Y$};
+  \draw[color1,line width=1.5pt] (2.6,.85) -- (6.8,.85);
+  \draw[color3,line width=1.5pt] (5.1,.01) -- (9.5,.01);
+  \node[anchor=base,text=color1,fill=color1!22,inner sep=1pt]
+       at (3.85,.77) {$U$};
+  \node[anchor=base,text=color3,fill=color3!22,inner sep=1pt]
+       at (8.2,-.07) {$V$};
+  \foreach \x in {2.6,9.5}{
+    \draw[color4,very thick] (\x,-.42)--(\x,1.26);
+  }
+  \foreach \x in {5.1,6.8}{
+    \draw[color2,densely dashed] (\x,-.34)--(\x,1.26);
+  }
+  \draw[color2,{Bar[width=4pt]}-{Bar[width=4pt]}] (5.1,1.30)--(6.8,1.30);
+  \node[anchor=base,text=color2] at (5.95,1.48) {overlap};
+  \node[anchor=base,text=color4] at (2.6,1.48) {entrance};
+  \node[anchor=base,text=color4] at (9.5,1.48) {exit};
+  \draw[black!65,-{Stealth[length=2mm]}] (.6,-.63)--(11.5,-.63);
+  \node[anchor=base] at (6.05,-1.06) {order along the path};
+\end{tikzpicture}
+\caption{One encounter caused by overlapping joined intervals.
+The path enters \(U\) before entering \(V\), and leaves \(V\) last.
+The shaded part includes both intervals. Only their overlap is
+needed to create the encounter.}
+\label{fig:encounter-order}
+\end{figure}
+
+At the entrance of an encounter part the other coordinate is outside the
+interior of all joined intervals. Otherwise an overlap started earlier
+or the other interval was entered earlier and supplies the entrance.
+The same holds at the exit with reversed order. The two boundaries
+are separated by at least one whole joined interval on one axis. Otherwise
+the initially entered interval would still be open at the asserted exit,
+and the definition would use its later exit. Take the nearest flanking
+contacts of the witness at both boundaries. When the crossing itself is
+a contact, take it twice. In a free light square, stop the search as soon
+as it reaches the edge of a square of side $20q^2$. By
+\cref{port:contacts} it finds the contact within $7q^2$ of the crossing
+on either axis, up to a single step. The buffers make the flanking
+portions disjoint. Make the same choice at each seam crossed by the
+witness. At the first exterior seam take the last contact at
+or before the crossing, and at the last take the first contact at
+or after it, in projected order at the prescribed lifts. The same
+square argument puts each contact in the free light guard of its
+own seam, facing pure text. These are the outside contacts at
+the two ends. For \cref{loc:isolated} use the outside contacts
+already chosen in the same free gaps as their cuts.
+
+Include in a stretch both boundary flanking portions. Around each joined
+interval traversed alone, take contacts \emph{inside} its free buffers,
+farther in than the boundary flanks just described. Between these
+contacts the opposite reference fragment is pure. We call the part
+between such contacts a \emph{unary comparison}. Split the remaining
+free gaps at their successive contacts. Between consecutive contacts
+a jump in the rail index is at most one unit in absolute value.
+Denote the signed jump of any of these pieces by $z$.
+
+For a unary comparison let $x,y$ be the advances of the two references
+in letters. If the piece is on $X$, compare it to its own reference
+with duration changed from $x$ to $x+qz=y$, and keep the pure $Y$ word.
+If the piece is on $Y$, change its duration from $y$ to $y-qz=x$.
+The exact raw cost is a discrete convex function of $z$ with a minimum
+at zero. Indeed, the distance from a fixed physical word to a periodic
+fragment is invariant when both fragment endpoints move by $q$.
+Planar uncrossing gives the Monge inequality on their ordered lists.
+This inequality for two consecutive endpoint positions on each list gives
+discrete convexity. The optimality of the guide under whole-period
+length changes gives the minimum at zero. In particular bringing a jump
+closer to zero cannot increase this raw cost.
+
+On a free portion with a favorable jump $z\ge0$, the raw cost equals
+the sum of the guide costs plus $qz$. The embeddings into and out of
+the two references give this upper bound, and the physical length
+difference gives the lower bound. For a negative free jump, truncate the portion if either reference
+advance first reaches $7q^2$. Lightness on this square gives guide
+sum $a\le q/4$. By \cref{port:contacts} each advance is at most
+$q(3q+2a+1)<7q^2$, so the whole portion satisfies the same bound. The length lower bound
+then exceeds the guide sum by at least $q/2$.
+
+The two lists of periodic fragments in these comparisons concatenate
+on their respective axes, with consistent phases. Changing a duration
+by a whole period preserves the starting phase of the subsequent
+piece. If proposed jumps preserve the total jump, the two resulting
+periodic strings have equal lengths and the same starting phase.
+Composing the two alignments to this word gives an alignment costing
+at most their sum. The cost comparison therefore remains valid when
+it changes the contacts visited.
+
+A negative free step has a strict cost saving when canceled. For a
+negative unary jump the last unit toward its actual value can also
+have a strict cost saving when canceled. We distinguish stretches
+according to the presence of either type of strict step.
+
+\begin{definition}[Good and bad stretches]
+\label{port:stretch-types}
+A stretch is \emph{bad} if it has a negative free step or a negative
+unary jump whose magnitude can be decreased by one for a strict raw
+cost saving. A stretch is \emph{good} otherwise.
+\end{definition}
+
+\begin{lemma}[Net jump of a bad stretch]
+\label{port:bad-jump}
+In a bad stretch, let $a_-,a_+$ be the sums of the magnitudes of its
+negative and positive jumps, respectively, and let $c_-$ count its
+negative free steps. Then $a_->a_+$ and $a_-\ge1$. If $c_->0$,
+then $a_+<c_-$.
+\end{lemma}
+
+\begin{proof}
+If $0<c_-\le a_+$, set all $c_-$ negative free steps to zero and
+reduce positive jumps by $c_-$ units in total. This preserves the
+net jump. Each canceled negative free step saves at least $q/2$.
+Positive free and unary costs cannot increase. The composed alignment
+strictly improves a subpath of the witness, a contradiction.
+If $c_-=0$, a negative unary jump supplies a strict saving by definition.
+If there were any positive unit, canceling it and one negative unit
+of this unary jump would give the same contradiction. Thus $a_+=0$.
+\end{proof}
+
+\subsection{Gate Lists for Encounters}
+
+Only the entrances and exits that can adjoin a good stretch need gates.
+We describe how to limit the number of candidate rail indices at these
+positions.
+
+\begin{definition}[Portal lists]
+\label{port:portal-lists}
+Let $U$ be a joined interval and let $\nu$ be a possible opposing mark or
+opposing interval boundary in the earliest or latest encounter involving
+$U$. At the beginning of $U$, include the gates whose opposite reference
+positions are within $C_1(\ell_U+q(a_U+q))$ of $\nu$. Use the same rule
+at the end of $U$. Intersect these lists with the center's retained
+offset window and the free pieces of the opposite axis. We call these
+entrance and exit gates \emph{portals}.
+\end{definition}
+
+We show that a required good stretch can connect to a portal in its list.
+Consider an entrance, with the exit case obtained by reversing path order.
+The flanking jump is either zero or one favorable unit. Use the rail
+of the second flank for the entrance gate. For instance, if the
+reference advances between the flanks are $x,y$ and their jump is
+$z\in\fragmentcc{0}{1}$, then $y-x=qz$. Relative to the first
+flank, the gate is $(h,h+qz)$ if its fixed coordinate is the position
+$h$ on $X$, and $(h-qz,h)$ if its fixed coordinate is $h$ on $Y$.
+The advances from that gate to the second flank are equal and
+nonnegative. A shortfall of up to one period on the common-word side
+can be placed in its surrounding free portion, which has sufficient
+length by the buffer choice. Thus the favorable change is accounted
+for on the common-word side. At an exit take the first flank's rail.
+Fixed positions are unmarked phase-zero positions in the free
+buffers. On the moving $Y$ axis take the earliest lift at an entrance
+and the latest at an exit, keeping the static endpoints ordered
+even at a zero reference advance. The free comparison can omit
+the corresponding extra $Y$ letters at no adjusted cost. On a free
+$X$ axis the physical lift is unique.
+
+This initial gate is within $O(q)$ of the original crossing in
+reference coordinates. If it is too far from $\nu$, take the latest
+contact before $\nu$. In this case it lies beyond the entrance flanks.
+In fact, the opposite guide is pure up to the earliest event, and
+\cref{port:contacts} bounds a portion with no internal contact by
+$q(3q+2a_U+1)$ along either axis. Attach the comparison between
+the second flank and this contact to the preceding stretch as an
+extra unary comparison before classifying it. At a far exit apply
+the reverse rule. These attachments are disjoint because they end
+before the earliest event or begin after the latest event. They
+involve no intermediate seam.
+
+If the moving axis at the far entrance is $X$, the extra unary
+jump is negative with magnitude times $q$ greater than $2a_U+q$,
+by the definition of the far case and the bound on the fixed
+advance. Its raw cost is strictly greater than at zero by the
+length lower bound. By convexity its outermost unit has a strict
+saving toward zero, so the incoming stretch is bad. If the moving
+axis is $Y$, slide the entrance gate on $Y$ by whole periods toward
+$\nu$, leaving between them a sufficiently large constant times
+$\ell_U+q(a_U+q)$ letters. The common-word side gains free $Y$
+duration, which can only reduce its imbalance penalty. The remaining
+static part can reach the same latest contact before $\nu$ at no
+greater adjusted cost. In both comparisons the pure $Y$ word has
+surplus at least a sufficiently large constant times $(a_U+1)q$.
+With that surplus the adjusted distance is the number of fixed
+letters absent from $Q$. Embed the exact runs and every edited
+letter present in $Q$ greedily, using fewer than $q$ surplus letters
+at each restart, and substitute for the absent letters. Each absent
+letter separately costs at least one after adjustment. This proves
+the claim. In the reverse construction slide the exit backward on
+$Y$. The new endpoints are within the portal bounds and are in the
+guarded offset window. The static middle still contains the original
+earliest through latest events in their path order.
+
+At an ordinary seam of a good stretch use either flanking rail.
+The sole favorable unit, if any, is assigned to one side of the seam.
+Changing the rail there can shorten the moving-axis free part by
+at most one period. The separation of the successive gates and portals
+leaves that free part nonnegative. The first exterior seam keeps
+the incoming rail and the last keeps the outgoing rail. The two pure
+exterior comparisons can then follow equal reference fragments.
+
+We now translate the resulting good portions into the input of the
+duration sweep. Fix, inside each $U$, a kernel interval with phase-zero
+ends about $50q^2$ inside its free buffers. The unary contacts are
+inside these ends. A unary comparison can be padded to these ends
+with free guide material at zero adjusted cost. On any side, the
+remaining pieces have nominal durations. For a piece of physical
+length $l$ and duration $a$ in periods, its adjusted cost as a piece
+of $X$ is $\ed(U,Q^a)-(qa-l)$, and as a piece of $Y$ it is
+$\ed(U,Q^a)-(l-qa)$. The initial phases are the fixed phases of the
+piece. The duration sweep sums these costs and adds
+$2q\max(0,A-B)$ for total durations $A,B$ on $X,Y$. For endpoint
+rails $i,j$, keeping the unary jumps gives residual
+$A-B=i-j+\sum z_{\mathrm{unary}}$. This is the negative of the
+sum of the favorable free jumps assigned to the portion, possibly
+further decreased by the portal slide. Thus the penalty is zero
+for the choices needed by the witness. Every choice in the common-word
+calculation is a safe upper estimate. The two adjusted guide costs
+combine by aligning their intermediate periodic words, paying the
+length difference, and subtracting the physical diagonal change.
+This is exactly the displayed penalty. These observations apply
+to a complete factor without an encounter as well as to a portion
+ending or starting at a portal.
+
+\subsection{Physical Sites for Bad Stretches}
+
+For a bad stretch we keep the actual crossings at the seams. The
+raw-cost saving from canceling its adverse steps forces a visible
+drop in the adjusted prefix scores.
+
+\begin{lemma}[Drop at a bad crossing]
+\label{port:drops}
+Consider a bad stretch and a seam within it. Let $A,B$ be the outside
+contacts of the stretch, including any extra unary comparisons, and
+let $a_-,a_+,c_-$ be as in \cref{port:bad-jump}. There exist two
+gates $v_-$ and $v_+$ at this seam, in increasing signed order,
+within distance $O(a_-q)$ of the witness crossing. Any prefix scores
+that are safe at $v_-$ and retain the prefix through $A$ followed
+by the two guides to $v_+$ have a drop of at least $a_-q/2$
+between $v_-$ and $v_+$.
+\end{lemma}
+
+\begin{proof}
+Choose $v_-,v_+$ on the rails of $B,A$ respectively. These rails
+differ by $a_--a_+>0$ units. Follow the guides from $A$ to
+$v_+$ and from $v_-$ to $B$ on equal reference fragments.
+At an interior seam the outside contacts have the required
+margin on both axes. At an exterior seam the fixed coordinates
+are ordered by construction, including their lifts. The moving
+reference advance is the same nonnegative length on each
+connection as its fixed reference advance. The pure moving
+margin therefore gives the required physical order even at
+a contact on the cut. The sum of the two raw costs is at most the combined
+guide cost $c_{\mathrm{g}}$ of the stretch, since the overlapping
+or omitted moving-side portion is pure. By optimality on the unary
+pieces and the free-step bounds, the raw witness portion costs at
+least $c_{\mathrm{g}}+c_-q/2$. Adjusting the costs gives a further
+difference of $(a_--a_+)q$ because the two guide paths together advance
+by $\delta(B)-\delta(A)+\delta(v_+)-\delta(v_-)$ in signed
+diagonal. The moving side is pure, so the last difference is exactly
+$(a_--a_+)q$.
+
+A safe score at $v_-$ can be followed by the guide completion
+to $B$ and by the witness suffix. It cannot yield a strict improvement
+of the witness. The same lower inequality holds for the cap because
+the witness is strictly subcap and all adjusted costs are nonnegative.
+At $v_+$ use the witness prefix to $A$ and the new guide path.
+Together these inequalities force a drop of at least
+$(a_--a_+)q+c_-q/2$. This is at least $a_-q/2$ by
+\cref{port:bad-jump}. At the endpoints of the counted jumps, including
+the contacts of the free gaps, partial sums put the rail indices
+between $a_-$ units below and $a_+$ units above the initial rail.
+A seam lies outside all joined intervals. Its crossing is between
+consecutive contacts of a free gap and can be at most one unit
+farther. No estimate inside a unary comparison is required.
+Purity of the moving side around the seam converts this
+bound into physical distance $O(a_-q)$ from $v_-$ and $v_+$.
+\end{proof}
+
+\subsection{Locating the Physical Crossings}\label{port:level-search}
+
+At seam \(j\), let \(U_j\) be the uncapped adjusted weighted
+minimum from the sites supplied to the preceding exact comparison.
+At the first seam these are the real sources. At subsequent seams
+the input includes the physical sites from the previous seam and
+one representative for each of the factor's reachable entrances,
+as described below. Write \(H_j=\min(K,U_j)\).
+Motion in increasing signed order along a seam is free after
+adjustment. Hence \(H_j\) is nonincreasing with values in \([b,K]\).
+If the input list is empty, the capped profile is identically \(K\)
+and there are no physical sites to recover.
+
+Follow a witness attaining a strict subcap minimum. Use the extra
+unary comparisons of \cref{port:portal-lists} before classifying its
+stretches. At each seam in a bad stretch we retain a continuation
+both from the actual crossing and from the gate \(v_+\) on the rail
+of its first outside contact \(A\). At the first such seam, the
+exterior or the preceding encounter can reach \(A\) at no greater
+adjusted cost than the witness. For a bad incoming stretch this
+uses its retained physical crossing. For a good one it uses an
+entrance representative as in \cref{port:representative}, followed
+by the static comparison.
+
+To see that the connection to \(A\) is available, denote the
+entrance and exit of the encounter by \(E_1,E_2\) and its first
+and last events by \(\nu_1,\nu_2\). In projected path order,
+\(E_1\le\nu_1\le\nu_2\le E_2\), including the order of the
+guides' steps of zero physical width. The entrance rejoins at the
+first contact at or after \(E_1\), or at the last contact before
+\(\nu_1\) after a slide. The contact \(A\) is the last contact at
+or before \(E_2\), or the first after \(\nu_2\) in the far-exit
+case. The ordinary flanks are disjoint. With one far choice the
+extremality of the ordinary contact gives the order, and with two
+far choices the event order gives it. The surplus calculation in
+\cref{port:portal-lists} pays for a slide. Thus the entrance
+route rejoins by \(A\) and can follow the witness or the two
+equal-reference guides.
+
+Let \(W_*\) be the full adjusted optimum, \(S_*\) its suffix cost
+from the last outside contact \(B\), and \(g_-\) the adjusted guide
+cost from \(v_-\) to \(B\). The saving in \cref{port:drops} gives
+\begin{align*}
+ H_j(v_-) &\ge W_*-S_*-g_- ,\\
+ b\le U_j(v_+) &\le W_*-S_*-g_--a_-q/2
+                   \le b+r-a_-q/2 .
+\end{align*}
+For the lower inequality any feasible prefix at \(v_-\) can
+be followed to \(B\) and to the actual probe, and the inequality
+also holds if the cap wins. At subsequent seams the preceding
+physical crossing supplies the witness prefix and the preceding
+\(v_+\) supplies the continuation on its rail. The ordered cuts
+partition the relevant guide portions, so the upper inequality
+continues to hold. The \(v_+\) prefix and the witness crossing
+are strictly below the cap. A bad crossing needs \(2r\ge a_-q\),
+in particular \(2r\ge q\).
+
+If \(2r<q\), skip the physical recovery. Otherwise, work with the
+consecutive complete brackets between retained gates. The margins
+of \cref{port:geometry,sec:unpaired} include the two gates of
+\cref{port:drops} and a complete bracket containing the crossing.
+For each integer \(i\ge0\) with \(\ell=b+iq/2<K\), binary search
+for the first gate with \(H_j\le\ell\). Put an event in the bracket
+immediately before that gate, ignoring a missing gate or a first
+gate with no preceding bracket. The tests use doubled integers.
+Keep multiplicities when several levels give the same event.
+
+The interval \([H_j(v_+),H_j(v_-))\) contains at least \(a_-\)
+tested levels. Each of their events lies between these gates,
+including when a score jumps past several levels. By
+\cref{port:drops}, the two gates and the crossing fit in an
+interval of at most \(C_b a_-\) complete brackets, for an absolute
+integer \(C_b\). To find all such brackets, scan from each end,
+starting with an empty counter. At each bracket add \(C_b\) for
+each event there. If the counter is positive, mark the bracket
+and subtract one. Skip a gap when the counter is zero.
+
+If both scans missed a bracket of the required interval, all
+the additions from events on its left inside the interval would
+have been spent before reaching it. The right scan has the
+analogous property on its right. There would be no event at the
+missed bracket. The two scans would therefore have spent at
+least \(C_ba_-\) units at strictly fewer than \(C_ba_-\) brackets
+inside the interval, which is impossible. Each scan marks at most
+\(C_b\) brackets per event, so the number marked is
+\(O((1+r)/q)\).
+
+Now recover the uncapped raw profile on the marked brackets by
+\cref{port:bracket-profile}. Discard positions where \(U_j\ge K\).
+On each raw unit-slope piece the remaining positions form an
+interval by monotonicity of the adjusted profile. Its cheaper
+raw endpoint supplies every continuation from that piece by
+Lipschitz continuity of the augmented distance. This retains
+the claimed continuations from the physical crossing and from
+\(v_+\), even if the stored sites use different positions.
+
+We give the profile calculation in detail because a bracket can
+contain \(q\) positions. The two endpoint cones determine its
+scores up to the number of nearby guide edits.
+
+\begin{lemma}[Physical profile of a bracket]
+\label{port:bracket-profile}
+Let a complete bracket between consecutive gates lie in the
+moving-side pure margin of a seam. Suppose the fixed guide has
+\(e\) marks in the preceding \(10q^2\) positions with margins,
+counting the prescribed lifts. Suppose there is a site of finite weight and each such site precedes
+the bracket by more than \(10q^2\) in both coordinates.
+The uncapped raw profile is a union of \(O(1+e)\) integer-affine
+pieces of slope \(+1\) or \(-1\) and singleton sites.
+\end{lemma}
+
+\begin{proof}
+Transpose if necessary so the bracket is horizontal, with endpoints
+at columns $a,a+q$. Take the rectangle of the preceding $q^2+q$
+fixed letters against the moving word from $a-q^2$ to $a+q$.
+Use the exact raw weights induced on its top and left by the supplied
+sites. These weights give the same bracket profile. A forward winner
+enters through one of these sides, and every augmented continuation
+from a side weight is feasible.
+
+The moving guide is pure throughout this rectangle. The fixed
+guide has cost at most $e$ and ends in the phase of the bracket.
+If $e<q$ its image has length at least $q^2+q-e\ge q^2$.
+Writing $F$ for the raw weighted profile, \cref{pre:bracket} gives
+\begin{equation}
+ 0\le \min(F(a)+h,F(a+q)+q-h)-F(a+h)\le 2e
+   \qquad \text{for }h\in\fragmentcc{0}{q}.
+ \label{port:two-cones}
+\end{equation}
+The claimed piece count follows from the same lemma.
+\end{proof}
+
+The static construction gives \(e=O(1+q/\fp)\).
+Seam separation, including the first exterior, puts every site
+more than \(10q^2\) before the bracket on both axes because
+\(q^2<c_*G\). Use the subdivision in \cref{pre:bracket} with a single
+weighted query batch at each bisection depth and the same input
+list as for the level searches. The weighted queries are supplied
+by \cref{lem:static-seams} in a factor and by the ordered Monge
+search of \cref{pre:monge} in an exterior comparison. Query raw
+values without clipping and restore the adjustment in physical
+coordinates before discarding capped positions.
+
+\subsection{Combining the Gate Contributions}\label{port:sweep}
+
+At the first exterior, initialize one row per real source \(v\).
+Its entry at gate \(g\) is \(F(v)+d_{\mathrm a}(v,g)\), where
+\(F(v)=f(v)-\sigma v\) uses the source diagonal relative to
+the origin. The row is convex by Monge
+and whole-period translation on the pure opposite word. Compare a
+source and its translate by \(q\) at two consecutive gates.
+Endpoint Lipschitz continuity puts the adjusted row slopes in
+\(\fragmentcc{-2q}{0}\). The rows are ordered and Monge.
+Apply \cref{lem:envelope} to initialize their lower envelope.
+Also compute the physical sites at the first seam by
+\cref{port:level-search}.
+
+At the last exterior, each true probe gives a convex function of
+the input rail by the same translation argument. Add this function
+to an envelope row and minimize by a convex binary search. The
+resulting row-to-probe matrix is Monge by min-plus composition
+as in \cref{pre:product}, and adding the signed potentials
+preserves the inequality. The ordered minimization costs time
+linear up to logarithms in the row count and probe count.
+The physical sites instead use one direct weighted comparison
+with the exterior matrix.
+
+Put the factors in a balanced binary tree of leaves, in order
+between an initialization leaf and a terminal leaf. The first
+leaf supplies the exterior gate scores and the first physical
+profile. The last requests gate scores at the actual probes.
+At an ordinary factor leaf, the available information is the
+previous physical profile and one weighted site for each reachable
+entrance. The leaf uses these sites together to compute the
+uncapped adjusted exit scores by \cref{lem:static-seams}. It uses
+the same input list for the level tests and the physical profile
+of \cref{port:level-search}. Store all finite scores of an exit
+list, even above \(K\), so that the lists remain consecutive.
+An empty input produces no list. Nonnegative adjusted costs
+prevent a score above \(K\) from improving a strict subcap
+minimum.
+
+Solve a subtree as follows. A leaf performs its physical
+calculation and returns. At an internal node first solve the left
+child, then start a sweep with an empty gate vector and traverse
+that node's factors in order. In the left child inject the already
+computed exit lists, or the exterior vector at the initialization
+leaf. At each factor propagate the current gates to the next
+seam and take the pointwise minimum with the contribution of
+the injected exits. In the right child propagate the gates and
+read entrances, together with the actual probes if the terminal
+leaf belongs to this child. Make no injections there. Then solve
+the right child with these additional query results available.
+Keep every nonempty gate vector on the full retained window.
+Values on that window can be entered in the next factor as
+one envelope.
+
+At an entrance \(p\), compare the uncapped scores from all sweeps
+that query it. Save an attaining gate \(u_p\) at the immediately
+preceding seam and its weight \(w_p\) before reaching \(p\).
+Here every earlier leaf belongs to a unique left sibling on the
+path from the root to the leaf for \(p\). The sweep for that
+sibling propagates the minimum over its known sources because
+min-plus transfer distributes over minimum. Taking the best over
+these siblings is therefore equivalent to using the pointwise
+minimum \(V\) of all incoming gate contributions. The analogous
+argument applies to the scores at the terminal leaf.
+
+Let \(K_p(u)\) be the common-duration cost from a gate \(u\)
+on the preceding seam to the entrance \(p\). For any physical
+site \(z\) in the continuation through this factor, the
+representative gives
+\begin{equation}
+ w_p+d_{\mathrm a}(u_p,z)
+ \le w_p+d_{\mathrm a}(u_p,p)+d_{\mathrm a}(p,z)
+ \le \min_u\bigl(V(u)+K_p(u)\bigr)+d_{\mathrm a}(p,z).
+ \label{port:representative}
+\end{equation}
+The first inequality is the triangle inequality. The second uses
+the duration bound for the recovered gate and row, with the
+feasibility of the duration route. Both the charged weight and
+the coordinate supplied to the exact comparison come from the
+preceding seam, before the move to \(p\). Ties may use any
+attaining row.
+
+To recover $u_p,w_p$, keep a read-only copy of the input rows
+of this factor. Carry their labels through the sweep, including
+the artificial junctions below. Use \cref{lem:duration-sweep}
+with the two sublists from the preceding seam to $p$. This
+takes one convex search on the original labeled row, using
+\cref{dur:fixed} for its kernel entries. Release the copy and
+reset the labels at the next physical seam.
+
+The input, updates and reads use the following order in
+\cref{lem:duration-sweep}. The full incoming envelope initializes
+an empty state at the entrance free edge. All explicit exit
+injections of this factor lie downstream, by the separation from
+the two seam windows. Any injected list is merged into a state
+as explicit consecutive samples. Extract a full output envelope
+only after all arrivals at its state, including the advance from
+its near corner. At an artificial junction extract the terminal
+envelope of the previous leg and initialize the empty incoming
+state of the next. The live envelope is updated in place.
+The temporary read-only copy for attainment has no destructive
+continuations. The final gate search retires the rows it reads.
+This use of the bulk bounds never merges two implicitly supplied
+input envelopes.
+
+The leaves are solved in physical order, so each static comparison
+uses the previous exact weighted physical profile on its stored
+sites. For a required witness, a good stretch crosses a factor
+through the gate vector by \cref{port:portal-lists}. A bad stretch
+uses the physical crossing by \cref{port:level-search}. Through an
+encounter factor a good incoming stretch supplies its entrance
+site by \cref{port:representative}, and a bad one already supplies
+a physical site. The same combined static comparison reaches the
+physical crossing needed by a bad outgoing stretch or the exit
+required by a good one. This includes coincident earliest and
+latest events. At the final leaf take the minimum of the gate
+answers, the direct exterior comparison from the last physical
+profile, and \(K\). All intermediate contributions are safe and
+the potentials telescope. The terminal comparison is to the
+actual probe and thus retains every required strict subcap minimum.
+
+\subsection{Restricted Duration Sweeps}
+
+The two lists of kernel intervals can be long. Most of their pairs
+are irrelevant even at a center with an encounter. We retain only
+the regions near the portal lists and combine the gaps between
+them by convolution.
+
+For one center let $b_*$ count pairs of a selected small exception
+and an opposing mark within a sufficiently large constant times
+$t$ after translating by the center. Let $w_*$ count pairs of
+opposite guide marks within the same distance. Include the
+prescribed margins and count marks with multiplicity. Each fixed
+pair affects constantly many centers since their pitch is
+$\Theta(t)$. The selections and guide budgets give
+\begin{equation}
+ \sum b_*=O(Lt),\qquad \sum w_*=O(t^2).
+ \label{port:pair-counts}
+\end{equation}
+The sums are over the relevant centers of the fixed comparison. A candidate interval in
+\cref{port:portal-lists} uses $O(qe_U+a_U+q)$ positions, since
+the gate spacing is $q$ and $\ell_U=O(e_Uq^2)$. Charge
+the $qe_U+q$ contribution to the exceptions and the $a_U$
+contribution to the marks of $U$, paired with the opposing
+event. A boundary of an opposing joined interval gives the
+same charge by using a mark in its cluster. The prior
+exclusion makes every such cluster length $O(t)$. Thus the
+lists have $O(qb_*+w_*)$ total size. At a fixed entrance or exit
+take their unions before splitting them at free-piece
+boundaries. Each additional split charges a nearby boundary
+of an opposing cluster, which can again use a mark in the
+cluster. There are $O(b_*)$ remaining consecutive lists. These
+constructions use sorted offsets and interval searches.
+
+The incoming and outgoing gate vectors are contiguous windows
+on free edges of the duration grid. Cut the free pieces at the
+window ends. Use the far state for a complete incoming free
+edge, since its targets follow the edge. At an
+outgoing edge include the transition from its near corner, or
+read that corner at the true state separately. An interior
+portal at a corner is inserted or read at that state. A portal
+in the interior of a free edge uses its corresponding partial
+duration. Closure in the signed residual coordinate gives
+slopes in $\fragmentcc{-2q}{0}$. These insertions and reads
+use the envelope operations of \cref{lem:duration-sweep}.
+
+In a factor with no portal of the needed type, the two gate
+windows use fixed lists of nonfree pieces. Transfer the entire
+incoming envelope by \cref{dur:fixed} in $\softO(q)$ time.
+The nominal offsets include both partial free pieces.
+
+In the other factors surround every portal neighborhood by
+a translated reference interval of radius a large multiple of
+$t$. Move the ends outward on each axis to phase-zero boundaries
+outside kernels and merge touching or overlapping regions. This
+requires only $O(t)$ displacement because a cluster longer than $t$
+meeting an enlarged neighborhood would be close to an
+opposing mark of the pair defining that neighborhood and
+would already have been excluded. Keep the kernel and free
+pieces in these regions, enumerating them from the sorted
+kernel lists. Use \cref{dur:fixed} for one transfer per intervening
+gap. Only fixed portal coordinates split free pieces. The moving
+samples remain in consecutive lists on free edges. Each explicit nonfree
+piece or split has a nearby opposing mark or cluster boundary.
+Consequently their number is $O(b_*)$ and the sum of their
+guide costs is $O(w_*)$. The same bounds hold after allowing
+the fixed margins on both sides.
+
+The transfer may separate active regions without prescribing an
+extra crossing of the actual edit path. The following
+construction gives intermediate interfaces solely in the
+duration calculation. At a junction insert the same number
+of free periods on both axes, with length a sufficiently
+large constant times $t$ in letters. Cut at the middle on
+one axis and keep an edge of $O(t)$ offsets on the other.
+Equal dummy lengths cancel for real endpoints, so subadditivity
+of $z\mapsto2q\max(0,z)$ implies that concatenating the
+subcalculations cannot lower the full duration minimum.
+
+For the other direction, fix two real endpoints and choose
+optimal durations in the full duration calculation. If $A,B$
+are the two total durations in periods, add the physical
+diagonal change to its objective and omit the input weight.
+The result is the sum of the raw costs of the chosen
+comparisons plus $q|A-B|$. To check this, sum the piecewise
+adjustments to obtain $q(B-A)$ after adding back the
+physical diagonal change, then use
+$q(B-A)+2q\max(0,A-B)=q|A-B|$.
+Nominal choices give raw value $O(t)$ by the guides and
+the endpoint offset bound. Each absolute difference between
+a chosen duration in letters and its nominal length is
+at most its raw cost plus its nominal guide cost. Indeed
+each of the two differences from the physical length is
+bounded by the corresponding length lower bound. Thus the
+sum of these errors is $O(t)$. We can intersect the domains
+with a sufficiently large $O(t)$ window in letters. The
+extremal-slope truncation in \cref{lem:duration-sweep} moves
+durations toward nominal and keeps a minimizing tuple.
+Measure nominal coordinates after the center translation in
+periods. At a junction let \(\Delta\) be the nominal difference
+of its two cuts. For a leg with source
+\(s=(s_X,s_Y)\), let \(\varepsilon_X,\varepsilon_Y\) be the
+cumulative differences of chosen and nominal durations at the
+junction. The nominal center translation is the same at the
+source and the junction. The chosen prefix discrepancy on
+entering the dummy pieces equals
+\(D'=\Delta-(s_X-s_Y)+\varepsilon_X-\varepsilon_Y\).
+Take the middle point on the added \(X\) piece and its
+counterpart shifted by \(D'\) on \(Y\). The two partial
+durations then cancel the discrepancy. Their interface offset is
+\(\Delta-D'=O(t/q)\), independent of the number of previous
+junctions. The dummy margins contain these points. Only the
+final leg pays the original imbalance, so this construction
+preserves the full duration minimum.
+
+Inside an active region, retain a duration state if the distance
+between its two latest closed nominal intervals is at most
+\(C_3t/q\) periods for a sufficiently large fixed \(C_3\).
+Treat an initial boundary as a point and include the source
+and target states with their actual partial free pieces.
+Keep the full residual domain at each retained state.
+To prove that this restriction preserves an optimum, fix real
+endpoints \(s,e\) and a minimizing duration tuple. Let
+\(T_0=O(t/q)\) denote the sum of absolute duration errors
+relative to nominal in periods, as bounded above. At a free edge
+point \(p\) inject or extract at
+\((x_i-p_X)-(y_j-p_Y)\), where \(x_i,y_j\) are the current
+nominal far coordinates. Before any residual correction the
+residual is
+\[
+ x_i-y_j-(s_X-s_Y)+\varepsilon_X-\varepsilon_Y .
+\]
+Initially the two intervals contain the source. When both axes
+remain active, an advance on \(X\) requires a nonpositive
+residual. Only the difference \(x_i-y_j\) before that advance
+could create a new larger interval separation in that direction.
+The displayed residual bounds it by \(|s_X-s_Y|+T_0\).
+If \(Y\) has finished, then \(x_i\le e_X\) before the advance
+and \(y_j\ge e_Y\), including at a partial edge. This gives
+the bound \(|e_X-e_Y|\). Interchanging the axes proves the
+other inequality. The latest two intervals thus stay at distance
+at most
+\(\max(|s_X-s_Y|+T_0,|e_X-e_Y|)\), within \(C_3t/q\).
+This gives a retained greedy route through the actual endpoint
+states, including the final advance from a near corner if its
+read is at the far state. Removing the other states or
+their transmissions preserves safety independently of this
+greedy argument.
+
+List these cells by ordered interval searches. For each short
+nonfree cluster \(U\), let \(d_U\) be its number of nearby
+opposite clusters, using a larger fixed distance for this charge
+than for generating active regions. Let \(a_U\) be its guide cost.
+The nonfree cluster has \(O(1+d_U)\) retained neighbors.
+Indeed, apart from the free pieces straddling its two ends,
+each additional free neighbor has a nearby endpoint at a
+kernel, portal or region boundary. A kernel or portal endpoint
+is attached to a nearby opposing cluster. A region endpoint
+uses the pair that generated its end neighborhood. Increasing
+the counting radius covers these pairs after snapping the
+ends. Region ends and dummy junctions add linear work in their
+adjacent lists. Free pieces have no duration spread, regardless
+of length. For two overlapping free pieces, count a cell at
+the later left endpoint. It belongs to at most two opposite
+pieces. For two disjoint free pieces, charge their facing ends,
+using the marks associated with those ends. Consecutive free
+pieces have already been merged except at kernel, portal and
+region boundaries.
+
+Every nearby cluster pair uses a selected exception and an
+opposing mark. Every individual cluster in an active region
+has an opposing mark from the pair or boundary that included
+it. This gives
+\[
+ \sum_U(1+d_U)=O(b_*),\qquad
+ \sum_U a_U(1+d_U)=O(w_*).
+\]
+For the second bound pair each edit of \(U\) with one mark
+from each neighboring opposite cluster or boundary, and with
+a generating opposing mark for the single-cluster term.
+The disjoint pieces and their constant margins give bounded
+multiplicity. Thus, by \cref{lem:duration-sweep}, a pass over
+\(s_0\) factors costs \(\softO(qs_0+qb_*+w_*)\), for the
+pairs in those factors. This includes the explicit samples
+on consecutive portal lists and the one convolution of the
+whole kernel lists when a factor has no portal work. A pair
+is charged in only constantly many factors after including
+their fixed margins.
+
+\subsection{Cost and Conclusion}
+
+Only centers with a potential opposing pair need the combined
+gate and physical calculation. The separate calculation in
+\cref{sec:unpaired} handles the other centers.
+
+\begin{lemma}[Transfer at centers with potential encounters]
+\label{port:local}
+Under the local bounds and geometric preparation above, the
+factor algorithm gives safe scores and retains every required
+strict subcap minimum at the centers with \(b_*>0\).
+Beyond the static preparation it takes
+\(\softO(1+r+\#\text{sources}+\#\text{probes})\) per local
+interval and a shared \(\softO(G^2\fp^2)\) per comparison,
+provided each center is visited only polylogarithmically often.
+\end{lemma}
+
+\begin{proof}
+Safety and preservation follow from
+\cref{port:portal-lists,port:drops,port:level-search,port:representative}
+and the leaf order of \cref{port:sweep}. List potential centers
+by sorting the pairs by their translated offsets. Each selected
+exception contains or neighbors a mark, with bounded multiplicity,
+so generating these pairs costs at most \(\softO(t^2)\).
+
+At each depth of the balanced tree its sweeps traverse disjoint
+factor lists. Thus the restricted pass bound gives total gate
+work \(\softO(qs+qb_*+w_*)\) at a center with \(s\) factors.
+The initialization and terminal searches read the sources and
+probes only polylogarithmically often. The rows read at
+termination were created by the charged envelope operations
+or by the initialization, so retiring them is included.
+
+When \(2r\ge q\), a seam has \(O((1+r)/q)\) level searches
+and retained brackets. For each bracket the number of raw
+profile pieces is \(O(1+q/\fp)\). Across \(s=\softO(\fp)\)
+seams the additional query work is
+\[
+ \softO\bigl(s(1+r)(1+q/\fp)/q\bigr)=\softO(1+r),
+\]
+since \(q>C_0\fp\). A local interval meets constantly many
+centers by the pitch. The representative list is fixed before
+testing a seam. Batch the union of the level queries at each
+search depth and then all profile queries at each bisection
+depth. This reads each weighted site list only polylogarithmically
+often. For \(2r<q\) there is no physical profile search.
+
+Finally \(b_*\ge1\) at every paired center, so the gate bound
+pays for the factor visits even when no physical bracket is
+marked. By \cref{port:pair-counts} and the hypothesis on
+visits per center the sum is
+\[
+ \softO\bigl(\fp qLt+t^2\bigr)
+       =\softO(G^2\fp^2),
+\]
+using \(L=1+G\fp/q\), \(q\le G\) and \(t=G\).
+\end{proof}

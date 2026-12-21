@@ -1,0 +1,216 @@
+\section{Transfers at Small Edit Cost}\label{loc:section}
+
+The searches in \cref{grid:section} require exact answers only for
+winners of raw cost below \(G\). We classify the strings of a
+comparison once. We can then answer the successive requests without
+repeating this classification. For the shortest periods we use the
+common schedule of \cref{grid:clock}. In the other cases we bound the
+number of times a narrow strip is visited.
+
+\subsection{Which Scores to Compute}
+
+Use a comparison of \cref{outer:grids} with actual pattern interval
+\(X\) of length \(u\) and actual text fragment \(Y\) of length \(O(u)\).
+The comparison is shared by the origins of a group or belongs to one
+individual cell. Take \(\mu\) as in \cref{outer:grids} and put
+\(D=R\) in small cells and \(D=G\) in groups and long cells.
+For groups of slabs of length \(\Theta(k)\), the cost estimates here
+use \(G\mu\gtrsim R\) and \(O(\mu G/R)\) origins per comparison,
+by \cref{outer:parameters,wide:anchors}. \Cref{wide:sparse,wide:primary}
+reuse the local constructions and give the charges for longer slabs.
+In this section an \emph{origin request} uses a range of diagonals of
+length \(O(k)\) in a group or \(O(u)\) in a cell. It may make several
+local calls. We omit comparisons for which the full matrix already
+serves the probes of \cref{grid:sites}.
+
+\begin{definition}[Local call]\label{loc:request}
+A call has a sign \(\sigma\in\{-1,1\}\), integer parameters \(b,r\)
+with \(0\le r\le G\), a list of input sites \(v\) with raw weights
+\(f(v)\), and a list of output diagonals \(z\), called probes.
+The sites and probes belong to one diagonal interval of diameter
+\(O(G)\). Write \(F(v)=f(v)-\sigma v\) and \(K=b+r+1\).
+Assume \(b\le F(v)<K\). For each probe define
+\[
+ h(z)=\min\left(K,\min_v
+  \bigl(F(v)+d_+(v,z)-\sigma(z-v)\bigr)\right),
+\]
+where \(d_+(v,z)\) is the augmented distance across the comparison.
+The answer must lie between \(h(z)\) and \(K\), inclusive.
+It must equal \(h(z)\) if \(h(z)<K\) and some attaining path
+has raw cost below \(G\).
+\end{definition}
+
+Every adjusted edge cost is nonnegative. Every strict winner therefore
+uses adjusted cost at most \(r\). Set \(t=G\) for the entire round.
+The interval length \(u\) exceeds the diagonal span of a call, so by
+\cref{pre:monge} every required pair has a forward shortest path.
+The reflected call at an \(A\)-level uses sign \(+1\), and the call at
+a \(B\)-level uses sign \(-1\). These are the only orientations needed.
+
+We use the following spacing property throughout. Fix a comparison,
+an origin and a sign. Up to logarithmic multiplicity, any interval of
+\(O(G)\) diagonals meets only constantly many calls. Indeed the
+occupied cells at a fixed input or output cut are ordered as in
+\cref{grid:crossings,grid:reading}. The argument there also counts
+empty levels and repeated builds. Count different search depths and
+the two children separately. Translating to physical diagonals gives
+the same statement across origins since origins are \(k\)-spaced
+and their entire ranges have width \(O(k)\).
+Consequently one can color intersecting enlarged calls with
+polylogarithmically many colors. This is just an accounting device
+except when batching simultaneous inputs in \cref{grid:clock}.
+
+\begin{theorem}[Small-cost transfers]\label{loc:near}
+At a fixed length scale the calls of \cref{loc:request} satisfying
+this spacing condition can be answered with the following time bounds.
+\begin{enumerate}
+\item Allow \(\softO(D^2\mu^2)\) once per comparison and
+\(\softO(1+r)\) plus the input and probe work per call.
+For a period \(q\le\min(G,C_0\mu)\) allow also
+\(\softO(G^2q)\) for each nonempty batch of \cref{grid:clock},
+where \(C_0\) is a sufficiently large absolute constant.
+\item In a group charge each origin request \(\softO((G+k/G)V)\),
+where \(V\) counts the ordinary factors over its constituent slabs
+before opposing pairs. In an individual cell with counts \(a,b'\)
+on pattern and text charge \(\softO((G+u/G)(1+a))\).
+\item For choosing cuts and handling marks, allow
+\(\softO(R^2(1+a_0+b_0))\) per constituent slab request of a group
+and \(\softO(R^2(1+a+b'))\) per individual cell with \(b'>0\).
+These bounds apply to the sum over all uses of shared cuts.
+\item Charge \(\softO(R^2)\) per opposing pair and
+\(\softO(k^2/R)\) per static neighborhood.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Classifying the Starts}\label{loc:centers}
+
+We prove the theorem by the following cases. Use \cref{pre:structure}
+on \(X,Y\) with threshold \(t\), at cost \(\softO(t^2)\).
+This is done before the scores arrive. Work separately on the
+constantly many resulting windows, always taking the best answer.
+The crop in the periodic case preserves the ends as well as the
+starts of all witnesses of interest. Intersect the actual inputs
+and probes with the crop before applying an operation.
+
+\paragraph{Few intervals of starts.}
+Merge the listed intervals onto a grid of pitch \(t\).
+Each of the \(O(t)\) resulting bins needs a strip of width \(O(t)\)
+by the drift of a required path. In each relevant call restrict the
+sources to the bin and evaluate the weighted minima on that strip by
+\cref{outer:ordinary}. The spacing property bounds the visits to a bin
+by a polylogarithm. The cost apart from opposing pairs and the lists
+is \(\softO(t^2\mu)\), within \(D^2\mu^2\) up to logarithms.
+The same reasoning applies whenever we have \(O(t)\) such strips
+in the whole comparison.
+
+\paragraph{Periodic starts.}
+Write \(Q\) for the primitive word in the periodic outcome and \(q=|Q|\). Use the guides of
+total cost \(O(t)\) from \cref{pre:structure}. A reference offset
+is the text coordinate minus the pattern coordinate on the two
+guides, using the same phase origin. A witness has both physical and
+reference drift \(O(t)\), as each offset change costs a path edit
+or a guide edit. For \(q\le C t\) with a large fixed \(C\), use cores
+of starts at pitch
+\[
+                  \rho=q\lceil t/q\rceil=\Theta(t).
+\]
+Use as center a multiple of \(q\) in reference offset. A fixed
+translation of this grid to physical starts suffices for assignment
+because of the \(O(t)\) guide drift. At \(q>Ct\), when \(u\) exceeds
+a sufficiently large multiple of \(qt\), every required witness has
+a common run of \(q\) exact matches with the two guides. Indeed
+the edits of the three alignments split the advances into \(O(t)\)
+exact runs. Equality of rotations forces equal phases on the long
+run. The whole path is within \(O(t)\) of the corresponding unique
+multiple of \(q\) in reference offset. Use these centers at pitch
+\(\rho=q\), with cores of width \(O(t)\). For shorter \(u\) use the
+interval of \(O(t)\) consecutive residues given by \cref{pre:structure}.
+There are only \(O(1+u/q)=O(t)\) copies of this interval in the crop,
+so the dense argument above applies.
+
+Assign a probe to each center whose enlarged terminal window contains
+it. A call needs only constantly many centers since its diameter is
+\(O(t)\) and \(\rho=\Omega(t)\). Use binary search in the sorted
+lists of starts and probes. A required witness stays in the enlarged
+strip of its source core. If a necessary margin does not fit at the
+crop edge, use a dense transfer against the actual crop.
+There are constantly many such centers per request, at cost
+\(\softO(tV)\) in groups or \(\softO(t(1+a))\) in cells.
+In all these counts include visits from both orientations.
+
+\paragraph{Arbitrary input weights.}
+The core weights vary by \(O(t)\), since
+\(\lvert f(v)-f(v')\rvert\le r+\lvert v-v'\rvert\).
+Where a Lipschitz input is needed, extend just the surviving core
+sites by their unit cones on the actual top edge. A cone is a feasible
+boundary walk, so the triangle inequality for \(d_+\) prevents a
+strict improvement at a probe. Conversely a strict decrease at an
+attaining site would improve its probe. Thus this extension preserves
+a required winner. Prefix and suffix minima of \(f(v)\mp v\)
+give the extension on an ordered list. When using adjusted scores
+one can also clip at the affine raw cap \(K+\sigma v\). Each artificial contribution has adjusted cost at least \(K\)
+at every probe. Empty input lists give the cap everywhere.
+
+\paragraph{Periods longer than \(G\).}
+At \(G<q\le tR\) apply \cref{strip:ordinary}. Its base cost is
+\(\softO((1+t/q)V)\) per center. For an origin request of span \(B\),
+the total is \(\softO((t+B/G)V)\), since \((1+t/q)/\rho=O(1/q)\).
+At \(q>tR\) there are \(O(1+B/q)\) possible strips of cost
+\(\softO(tV)\) by the dense operation. This fits the same bound as
+\(G\le R\). Use \(B=O(k)\) in a group and \(B=O(u)\),
+\(V=O(1+a)\) in a cell. The dense calculations use the
+opposing-pair charge of \cref{outer:ordinary}. The ordinary periodic
+calculation has the separate mark and matrix charges stated in the
+theorem. In particular its mark radius is \(O(R+G^2R)=O(k)\)
+by \(G\le R\) and \(R^2G\le k\).
+
+\subsection{Periods Up to the Grid Width}\label{loc:periods}
+
+For \(q\le\min(G,C_0\mu)\), use the common schedule of
+\cref{grid:clock} with \cref{short:transfer}. Its one-time cost
+\(\softO(t^2q^2)\) fits \(\softO(D^2\mu^2)\). The schedule accounts
+for each new batch of weights, including those created by successive
+probe searches.
+
+It remains to consider \(C_0\mu<q\le G\). In particular
+\(\mu=O(R)\) here even when the previous cases used much larger
+factor counts. Also \(u\gtrsim R^2\mu\) in individual cells by
+\cref{grid:leafmatrices}, and in groups by \(u\gtrsim k\gtrsim R^2G\).
+The group charge uses \(G\mu\gtrsim R\).
+Use minimum guides to the same period word. The canonical choice
+of \cref{seam:canonical} takes \(\softO(qt+q+t)\) time per comparison.
+When assigning cores use these guides, with the same \(O(t)\)
+uncertainty. Any restriction of such a guide remains minimum even
+if the length of its reference can change by a whole number of
+periods. Otherwise a cheaper replacement and a whole-period
+translation of the remaining guide would improve the guide.
+
+For \(r\ge G\mu/q\), the base cost
+\(\softO((1+t/q)\mu)=\softO(1+r)\) pays for an ordinary strip
+at each of the constantly many centers of a call. At smaller \(r\)
+every required witness already has adjusted cost at most \(G\mu/q\).
+This is the only further condition on the scores needed for
+\cref{loc:selection}. Fix a sufficiently small constant \(c_*>0\).
+
+\begin{proof}[Conclusion of the proof of \cref{loc:near}]
+When \(q^2\ge c_*G\), use the isolated intervals of
+\cref{loc:isolated} with \cref{unpaired:transfer}. Otherwise
+\cref{loc:select,seam:selection,seam:coordinates,lem:static-seams}
+supply the cuts and static comparisons. At centers with a possible
+interaction use \cref{port:local}. Its shared gate work is
+\(\softO(\mu qLt+t^2)\) for \(L=1+G\mu/q\), within
+\(\softO(G^2\mu^2)\). At the other centers use
+\cref{unpaired:transfer}. The remaining work is
+\(\softO(1+r)\) per call in addition to the stated list and
+geometric charges. The selection, seam positions, and tables use
+only the physical comparison and the fixed threshold. Repeating
+a list of \(O(t^2)\) mark pairs for the \(O(\mu G/R)=O(\mu)\)
+origins of a group is also within the allowance.
+
+Every finite contribution comes from an augmented comparison with
+an actual site, or is capped. Hence taking the minimum with \(K\)
+is safe. A strict minimum with an attaining path of raw cost below
+\(G\) is represented in some crop and assigned center. Its branch
+preserves the value. This proves both inequalities required in
+\cref{loc:request} and all the time bounds.
+\end{proof}

@@ -1,0 +1,404 @@
+\section{Window Reduction and Stored Comparisons}
+\label{outer:windows}
+
+We reduce reporting to computing scores on selected rows of the edit graph.
+A coarse search supplies approximate alignments for those parts of the text
+that still need verification. We use these alignments to prepare two ways to
+represent each comparison. \Cref{grid:section} uses the representations to
+transfer scores, with \cref{loc:near} handling paths of small cost.
+
+Write $X_0,Y_0$ for the reversals of $P,T$, respectively. An occurrence
+start $a$ in $T$ corresponds to an end $n-a$ in $Y_0$. We seek the minimum
+distance to a fragment ending there, capped at $k+1$.
+The following quantities set the scales in one window.
+\[
+ M=m/k,\qquad R=M^{1/3},\qquad \ell=R^2,\qquad T_*=k^2R^2=mk/R .
+\]
+When \(R\) is bounded by a fixed constant, use the ordinary edit
+recurrence on the reversed words, with zero top row. It takes
+\(O(nm)=O(nk/R)\) time and includes the empty fragment when
+\(k=m\). We may therefore take \(R\) larger than any required
+fixed constant, in particular \(m>k\). Round lengths and pitches
+to integers within constant factors.
+
+It suffices to consider endpoints at least $m-k$, by the length bound for
+edit distance. We partition these endpoints into bins on a grid of pitch
+$k$. A bin of origin $s$ consists of the endpoints $m+s+v$ for
+$v\in\fragmentco{0}{k}$, intersected with $\fragmentcc{m-k}{n}$.
+Consecutive bins are grouped in windows so that the origins in a window
+have span at most $m/20$. This gives $O(1+n/m)$ windows. The fragment of
+$Y_0$ used in a window extends from the smallest origin minus $Ck$ to the
+largest origin plus $m+Ck$, for a sufficiently large fixed $C$. We use
+real text letters where available and a fresh letter at positions outside
+the text. All the extensions of this window below have length $O(k)$.
+
+For one bin, a diagonal coordinate $v$ at pattern row $x$ denotes the
+vertex $(x,x+s+v)$. The interval
+$\mathcal D=\fragmentcc{-3k}{4k}$ suffices for the filter and for
+verification. Every path of cost at most $k$ ending in the bin
+stays within $k$ of its terminal diagonal. Its start therefore
+lies in $\fragmentcc{-k}{2k}$, where we give it weight zero.
+We use extra guards outside that interval in \cref{grid:section}.
+If the path starts in the padding, removing the padding from its text
+fragment cannot increase its cost. Indeed, a padding letter can only
+be inserted or substituted for a pattern letter. Omit the insertion
+or delete the pattern letter, respectively. The resulting fragment is
+nonempty since $m>k$. The terminal coordinate is unchanged. This gives
+sound estimates at each real endpoint, and preserving all the paths of
+cost at most $k$ gives the exact capped scores.
+A bin handled directly uses interval verification from
+\cref{pre:compare} on its $O(k)$ allowed start positions, with cost
+$\softO(k^2)$. We keep only the endpoints of that bin.
+
+\subsection{Filtering the Bins}
+\label{outer:filtering}
+
+The filter keeps one furthest exact extension for a group of consecutive
+diagonals. This weakens the search enough to find a trace quickly. We
+turn the trace into an alignment with few explicit portions and with
+displacement bounded in terms of the width of the bin.
+
+\begin{restatable}[Coarse alignment in a bin]{lemma}{rsouterfilter}\label{outer:filter}
+Given an integer $G\in\fragmentcc{1}{\lceil R\rceil}$, in
+$\softO(k^2/G)$ time a bin can be discarded or given an alignment $A_s$
+from $X_0$ to $Y_0\fragmentco{s}{s+m}$. No bin containing an endpoint at
+distance at most $k$ is discarded. Every vertex of $A_s$ has diagonal
+$s+O(k)$ in physical coordinates. The alignment consists of exact runs
+separated by $O(k)$ portions of at most $G$ alignment columns each.
+\end{restatable}
+We prove \cref{outer:filter} in \cref{app:routine}.
+
+We keep the explicit portions when counting changes in a fragment of
+an alignment. This lets the counts include changes that occupy no
+letters on one axis.
+
+\begin{definition}[Packets]
+\label{outer:packets}
+A \emph{packet} is an explicit portion of an alignment of at most
+$G$ alignment columns, as in \cref{outer:filter}. A packet counts
+as one unit, including a partial packet at a restriction endpoint.
+When counting packets on a positional range we count their closed
+projections, including projections of length zero.
+\end{definition}
+
+A packet can contain paired letters that happen to agree. They
+remain part of the explicit portion. We fix a monotone choice
+of lift at each cut in a script, so adjacent restrictions use
+disjoint lists of edges. Enlarged grid intervals with a pitch
+larger than $G$ count a packet only constantly often at a fixed scale.
+
+The bin algorithm processes \(O(k)\) supplied bins in a window.
+Let \(N\) be the number under consideration in a round. This is
+also \(O(M)\) by their spacing and the span of the window. Verify
+directly if \(N\le C\ell\), for a sufficiently large fixed \(C\).
+Otherwise take \(G\) to be the largest power of two at most
+\(\min(R,N/\ell,k/\ell)\). Put
+\[
+  U=\max(k,M),\qquad \Lambda=U/k,\qquad S=U/N .
+\]
+Here \(U\) sets the slab length and \(S\) is the corresponding
+allowance in the anchor choices. Since \(m\le k^{5/2}\),
+\(1\le\Lambda\le R\) and \(R^2\le k\). We have
+\begin{equation}\label{outer:parameters}
+ G\asymp N/\ell,\qquad
+ S\gtrsim R/G,\qquad \Lambda G\le R,\qquad
+ R^2G\le k,\qquad Nk^2/G=O(T_*).
+\end{equation}
+The direct case fits \(T_*\) and ensures \(k/R^2\) is large enough
+for the fixed minimum lengths in the remaining verification.
+
+Run \cref{outer:filter} on the current list. If fewer than half
+survive, restart on the survivors. Otherwise verify the middle half
+of the surviving bins in order of origin. Keep the two outer
+quarters together for the next round. The two anchor pools for the
+middle half consist of the outermost eighths of the survivors, one
+at each end. This leaves at least $\Omega(Nk)$ between a verified
+origin and either pool. Integer rounding is harmless as the direct
+case covers small lists. There are $O(\log k)$ rounds, with
+filter cost $\softO(T_*)$ per round.
+
+\subsection{Anchors and Neighborhood Matrices}
+\label{outer:static}
+
+A script of low cost on one short interval may be expensive on an
+adjacent interval. We choose anchors separately for intervals of length
+$\Theta(U)$ and use a shared table for every occurrence of an anchor.
+
+\begin{definition}[Slabs and presentations]
+\label{outer:presentation}
+Divide the pattern at a \(k\)-grid cut within \(O(k)\) of \(m/2\).
+In each half use slabs of pitch \(z\), for a sufficiently large
+constant multiple \(z\) of \(k\lceil U/k\rceil\).
+Merge short tails. Each interior cut has an allowance of
+\(\Theta(k)\) positions for the physical comparisons.
+A slab request specifies a slab and an origin $s$ in the middle half
+processed in the current round. Its pattern and text neighborhoods
+are constant enlargements of the slab and its translate by $s$.
+A \emph{presentation} represents one of these two actual fragments by
+exact runs in a static image, with intervening packets. The comparison
+pairs that image with the opposite actual fragment, its \emph{literal}
+side.
+\end{definition}
+
+The enlargements include the path drift, the slack intervals, and the
+margins for indices used in matrix queries. Index the two enlarged
+slab neighborhoods by the pitch-\(z\) cells containing their nominal
+beginnings. We may choose a cut in its slack interval
+when it is internal to a row transfer. The resulting endpoint is on a
+prescribed literal mesh when a stored matrix requires it.
+
+For a slab in the left part choose $r$ from the rightmost eighth of the
+survivors and $q$ from the leftmost eighth. For a slab in the right part
+interchange these pools. For a pattern coordinate $x$ the nominal chain
+of positions is
+\begin{equation}
+ \begin{aligned}
+   (X_0,x) &\to (Y_0,x+r)\to (X_0,x+r-q)\\
+           &\to (Y_0,x+s+r-q)\to (X_0,x+s-q)\to (Y_0,x+s).
+ \end{aligned}
+ \label{outer:anchorchain}
+\end{equation}
+The steps use $A_r,A_q^{-1},A_s,A_r^{-1},A_q$, respectively.
+The actual positions can differ by $O(k)$ from their nominal values.
+Both intermediate pattern positions lie toward the other part
+of the pattern, at distance at least $\Omega(Nk)$ from the nearer
+endpoint for an outermost slab. The largest displacement is at most
+$m/20$. Thus all interior restrictions are available. At an outer end
+we extend the scripts and static strings by the required $O(k)$
+positions, using literal columns in the extensions of the scripts.
+This adds $O(k)$ packets per script and preserves the drift bounds.
+
+The first four steps send the actual pattern interval to a pattern
+image whose nominal translation is $s-q$. This image lies
+opposite the actual text in the static comparison for anchor $q$.
+The last four steps in reverse send the actual text interval to a
+text image opposite the actual pattern in the comparison for anchor
+$r$. The compositions can be taken by intersecting the ordered exact
+matches on the shared axes. The number of run boundaries and the total
+length of gaps are bounded by the sums of those quantities in the
+restricted scripts. Fill and packetize the resulting gaps as in
+\cref{outer:filter}. The count on either presentation is at most a
+constant times one plus the total number of packets in its four steps.
+Ordered intersections also give fixed, monotone cut maps for further
+restrictions, even at zero-width edits.
+
+The static comparisons have length-$O(k)$ neighborhoods on a grid of
+pitch $k$. We next give a construction that does not pay for an exact
+matrix on the full pattern and text window.
+
+\begin{restatable}[Static neighborhood preparation]{lemma}{rsouterhierarchy}\label{outer:hierarchy}
+In $\softO(T_*)$ time in a filter round, we can prepare the static
+comparisons for the chosen anchor pairs. In each $O(k)$ neighborhood,
+on each axis use a uniform mesh of pitch $p=\lceil R\rceil$
+and any $\softO(k/R)$ additional prescribed positions.
+The structures give boundary entries between the sides of each
+canonical rectangle in a rank-balanced tree on these positions. Moreover, a rectangle of side lengths $O(h)$
+inside a neighborhood can be cropped exactly in $\softO(h)$ time
+for $h\ge R$, with arbitrary positions as its endpoints.
+\end{restatable}
+We prove \cref{outer:hierarchy} in \cref{app:routine}.
+
+\subsection{Groups and Individual Cells}
+\label{outer:groups}
+
+The dimensions of a transfer determine which comparisons can share
+the analysis of their actual pattern fragment and text crop. We use
+the same grids for each width and keep the two packet counts, since
+the smaller count bounds the number of transfers while the product
+can pay for pairs of patches.
+
+\begin{definition}[Groups and individual cells]
+\label{outer:grids}
+A row transfer specifies two pattern cuts and an origin $s$.
+It computes scores at the second cut from sites at the first.
+The \emph{length} $u$ of a transfer is the distance between its cuts. A \emph{group} has one pattern interval made of whole
+slabs. Its origins have nominal text starts in one cell of a grid
+of pitch a small fixed fraction of $u$. Its comparison uses a common
+text crop of length $O(u)$. We write $A,C$ for the sums of outer
+means $A_i,C_j$ on the two enlarged intervals of the group.
+
+On a single slab request a shorter comparison uses a pattern piece
+of length $u$ from the common balanced bisection and a text cell
+from a grid of pitch a small fixed fraction of $u$. A cell contains
+the fragment of length $u$ starting at its grid position and has a
+fixed slack of a small constant times $u$ at each end. We use a
+common text grid for every pattern piece of the scale in that slab
+request. The \emph{actual counts} $a,b$ of an individual cell are
+the packet counts on its enlarged pattern and text intervals.
+An individual cell is \emph{small} if $u\le C_{\mathrm{cell}}k$,
+where $C_{\mathrm{cell}}$ is a fixed constant large enough to include
+every slab when $U=k$.
+\end{definition}
+
+The comparison data include disjoint text cells for sweeps through a
+range of columns and enlarged cells for transfers close to a given
+diagonal. These are a constant number of grid variants. For long
+groups the slack in the slabs leaves a margin of order $k$ at an
+internal switch of presentation. One can choose fixed cuts in these
+overlaps on either transport axis. The other coordinates at those
+cuts remain within the enlarged neighborhoods by the drift bound.
+For short cells one may use origins rounded to pitch $u/1000$ with
+margin $u/16$ on each end, adding fixed variants for rounding and
+tails. Choose a large constant $C_*$.
+We need only $O(G)$ diagonal margin in comparisons at lengths
+$\Omega(C_*R^2)$ and $G\le R$.
+The choices make the text crop
+short enough for the comparable-length classification of
+\cref{pre:structure}, after splitting an origin interval into a
+constant number of subintervals if needed. Extend the crop on the
+right to allow every relevant endpoint. The bounds allow this
+extension because the cost in a local comparison is $o(k)$ in a
+group and a sufficiently small fraction of $u$ in an individual cell.
+
+Use one balanced bisection of the slab sequence. In a group, let
+\(P_i\) be the sum of \(1+A_l+S\) over the enlarged pattern
+interval \(i\), and define \(T_j\) with \(1+C_l+S\) on the
+enlarged text interval \(j\). The arrays are supplied by
+\cref{wide:anchors}. Take \(\mu\) to be the next power of two
+at least \(\min(P_i,T_j)\). In an individual cell use
+\(1+\min(a,b)\) in place of this minimum for a small cell. For
+longer cells add \(u/k\) before rounding to pay for the static
+neighborhoods crossed by the comparison. Include intervals of one
+slab at the bottom of the group tree. Scales and endpoint roundings use constantly many
+variants at any one length scale.
+
+\subsection{Paired Patches and Exact Small Cells}
+\label{outer:patches}
+
+Consider a comparison with literal fragments $X,Y$ and images
+$X',Y'$ from \cref{outer:presentation}. We can compare an exact
+run of $X$ using $(X',Y)$ and an exact run of $Y$ using $(X,Y')$.
+Using both presentations makes the portions requiring new rectangles
+short on both axes.
+
+There is a simple way to put an endpoint on both meshes without
+knowing the translation when preparing the tables. On \emph{each}
+literal axis tag the $p$ consecutive positions beginning at every
+multiple of $p^2$, where $p=\lceil R\rceil$. Use the uniform submesh
+of multiples of $p$ on the image axis. Given a translation $\xi$,
+a tagged run contains exactly one position $x$ for which
+$x+\xi$ is on this submesh. Such positions have pitch $p^2$.
+All the tags together add $O(k/p+p)=O(k/R)$ points per neighborhood.
+
+\begin{definition}[Patches and opposing pairs]\label{outer:pairs}
+Choose the axis to be transported. After fixing the external cuts,
+clip its exact runs to the interval in use. In each resulting run
+retain the gap between its extreme strictly interior tagged positions
+whose translates are multiples of $p$. If fewer than two exist,
+retain no gap. Subdivide the remaining parts, called \emph{patches},
+into lengths $O(R^2)$ at literal mesh positions, keeping prescribed
+external cuts. On the other axis retain each exact run trimmed to
+the image mesh of pitch $p$. Its remaining pieces are the packets
+and trimmed ends, of length $O(R)$ each. An \emph{opposing pair}
+consists of a patch and one such piece on the other axis.
+Count breaks of zero width as well.
+\end{definition}
+
+The simultaneous positions have pitch $p^2$, even if the translation
+is negative. Hence trimming leaves portions of length $O(R^2)$.
+These portions and the packets yield $O(1+a)$ patches
+when the pattern is transported. The
+other axis has $O(1+b)$ explicit pieces. A break of length zero
+can use one adjacent nonempty mesh interval as a patch. The
+same construction with the axes interchanged gives the other
+orientation. Clean rectangles use mesh entries from
+\cref{outer:hierarchy}. A long clean stretch may use more than
+one neighborhood, with one constant-width overlap at each slab
+boundary. Within a slab or individual cell, canonical subdivision
+costs at most polylogarithmic factors.
+
+\begin{restatable}[Preparing paired patches]{lemma}{rsouterinstall}\label{outer:install}
+Within an enlarged slab or cell, matrices for the opposing pairs
+can be prepared in $\softO(R^2(1+a)(1+b))$ time, with $a,b$
+the actual counts there. In an individual cell of length
+$u\le 8C_*\lceil R\rceil^2(1+\min(a,b))$ this time also suffices to install its
+full exact matrix. If $b=0$, a stored matrix already exposes
+the boundary distances between its top and bottom positions.
+\end{restatable}
+We prove \cref{outer:install} in \cref{app:routine}.
+
+\subsection{Ordinary Matrix Transfers}\label{outer:ordinary-subsection}
+
+A narrow strip can carry all its positions. In a signed calculation
+one can instead keep the first attainable position of each level.
+
+\begin{lemma}[Ordinary strip transfers]
+\label{outer:ordinary}
+Consider a comparison of \cref{outer:grids} with the representations
+of \cref{outer:pairs,outer:install}. The union of the relevant sources
+and targets spans a strip of width $O(w)$, where $1\le w=O(G)$.
+The strip includes all
+diagonals of the desired forward paths. Write $V$ for one plus the
+number of packets and slab cuts on the chosen transported axis,
+counting an installed matrix as one factor. There are two operations.
+\begin{enumerate}
+ \item With dense boundary vectors, the base cost is
+ $\softO(V(1+w))$.
+ \item For a sign $\sigma$, adjusted lower bound $a$ at every input
+ and adjusted cap $a+r+1$, the base cost is $\softO(V(1+r))$.
+ Each finite adjusted estimate is at most $a+r$. The operation
+ preserves all forward paths whose final adjusted score is at most
+ $a+r$, including the source weight.
+\end{enumerate}
+In both cases add the input and probe work and
+$\softO(\min(1+w,R^2))$ for each opposing pair encountered by the
+strip. Every finite estimate is the weighted cost of a feasible
+augmented walk. At one scale, with centers at pitch $\Omega(w)$ and
+bounded multiplicity, the extra charge summed over all strips for
+one fixed opposing pair is $\softO(R^2)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Using one matrix.}
+For the dense operation retain the portions of the input and
+output sides in the strip. Queries on each pair of sides cost
+$\softO(1+w)$ by \cref{pre:monge}. For the signed operation adjust
+each edge by the potential difference for $\sigma(y-x)$ in
+physical coordinates, absorbing the constant origin into the cap.
+Adjusted edges have nonnegative costs. One direction on each axis
+is free, so on each side the adjusted scores are nonincreasing
+in its free direction after closure on that side. Each run of equal
+values takes one input representative, namely its earliest vertex
+in the free direction after restricting the run to the used portion
+of the side. Binary search in parallel for the earliest vertex
+at most each of the $1+r$ levels on each outgoing side. Each batch queries
+the Monge matrices on the sorted lists of these probes and the
+input representatives, and restores the original boundary order
+before taking minima. Across the $O(\log k)$ batches this costs
+$\softO(1+r)$. The closure and the potential work with either
+sign and on vertical as well as horizontal sides.
+
+Split a forward path at the boundaries of the rectangles it
+visits, using top and left as incoming sides and bottom and right
+as outgoing sides. Process rectangles in this order. A vertical
+slice can receive original sources on its top side and earlier
+scores on its left side. For horizontal slices interchange the
+roles of the axes. At the ends of an overlap pass the intersection
+with the next side. When several outputs make up one side, concatenate
+them, take minima at common endpoints, and close them along that side
+by unit edges or by the free moves for adjusted levels. In the signed
+operation no prefix of a path under the final budget exceeds the budget.
+Thus these transfers preserve the specified paths. Each extra walk is
+sound by \cref{pre:monge}. Between comparable endpoints a forward
+shortest path stays inside their bounding rectangle. This permits
+using full stored rectangles while keeping only the relevant vertices
+on their interfaces.
+
+\emph{Extra work in a patch.}
+In a patch with at least one incident opposing piece use dense
+interfaces at the intervening exact runs and explicit pieces.
+Each of these sides has only $O(w)$ positions in the strip.
+Each dense interface can be assigned to an adjacent incidence.
+With no incidence the whole patch uses the ordinary factor transfer.
+In particular a signed calculation does not expand all of its
+interfaces merely because one pair occurs.
+
+\emph{Counting incidences.}
+Each pair occupies $O(R^2)$ positions on the two axes. The
+diagonal offsets of its possible intersections with a strip belong
+to an interval of length $O(R^2+w)$. It can therefore be met by
+$O(1+R^2/w)$ strips at a fixed scale. Multiplying by the charge
+$\min(1+w,R^2)$ proves the bound, including breaks with
+zero projection length. The corresponding charge for a selected
+subset of strips is bounded by the same count.
+\end{proof}

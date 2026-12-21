@@ -1,0 +1,238 @@
+\section{The Hard Instances}\label{lb:sec:construction}
+
+This section defines the strings of \cref{lb:lem:reduction}. Throughout, \(R\), \(D\), \(d\) and the vectors are as
+in \cref{lb:lem:reduction}, and the integers \(Z,p\ge0\) are given. The constants below only separate scales and are
+far from optimal.
+
+\subsection{Parameters}
+
+\begin{definition}\label{lb:def:parameters}
+We set
+\[
+\begin{aligned}
+ L&\coloneqq10^4\lceil\lg(2D(d+2))\rceil, & W&\coloneqq5L+3, & G&\coloneqq L+1,\\
+ F&\coloneqq10^{10}D(d+2)^4, & N&\coloneqq d+2+8dD, & B&\coloneqq10^3D(d+2),\\
+ K&\coloneqq F+N+2d+3, & g&\coloneqq K-d+1, & j_0&\coloneqq100(d+1)D^2,\\
+ J&\coloneqq2j_0, & Q&\coloneqq JK-D^2(d-1)-F-1, & q&\coloneqq Q+d+1,
+\end{aligned}
+\]
+and \(\rho_t\coloneqq j_0K+tg\) for every integer \(t\).
+\end{definition}
+
+A template row will have \(q\) slots and a text row \(Q\) tokens. Every row ends with \(F\) fillers and has
+\(N\) other rich slots. A greedy embedding will advance by \(K\) tokens per row, or by \(g\) in a test row, and
+it will reach the displacement \(\rho_t\) in test row \(t\). The margin \(B\) bounds all small corrections to these
+displacements. Note that \(\rho_0+tK-\rho_t=t(d-1)\).
+
+\begin{lemma}\label{lb:lem:margins}
+The parameters satisfy the following inequalities.
+\begin{enumerate}[label=(M\arabic*)]
+\item\label{lb:m:small} \(K-F=N+2d+3<B/50\) and \(g-F<B/50\).
+\item\label{lb:m:BF} \(10^4B<F\) and \(4N\le F-d-1\).
+\item\label{lb:m:Q} \(0.99JK<Q<JK\).
+\item\label{lb:m:rho} \(0.4Q<\rho_0<\rho_{D^2}<0.6Q\).
+\item\label{lb:m:slope} \(K\le2(g-2B)\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{lb:m:small} We have \(N+2d+3=8dD+3d+5\le8dD+3dD+5D<20D(d+2)=B/50\), and \(g\le K\).
+\ref{lb:m:BF} We have \(10^4B=10^7D(d+2)<F\), and \(N\) is much smaller than \(B\).
+\ref{lb:m:Q} We have \(JK-Q=D^2(d-1)+F+1\), where \(D^2(d-1)<J/200\), \(F<K\) and \(J\ge2400\), so
+\(JK-Q<JK/100\).
+\ref{lb:m:rho} We have \(\rho_0=j_0K=JK/2>Q/2\) and \(\rho_{D^2}\le j_0K+D^2K=JK\bigl(\frac12+\frac{1}{200(d+1)}\bigr)
+<0.51JK<0.6Q\) by~\ref{lb:m:Q}.
+\ref{lb:m:slope} We have \(2(g-2B)-K=K-2d+2-4B>0\) because \(K>F>10^4B\).
+\end{proof}
+
+\subsection{The Template}
+
+\begin{definition}\label{lb:def:template}
+The \emph{template} has slots \(\fragmentco{0}{q}\). The following slots are \emph{rich}, and all others are
+\emph{ordinary}.
+\begin{enumerate}[label=(S\arabic*)]
+\item \emph{Pins}: slot \(2\) and slots \(4,\dots,4+d\). Slots \(1\) and \(3\) are the \emph{guard slots}.
+\item \emph{Layers}: for each coordinate \(z\in\fragmentco{0}{d}\), there is a \emph{main layer} \(\ell=2z\) and a
+\emph{reset layer} \(\ell=2z+1\). With \(M_\ell\coloneqq10(\ell+1)D^2K\) and
+\(H_\ell\coloneqq d+3+(\ell+1)D+\lceil\ell/2\rceil\), layer \(\ell\) has \emph{source} slots and \emph{target}
+slots
+\[
+  \sigma_{\ell,u}\coloneqq M_\ell-uDg+u\qquad\text{and}\qquad
+  \theta_{\ell,v,h}\coloneqq M_\ell+j_0K+vg+H_\ell+h\qquad(u,v\in\fragmentco{0}{D}),
+\]
+where \(h\in\fragmentcc{-1}{3}\) in a main layer and \(h=2\) in a reset layer.
+\item \emph{Fillers}: slot \(q-F+f\) is \emph{filler} \(f\), for \(f\in\fragmentco{0}{F}\). The ordinary slot
+\(q-F-1\) is reserved.
+\end{enumerate}
+A \emph{cross} is a pair \((\sigma_{\ell,u},\theta_{\ell,v,h})\) of a source and a target of the same layer,
+except for the pairs with \(\ell=2z\), \(h=2\) and \(c_u[z]=e_v[z]=1\).
+\end{definition}
+
+There are \(d+2\) pins, \(2dD\) sources and \(6dD\) targets, so \(N\) rich slots precede the fillers. The key
+identity of the template is
+\begin{equation}\label{lb:eq:cross}
+  \theta_{\ell,v,h}-\sigma_{\ell,u}=\rho_{uD+v}+H_\ell+h-u.
+\end{equation}
+Thus, the distance from source \(u\) to target \(v\) is the test displacement \(\rho_t\) for the unique
+\(t=uD+v\), up to a small shift. The shift is calibrated in \cref{lb:sec:test} so that the target that a greedy
+embedding faces depends only on four bits.
+
+\begin{lemma}\label{lb:lem:payloads}
+One can assign to every rich slot \(y\) a payload \(V_y\) of length at most \(L\) that starts with \(\lb\) and
+contains no run of more than two letters \(\lb\), so that the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item\label{lb:pay:rel} For distinct rich slots \(y\ne y'\), we have \(V_y\subseq V_{y'}\) if and only if
+\((y,y')\) is a cross.
+\item\label{lb:pay:pf} The bodies \(UV_y\la\) of all rich slots \(y\), together with the ordinary body \(U\la\),
+form a prefix-free set.
+\end{enumerate}
+The payloads depend only on the template and on the vectors \(c_u\) and \(e_v\).
+\end{lemma}
+\begin{proof}
+Every payload has the form \(\lb^{r_1}\la\lb^{r_2}\la\cdots\la\lb^{r_t}\) with \(r_1,\dots,r_t\in\{1,2\}\), with
+the same number \(t\) of runs for all rich slots. For two such strings \(V\) and \(V'\), we have \(V\subseq V'\) if
+and only if \(r_i\le r'_i\) for all \(i\), because the \(t-1\) letters \(\la\) of \(V\) must be embedded onto the
+\(t-1\) letters \(\la\) of \(V'\). The \emph{antichain code} of an integer with \(\beta\) bits replaces each
+bit by the two runs \((1,2)\) if it is \(1\) and \((2,1)\) if it is \(0\). Codes of distinct integers are
+incomparable. The runs of \(V_y\) are the concatenation of the following four fields.
+\begin{enumerate}
+\item The antichain code of the \emph{group} of \(y\): each pin and each filler forms a group of its own, and so
+does each layer. There are \(F+3d+2\) groups.
+\item On a source \(\sigma_{\ell,u}\), the antichain code of \(u\); on a target, only runs of length \(2\); on all
+other rich slots, only runs of length \(1\).
+\item On a target \(\theta_{\ell,v,h}\), the antichain code of \(5v+h+1\in\fragmentco{0}{5D}\); on all other rich
+slots, only runs of length \(1\).
+\item A single run, of length \(1+c_u[z]\) on a main source \(\sigma_{2z,u}\), of length \(1\) on a target
+\(\theta_{2z,v,2}\) with \(e_v[z]=1\), of length \(2\) on every other target, and of length \(1\) on reset sources,
+pins and fillers.
+\end{enumerate}
+\ref{lb:pay:rel} Distinct groups have incomparable first fields, so \(V_y\subseq V_{y'}\) requires \(y\) and \(y'\)
+to be in the same layer. Two distinct sources, or two distinct targets, have incomparable second or third fields.
+A target is not below a source in the second field, because \(D\ge2\) makes the code of \(u\) contain a run of
+length \(1\). For a source and a target of the same layer, the first three fields are comparable in the right
+direction, and the fourth field fails exactly when \(c_u[z]=1\) and the target is \(\theta_{2z,v,2}\) with
+\(e_v[z]=1\).
+
+\ref{lb:pay:pf} The ordinary body has \(\la\) right after \(U\), whereas every rich payload starts with \(\lb\). All
+rich bodies end with \(\la\) and contain equally many letters \(\la\), so none of them is a proper prefix of
+another.
+
+\emph{Length.} With \(\lambda_0\coloneqq\lceil\lg(2D(d+2))\rceil\ge3\), there are
+\(t\le2\lceil\lg(F+3d+2)\rceil+2\lceil\lg D\rceil+2\lceil\lg(5D)\rceil+1\le79+12\lambda_0\le39\lambda_0\) runs,
+so \(|V_y|<3t\le117\lambda_0<L\).
+\end{proof}
+
+\subsection{Rows}
+
+\begin{definition}\label{lb:def:rows}
+Every row is obtained from the template by omitting some ordinary slots and making some ordinary slots heavy.
+Ordinary slots hold ordinary tokens, heavy slots hold heavy tokens, and every rich slot \(y\) holds the rich token
+with payload \(V_y\) of \cref{lb:lem:payloads}.
+\begin{enumerate}[label=(R\arabic*)]
+\item The \emph{active pattern row} carrying \(a\in\{0,1\}^d\) keeps all slots. Slots \(0\) and \(q-F-1\) are
+heavy, and so is, for each \(z\in\fragmentco{0}{d}\), slot \(M_{2z}-2D^2K\) if \(a[z]=1\) and slot
+\(M_{2z}+2D^2K\) if \(a[z]=0\).
+\item The \emph{inactive pattern row} with \emph{guard} \(\gamma\in\{0,1\}\) omits slot \(1+2\gamma\).
+\item The \emph{text row} with guard \(\gamma\in\{0,1\}\) carrying \(b\in\{0,1\}^d\) omits slot \(1+2\gamma\)
+and, for each \(z\in\fragmentco{0}{d}\), slot \(M_{2z}+j_0K-2D^2K\) if \(b[z]=1\) and slot
+\(M_{2z}+j_0K+2D^2K\) if \(b[z]=0\).
+\end{enumerate}
+\end{definition}
+
+\input{lower/figures/template}
+
+\begin{lemma}\label{lb:lem:layout}
+The rows satisfy the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item\label{lb:lay:distinct} The slots named in \cref{lb:def:template,lb:def:rows} are pairwise distinct, every heavy or
+omitted slot is ordinary, and all named slots except the fillers lie in \(\fragmentco{0}{q-F}\).
+\item\label{lb:lay:order} Along a row, slot \(0\), the guard slots and the pins come first, all sources come before
+all targets, and all targets come before slot \(q-F-1\). The sources of a layer appear in decreasing order of
+\(u\). For each \(z\), the heavy slot of coordinate \(z\) lies after the sources of layer \(2z-1\), and it lies
+before the sources of layer \(2z\) if \(a[z]=1\) and between the sources of layers \(2z\) and \(2z+1\) if
+\(a[z]=0\). The same holds for the omitted text slot of coordinate \(z\) and the targets, with \(b[z]\) in place
+of \(a[z]\). In particular:
+\begin{itemize}
+\item before \(\sigma_{\ell,u}\), an active pattern row has \(d+1+(\ell+1)D-u\) rich slots, and it has
+\(1+z+a[z]\) heavy slots if \(\ell=2z\) and \(2+z\) heavy slots if \(\ell=2z+1\);
+\item before \(\theta_{\ell,v,h}\), a text row omits \(1+z+b[z]\) slots if \(\ell=2z\) and \(2+z\) slots if
+\(\ell=2z+1\);
+\item before a pin in slots \(4,\dots,4+d\), an inactive pattern row and a text row omit exactly their guard
+slot;
+\item before a rich slot that is not a filler, an active pattern row has at most \(N-1\) rich slots and at most
+\(d+1\) heavy slots, and a text row omits at most \(d+1\) slots.
+\end{itemize}
+\item\label{lb:lay:len} All text rows have \(Q\) tokens and the same length \(\tau\), where \(QW\le\tau\le Q(W+L)\).
+An active pattern row has \(q\) tokens and length \(\tau+\beta_*\), and an inactive pattern row has \(q-1\) tokens
+and length \(\tau+\beta_0\), where
+\[
+  \beta_*\coloneqq(d+1)W+(d+2)G\qquad\text{and}\qquad\beta_0\coloneqq dW.
+\]
+Moreover, \(\beta_0<\beta_*<F/10^4\) and \(2J\beta_*<\tau/100\).
+\item\label{lb:lay:base} An active pattern row and any text row, as well as an inactive pattern row and a text row
+with the same guard, are at edit distance equal to their difference in length, called the \emph{baseline}
+\(\beta_*\) or \(\beta_0\), respectively. An optimal alignment deletes the pattern tokens in the slots that the
+text row omits, deletes the payload of every heavy token, and matches every other token with the token in the
+same slot.
+\item\label{lb:lay:cross} For every source \(\sigma_{\ell,u}\), every target \(\theta_{\ell,v,h}\) and every
+\(o\in\fragmentcc{0}{d+1}\), we have \(0<H_\ell+h-u-o<B/10\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{lb:lay:distinct}, \ref{lb:lay:order} Slot \(0\), the guard slots and the pins lie below \(5+d<8D^2K\). The sources
+of layer \(\ell\) lie in \(\fragmentcc{M_\ell-D^2K}{M_\ell}\), since \(uDg-u\le D^2K\), and they decrease with
+\(u\). The targets of layer \(\ell\) lie in \(\fragmentcc{M_\ell+j_0K}{M_\ell+j_0K+D^2K}\), since
+\(vg+H_\ell+h\le Dg\). Consecutive values \(M_\ell\) are \(10D^2K\) apart, so the heavy choices
+\(M_{2z}\pm2D^2K\) lie strictly between the sources of layer \(2z-1\) and those of layer \(2z+1\), on the stated
+sides of layer \(2z\); the same holds for the omitted text slots and the targets. All sources and heavy choices
+lie below \(M_{2d-1}+2D^2K=(20d+2)D^2K\), and all targets and omitted vector slots lie in
+\(\fragmentcc{(100d+108)D^2K}{(120d+102)D^2K}\) because \(j_0K=100(d+1)D^2K\). By~\ref{lb:m:Q}, the reserved slot
+\(q-F-1=Q+d-F>0.99\cdot200(d+1)D^2K-K\) exceeds all of them. The counts follow: before \(\sigma_{\ell,u}\) lie
+the \(d+2\) pins, the \(\ell D\) sources of earlier layers and the \(D-1-u\) sources of layer \(\ell\) with a
+larger index; the heavy slots before it are slot \(0\) and those of coordinates \(0,\dots,z-1\), plus that of
+coordinate \(z\) if \(a[z]=1\) or \(\ell\) is odd. The omitted text slots are counted in the same way, starting
+with the guard slot.
+
+\ref{lb:lay:len} The rich slots are the same in all rows, and the omitted or heavy slots are ordinary. A text row
+keeps \(q-d-1=Q\) slots, each holding a token of length between \(W\) and \(W+L\). Compared with a text row, the
+active pattern row has \(d+1\) more ordinary slots and \(d+2\) heavy ones, each \(G\) letters longer than an
+ordinary token, and the inactive one has \(d\) more ordinary slots. Next,
+\(\beta_*\le10(d+2)L\le2\cdot10^5D(d+2)^2<F/10^4\), using \(\lceil\lg y\rceil\le y\) for
+\(y=2D(d+2)\). Finally, \(\tau\ge QW>0.99JKW\ge0.99JFW\) by~\ref{lb:m:Q}, so
+\(2J\beta_*<2JF/10^4<\tau/100\).
+
+\ref{lb:lay:base} The described alignment costs exactly the length difference: when the guards agree, the text row
+omits a subset of the slots of the pattern row. Every alignment costs at least the length difference.
+
+\ref{lb:lay:cross} We have \(H_\ell+h-u-o\ge d+3+D-1-(D-1)-(d+1)=2\) and
+\(H_\ell+h-u-o\le d+3+2dD+d+3<100D(d+2)=B/10\).
+\end{proof}
+
+\subsection{The Strings and the Threshold}
+
+\begin{definition}\label{lb:def:strings}
+Let \(\gamma(i)\coloneqq\iv{3\mid i}\) and \(n_c\coloneqq200\tau+2J+5R+4+Z\).
+\begin{enumerate}[label=(P\arabic*)]
+\item The \emph{core} \(\core\) consists of row \(-1\), which consists of the \(F\) fillers of a template row,
+followed by the full rows \(i\in\fragmentco{0}{n_c}\):
+\begin{itemize}
+\item for \(i\in\fragmentco{0}{100\tau}\), the inactive pattern row with guard \(\gamma(i)\);
+\item for \(i\in\fragmentco{100\tau}{100\tau+2J+R}\), the active pattern row carrying \(a(i)\), where
+\(a(100\tau+J+i')\coloneqq a_{i'}\) for \(i'\in\fragmentco{0}{R}\) and \(a(i)\coloneqq a_0\) otherwise;
+\item for \(i\in\fragmentco{100\tau+2J+R}{n_c}\), the inactive pattern row with guard \(\gamma(i+1)\).
+\end{itemize}
+\item The \emph{threshold} is \(k\coloneqq\sum_{i=0}^{n_c-1}\beta_i+\tau-2J\beta_*\), where \(\beta_i\) is the
+baseline of core row \(i\).
+\item The \emph{pattern} \(P\) consists of the core followed by \(p\) \emph{padding} rows
+\(i\in\fragmentco{n_c}{n_c+p}\), where padding row \(i\) is the text row with guard \(\gamma(i+1)\) carrying
+\(b_0\).
+\item The \emph{text stream} \(\Tinf\) consists of the rows \(i'\ge0\), where row \(i'\) is the text row with
+guard \(\gamma(i')\) carrying \(b(i')\coloneqq b_{i'\bmod R}\) if \(i'\in\fragmentco{100\tau}{100\tau+2J+5R+4}\)
+and \(b(i')\coloneqq b_0\) otherwise. The \emph{text} is \(T\coloneqq\Tinf\fragmentco{0}{2|P|}\).
+\end{enumerate}
+For a pattern row \(i\ge-1\), a text row \(i'\ge0\) and a filler \(f\in\fragmentco{0}{F}\), we denote by
+\(\pos{i}{f}_P\) and \(\pos{i'}{f}_T\) the positions just after filler \(f\) of the respective rows.
+\end{definition}
+
+Pattern rows are numbered from \(-1\) and text rows from \(0\). In an alignment, the \emph{offset} of a pair of
+rows is the text row index minus the pattern row index. The text rows with variable vectors end before row
+\(n_c\).

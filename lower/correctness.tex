@@ -1,0 +1,102 @@
+\section{Correctness and Size of the Reduction}\label{lb:sec:correctness}
+
+This section proves \cref{lb:lem:reduction}. Its correctness rests on two propositions, which split the analysis at
+the change of offset. The first one turns an arbitrary occurrence into a subsequence embedding of a prescribed
+shape, and the second one decides exactly when such an embedding exists. Recall that \(j_0+D^2\le J\).
+
+\subsection{Two Propositions}
+
+\begin{restatable}{proposition}{rslbpropoffset}\label{lb:prop:offset}
+Suppose that \(T\) contains an occurrence of \(P\) with threshold \(k\). Then there exist integers \(s\) and
+\(\Delta\) with \(s-1+\Delta\ge0\) and fillers \(f,f'\in\fragmentco{0}{F}\) such that the pattern rows
+\(s,\dots,s+J-1\) are active and
+\[
+  P\fragmentco{\pos{s-1}{f}_P}{\pos{s+J-1}{f'}_P}\ \subseq\
+  \Tinf\fragmentco{\pos{s-1+\Delta}{f}_T}{\pos{s+J+\Delta}{f'}_T}.
+\]
+\end{restatable}
+
+\begin{restatable}{proposition}{rslbproptest}\label{lb:prop:test}
+Let \(s\) and \(\Delta\) be integers with \(s-1+\Delta\ge0\) such that the pattern rows \(s,\dots,s+J-1\) are
+active, and let \(f,f'\in\fragmentco{0}{F}\). Then
+\[
+  P\fragmentco{\pos{s-1}{f}_P}{\pos{s+J-1}{f'}_P}\ \subseq\
+  \Tinf\fragmentco{\pos{s-1+\Delta}{f}_T}{\pos{s+J+\Delta}{f'}_T}
+\]
+holds if and only if there exist \(u,v\in\fragmentco{0}{D}\) such that the vectors \(a(s+j)\), \(b(s+j+\Delta)\),
+\(c_u\) and \(e_v\) are orthogonal, where \(j\coloneqq j_0+uD+v\).
+\end{restatable}
+
+\Cref{lb:sec:offset} proves \cref{lb:prop:offset}, using the threshold, the guards and the fillers, and from the row
+tests only the location of single-token embeddings (\cref{lb:lem:layout}\ref{lb:lay:cross}). \Cref{lb:sec:test} proves
+\cref{lb:prop:test}, which does not involve the threshold at all. For the converse direction of
+\cref{lb:lem:reduction}\ref{lb:red:correct}, we assemble an alignment.
+
+\begin{lemma}\label{lb:lem:completeness}
+If \(a_i,b_\nu,c_u,e_v\) are orthogonal for some \(i,\nu\in\fragmentco{0}{R}\) and \(u,v\in\fragmentco{0}{D}\),
+then \(T\) contains an occurrence of \(P\) with threshold \(k\).
+\end{lemma}
+\begin{proof}
+\emph{Choosing the change.} Let \(j\coloneqq j_0+uD+v\) and \(s\coloneqq100\tau+J+i-j\). Since
+\(0\le j<j_0+D^2\le J\), the rows \(s,\dots,s+J-1\) lie in \(\fragmentco{100\tau}{100\tau+2J+R}\), so they are
+active, and \(a(s+j)=a_i\). Since \(R\) is a power of two, \(3\) is invertible modulo \(R\), so some
+\(\Delta\in\{3,6,\dots,3R\}\) satisfies \(s+j+\Delta\equiv\nu\pmod R\). The text row
+\(s+j+\Delta=100\tau+J+i+\Delta\) lies in \(\fragmentco{100\tau}{100\tau+2J+5R+4}\), so it carries
+\(b(s+j+\Delta)=b_\nu\).
+
+\emph{The alignment.} We align the following pieces of \(P\), in order, with consecutive pieces of \(\Tinf\).
+\begin{enumerate}
+\item Row \(-1\) of \(P\) with the fillers of text row \(\Delta-1\), exactly.
+\item Each row \(i'\in\fragmentco{0}{s}\) with text row \(i'+\Delta\), by the baseline alignment of
+\cref{lb:lem:layout}\ref{lb:lay:base}. For inactive rows, the guards agree because \(3\mid\Delta\) implies
+\(\gamma(i')=\gamma(i'+\Delta)\).
+\item The rows \(s,\dots,s+J-1\) with the text rows \(s+\Delta,\dots,s+J+\Delta\), by the embedding of
+\cref{lb:prop:test} with \(f=f'=F-1\), which exists because the quadruple of row \(s+j\) is orthogonal. This costs
+\((J+1)\tau-J(\tau+\beta_*)=\tau-J\beta_*\) insertions.
+\item Each row \(i'\in\fragmentco{s+J}{n_c}\) with text row \(i'+\Delta+1\), again by baseline alignments; for
+inactive rows, \(\gamma(i'+1)=\gamma(i'+\Delta+1)\).
+\item Each padding row \(i'\in\fragmentco{n_c}{n_c+p}\) with text row \(i'+\Delta+1\). Both are the text row
+with guard \(\gamma(i'+1)\) carrying \(b_0\), because \(i'+\Delta+1\ge n_c\) lies beyond the rows with variable
+vectors. These rows match exactly.
+\end{enumerate}
+Since the rows \(s,\dots,s+J-1\) are active, the total cost is
+\(\sum_{i'\notin\fragmentco{s}{s+J}}\beta_{i'}+\tau-J\beta_*=k\).
+
+\emph{The alignment stays inside \(T\).} It ends at the end of text row \(n_c+p+\Delta\), that is, at position
+\((n_c+p+\Delta+1)\tau\) of \(\Tinf\). Every full row of \(P\) has at least \(\tau\) letters, so
+\(|P|\ge(n_c+p)\tau\), and \(\Delta+1\le3R+1<n_c\). Hence the alignment ends before position \(2|P|\), within
+\(T=\Tinf\fragmentco{0}{2|P|}\).
+\end{proof}
+
+\rslblemreduction*
+
+\begin{proof}[Proof of \cref{lb:lem:reduction}\ref{lb:red:correct}]
+Suppose that \(T\) contains an occurrence of \(P\) with threshold \(k\). \Cref{lb:prop:offset} yields \(s\),
+\(\Delta\), \(f\) and \(f'\) with an embedding as displayed, and \cref{lb:prop:test} turns it into orthogonal
+vectors \(a(s+j),b(s+j+\Delta),c_u,e_v\), the first two of which belong to the long lists by
+\cref{lb:def:strings}. The converse is \cref{lb:lem:completeness}.
+\end{proof}
+
+\subsection{Sizes and Running Time}
+
+\begin{proof}[Proof of \cref{lb:lem:reduction}\ref{lb:red:k}--\ref{lb:red:time}]
+\emph{Row length.} By \cref{lb:lem:layout}\ref{lb:lay:len}, \(\tau\le Q(W+L)=O(QL)\). Since \(F=\Theta(Dd^4)\) and
+\(N=O(dD)\), we have \(K=\Theta(Dd^4)\), and \(J=\Theta(D^2d)\). Hence \(Q<JK=O(D^3d^5)\) and
+\(\tau=\softO(D^3d^{O(1)})\). The template depends neither on \(Z\) nor on \(p\), so \(\tau\) can be computed first,
+by adding up the token lengths of one text row.
+
+\emph{Threshold.} Every core row has baseline at least \(\beta_0=dW\ge1\), and \(\tau-2J\beta_*>0\) by
+\cref{lb:lem:layout}\ref{lb:lay:len}. Hence \(k\ge n_c\ge\max(R,Z,200\tau)\). Conversely, \(k\le n_c\beta_*+\tau\),
+where \(n_c=O(\tau+R+Z)\) because \(J\le\tau\), and \(\beta_*=O(dL)\). This gives
+\(k=\softO((R+\tau+Z)d^{O(1)})\). The threshold depends only on \(\tau\), \(J\), \(R\), \(Z\) and the baselines,
+not on \(p\).
+
+\emph{Pattern length.} Row \(-1\) has fewer than \(\tau\) letters, and every full core row has at most
+\(\tau+\beta_*\le2\tau\) letters, so the core has fewer than \((2n_c+1)\tau\le(2k+1)\tau\) letters. The padding
+rows add exactly \(p\tau\) letters, so \(p\tau\le|P|<(2k+1)\tau+p\tau\).
+
+\emph{Time.} After reading the vectors in \(O(Rd)\) time, each payload can be computed in \(O(L)\) time from its
+slot and the bits of \(c_u\) and \(e_v\). Each row of either string is generated by scanning the template and
+applying its guard and vector changes, in time linear in its length. The strings have total length \(3|P|\), and
+all arithmetic on the parameters takes polylogarithmic time.
+\end{proof}

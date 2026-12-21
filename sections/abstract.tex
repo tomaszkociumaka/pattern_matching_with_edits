@@ -1,0 +1,24 @@
+In pattern matching with edits, we are given a pattern \(P\) of length \(m\), a text \(T\) of length \(n\ge m\)
+and a threshold \(k\), and we ask for the starting positions of all fragments of \(T\) at edit distance at most
+\(k\) from \(P\) (the \(k\)-edit occurrences of \(P\) in \(T\)). For \(k\ge\sqrt m\), the \(O(nk)\) algorithm of
+Landau and Vishkin (J.~Algorithms 1989) remains the fastest known: the algorithms designed for small
+thresholds, culminating in time \(\softO(n+k^3\cdot n/m)\) by Kociumaka (arXiv 2026), do not beat it
+there. This work shows that a polynomial saving over \(O(nk)\) is possible and, conditionally, determines the
+optimal saving up to subpolynomial factors.
+
+First, we give a deterministic algorithm that reports all \(k\)-edit occurrences in time
+\[
+  \softO(nk^{4/3}/m^{1/3})\qquad\text{for }m^{2/5}\le k\le m,
+\]
+that is, with a saving of \((m/k)^{1/3}\) over \(O(nk)\) up to polylogarithmic factors; for \(k\le m^{2/5}\), the
+\(\softO(n+k^3\cdot n/m)\) algorithm is at least as fast. Second, we match this
+bound from below: assuming the four-list Orthogonal Vectors Hypothesis, for every rational \(1/2\le\kappa<1\)
+and \(k=\Theta(m^\kappa)\), even deciding whether a binary text of length \(n=2m\) contains a \(k\)-edit
+occurrence requires time \(nk^{4/3-o(1)}/m^{1/3}\), also for randomized algorithms. For
+rational \(3/8<\kappa\le1/2\), the lower bound is \(k^{8/3-o(1)}\); the bounds differ for \(m^{1/3}<k<\sqrt m\).
+
+Independently, an anonymous manuscript proved a conditional lower bound of \(k^{8/3-o(1)}\) for
+reporting with \(m=\Theta(k^2)\) and \(n=O(m)\), over an alphabet whose size grows with the input
+(anonymath.ai, 18 December 2026).
+Our lower bound gives the same exponent even for decision over a binary alphabet, and it extends to all
+\(k=\Theta(m^\kappa)\) with \(3/8<\kappa<1\).

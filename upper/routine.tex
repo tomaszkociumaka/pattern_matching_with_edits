@@ -1,0 +1,763 @@
+% Deferred proofs of Part I, with their statements restated.
+
+\subsection{Proofs for \texorpdfstring{\cref{sec:pre}}{the alignment tools}}
+
+\rsprecompare*
+
+\begin{proof}[Proof of \cref{pre:compare}]
+Use the furthest reachable row on each diagonal for each edit budget,
+as in Landau and Vishkin \cite{LV89}. On each diagonal the reachable
+rows form a prefix of the legal rows. To see this, step one row back
+on the diagonal. If the aligned text fragment is nonempty, we can
+remove the final letter on each axis at no extra cost.
+Remove the final edge if it is diagonal. Otherwise, remove the final
+insertion or deletion and trim the other fragment by one letter at
+cost at most one. If the text fragment was empty at position \(y\),
+the earlier text position \(y-1\) is itself an allowed start and the
+smaller pattern prefix can still be deleted within budget.
+
+At budget zero, extend the match from every allowed start by one
+longest common extension query. At a positive budget, take the furthest row from the
+previous budget on the same diagonal, or arrive by one edit from the
+same or a neighboring diagonal. For each edit type, clip its
+predecessor to the largest row where the edge is legal. The prefix property
+makes that predecessor reachable if its diagonal has any reachable
+row in the legal range. From the largest resulting row on the new
+diagonal, take a longest common extension. Starting from a larger row
+either passes an earlier exact run or extends through its remaining
+part. This justifies retaining only the largest row after the edits.
+At budget \(b\), only diagonals in \(\fragmentcc{-b}{a+b}\)
+are possible. Each diagonal that meets the bottom row specifies one
+endpoint. Report its distance at the earliest budget that reaches it. Back pointers recover an attaining alignment in the same bound.
+To use the routine at a single start, take the suffix from that
+start and use \(a=0\).
+\end{proof}
+
+\rsprehierarchy*
+
+\begin{proof}[Proof of \cref{pre:hierarchy}]
+Use the exact unit-weight cases of
+\cite[Observation~5.7, Lemma~5.8, Definition~5.9 and Theorem~5.10]{GK25}.
+They give the structure and the join in its own boundary-distance
+convention. One may also implement persistence by storing the
+modifications of one version in a persistent search tree of memory
+addresses, at polylogarithmic overhead. For a queried entry of the
+augmented graph in \cref{pre:graphs}, take a forward-comparable entry
+unchanged by \cite[Lemma~5.2]{GK25}, and use the explicit formula of
+\cref{pre:monge} otherwise. We keep the original convention for joins.
+An empty axis needs only the length formula and can be omitted from
+a join. For two very unequal dimensions \(a,b\ge1\) direct
+initialization of the matrix costs \(\softO(ab)\), by cutting the
+longer side into pieces of length at most the shorter, initializing,
+and joining in a balanced tree.
+
+On each axis bisect by the number of elementary intervals. On each
+level, the sum of lengths is \(O(k)\) and the number of nodes is
+\(O(k/R)\). First crop the first axis down its tree, keeping the
+entire second word. Then for each resulting version crop the second
+axis down its tree. At a fixed pair of levels, a crop costs the sum
+of the parent dimensions up to logarithms. Summing over the other
+nodes multiplies each length by \(O(k/R)\), since each parent has
+at most two children. This gives the asserted total even for a cluster
+of prescribed cuts close together. Retain the structures at all nodes.
+For a rectangle with arbitrary endpoints cover each axis by the
+canonical intervals between grid points inside it and parts of up
+to two more elementary intervals. All these intervals have length
+\(O(h)\) before cropping. Crop the end pieces separately in each
+relevant pair, then join the matrices. No join has to produce
+another hierarchical structure.
+\end{proof}
+
+\rspreproduct*
+
+\begin{proof}[Proof of \cref{pre:product}]
+For the two entries on the right of a Monge inequality choose
+minimizing inner indices. If they are ordered use the inequality
+in the second matrix, and if reversed use it in the first. Keeping
+the same inner index as one outer index moves by one proves the
+difference bounds. For each adjacent pair of rows the vertical
+difference is monotone across the columns, so its \(O(1)\) changes
+can be found by binary search. Together with the first row and first
+column these changes form the condensed representation of
+\cite[Theorem~1.2]{GGK25}. Its multiplication algorithm takes
+\(\softO(h)\) time because each input has \(O(h)\) changes.
+An entry follows from two boundary values and a two-dimensional
+prefix sum over the changes. A range tree gives the stated query
+bound.
+\end{proof}
+
+\rsprebracket*
+
+\begin{proof}[Proof of \cref{pre:bracket}]
+Lipschitz continuity gives \(0\le C(h)-F(a+h)\le
+\min(2h,2(q-h))\le q\), settling the estimate for \(e\ge q\).
+For \(e<q\), replace both words before the bracket by their
+guide images. Move each source to its guide lift, keeping its
+weight. Restricting the guides at these lifts changes an ordered
+distance by at most \(e\). An incomparable source is on the
+top within the unchanged bracket. Its Manhattan distance
+changes only with the fixed length, by at most \(e\).
+The profile and its smaller cone each change by at most \(e\).
+
+In the pure rectangle, consider a single source. At a row with
+\(l\) fixed letters remaining the matching diagonals to the
+bracket ends have columns \(a-l\) and \(a+q-l\). For ordered
+endpoints, take an attaining forward path. If it meets either
+diagonal, follow it to the bracket end and correct along the
+bottom. The length-difference bound pays for the correction.
+
+A path to an interior target that misses both diagonals stays
+between them. From the top it has at least \(q^2\) fixed
+advances. From the left its column is at most \(a-q^2\), so
+being between the diagonals also gives at least \(q^2\) fixed
+advances. The last \(q^2\) fixed advances cost at least \(q\).
+Each group of \(q\) advances must contain an edit among or
+between them, since \(q\) matches would equate distinct rotations.
+If its offset above the lower diagonal at the start of this
+suffix is \(j\), delete \(j\) fixed letters to reach the lower
+diagonal, or insert \(q-j\) moving letters to reach the upper
+one. Match to the corresponding end and correct along the
+bottom. The costs \(j+h\) and \(2q-j-h\) have minimum at
+most \(q\). An incomparable source at column \(a+j\) on the top
+has \(j>h\). Delete \(L-(q-j)\) fixed letters, match \(q-j\) to
+the upper end and correct by \(q-h\). This costs \(L+j-h\),
+the augmented distance. Thus going through an endpoint is
+optimal in the pure rectangle, also after minimizing over
+sources. The perturbation bound proves the estimate.
+
+On either side of the cone peak, the integer deficit \(C-F\)
+is monotone by Lipschitz continuity. A step differing from the
+cone slope changes the deficit by at least one, apart from a
+possible edge across the peak. Split at these steps. To recover
+the pieces, bisect until the endpoints force unit slope or the
+interval has length one. Each continuing interval contains one
+of the splits or exceptional edges. Thus each of the
+\(O(\log(q+1))\) depths needs \(O(1+e)\) queries.
+\end{proof}
+
+\rsprestructure*
+
+\begin{proof}[Proof of \cref{pre:structure}]
+We use the PILLAR operations of \cite[Sections~2 and~7]{CKW20}. These
+include taking fragments and lengths, accessing letters, longest
+common extensions in either direction, and finding exact occurrences
+of one fragment in a fragment less than twice as long, represented
+as an arithmetic progression. The deterministic implementation for
+explicit strings gives polylogarithmic cost per operation after
+near-linear preprocessing. Repeating the operations on a periodic
+word specified by its root uses the routines of \cite[Section~6]{CKW20}.
+For \(u=O(t)\) the first outcome is immediate by listing bins, so
+assume \(u\) is larger than a sufficiently large multiple of \(t\).
+Assign starts in pieces of length at most \(u/4\) and include
+\(u+t\) letters after the last assigned start, stopping at the end of
+the text. Then each window has length less than \(3u/2+t\).
+
+Use \cite[Lemma~6.4]{CKW20} on \(X,t\). If it gives a single period,
+we have \(d_Q(X)<8t\) and \(q\le u/(128t)\).
+Apply \cite[Lemma~6.8]{CKW20} with distance bound \(8t\). This gives
+a crop of defect at most \(24t\) and the desired residue interval.
+The algorithm preserves the number of occurrence starts.
+Every start in the crop is also an original start after translation,
+so it preserves the entire set of starts. A single witness end per
+start suffices at this step. Extend the crop on the right by up
+to \(2t\) available letters and append these as edits to its guide.
+All lengths of witnesses at one start lie in
+\(\fragmentcc{u-t}{u+t}\), so this recovers every end. The periodic
+witness and traceback routines \cite[Lemmas~6.1 and~6.5]{CKW20}
+supply the lists of edits within the bound. A crop too short for
+a match can be discarded. If the analysis gives \(2t\) disjoint
+breaks, use the marking stage of \cite[Lemma~6.12]{CKW20}. Its
+\(\softO(t^2)\) work before verification gives \(O(t)\) bins.
+
+It remains to justify the first outcome for repetitive regions.
+Here the analysis supplies disjoint regions of lengths \(l\ge u/(8t)\)
+and total length \(M'\ge3u/8\). A region \(Z\) has a primitive
+root \(Q'\), of length \(p\le u/(128t)\), with
+\[
+ d=d_{Q'}(Z)=\lceil8tl/u\rceil,\qquad
+ h=\lfloor4tl/u\rfloor,\qquad
+ 2h\le d,\qquad p\le l/(8d).
+\]
+Use \(O(u/l)\) text windows of length less than \(3l/2+h\), covering
+all possible fragments matching this region within \(h\) edits.
+In one such window \cite[Lemma~6.8]{CKW20} with bound \(d\) yields
+a crop with \(O(d)\) edits to the periodic word and a residue interval
+\(I\) of length \(O(d)\) for local starts. For this test we need only
+one witness per start. By \cite[Lemma~6.9]{CKW20} with prefix budget
+zero, we also have \(O(d)\) disjoint fragments \(L\) of \(Z\) of total
+length \(O(pd)\) with \(\sum_L d_{Q'}(L)=d\). The two computations
+take \(\softO(d^2)\) time.
+
+Restrict a witness to the fragments \(L\), then the text guide to
+their images. The two scripts for each \(L\) together bound its
+defect. The witness contributes at most \(h\) edits in total, so
+at least \(d-h\) distinct text guide edits occur in the images.
+For a text edit at \(v\) and \(L=Z\fragmentco{a}{b}\), mark the
+width-\(d\) bins meeting
+\[
+       \fragmentcc{v-b-h}{v-a+h}\ \cap\ (I+p\mathbb Z).
+\]
+The bound on prefix drift proves that the true bin receives at
+least \(d-h\) marks. If \(p\le d\), enumerate the bins of the first
+interval. Otherwise enumerate the translates of \(I\) meeting that
+interval. The cost in bins per pair is \(O(1+|L|/\max(d,p))\).
+Summing gives \(O(d^2)\) marks, leaving \(O(d)\) bins.
+
+After all the windows for \(Z\), translate the surviving bins back
+by its starting coordinate in \(X\), enlarge by \(t\) in each
+direction and give each resulting width-\(t\) bin weight \(l\) once
+for the region. There are \(O((u/l)d)=O(t)\) such bins per region.
+The total work is
+\(\softO(\sum_Z (u/l)d^2)=\softO(t^2)\).
+In a global witness the regions using more than their respective
+\(h\)'s have total length at most \(u/4\). Its bin therefore has
+weight at least \(M'-u/4\ge M'/3\). The sum of all weights is
+\(O(tM')\), as required.
+\end{proof}
+
+
+\subsection{Proofs for \texorpdfstring{\cref{outer:windows}}{the window reduction}}
+
+\rsouterfilter*
+
+\begin{proof}[Proof of \cref{outer:filter}]
+Partition $\mathcal D$ into groups of $G$ consecutive diagonals, truncating
+the rightmost group. In round zero a group stores the largest row reached
+by an exact extension from row zero on one of its diagonals. In each of
+$k$ further rounds, take the largest row of this group and its neighbors
+from the previous round, advance it by one (up to row $m$), and extend
+from there on the best diagonal of the group. Stop if a group reaches row
+$m$. Both the neighbor choice and the successful exact run are recorded.
+
+An extension tests a pattern suffix against suffixes starting at positions
+in one interval of the window. In the sorted suffix order, only the
+predecessor and successor of the pattern suffix among the allowed text
+suffixes need to be tested. The suffixes sharing any fixed prefix form an
+interval in this order. A segment tree over text positions, with sorted
+suffix ranks at every node, finds the two candidates in polylogarithmic
+time. The two longest common extension queries then suffice. This uses
+$\softO(m)$ preprocessing once in the window and $O(1+k/G)$ group
+updates per round.
+
+Suppose a path with at most $k$ edits ends in the bin. Its initial exact
+run lies on a diagonal in $\mathcal D$. At each edit its diagonal stays
+in its group or moves to a neighboring group. Its pattern row increases
+by at most one. By induction the stored row before the update is at least
+the row before that edit. If the seed of the update lies inside the
+following exact run, extension on the path's diagonal reaches the end
+of the run. If it lies past the run, the seed already suffices. The path
+therefore forces the filter to reach row $m$.
+
+Read a successful trace in path order. Consecutive exact runs are
+separated by at most one pattern row and their diagonals differ by
+$O(G)$. In text coordinates relative to $s$, connect them by a vertical
+move and horizontal moves in either direction. Include $O(k)$ horizontal
+moves at the two ends to connect $(0,0)$ and $(m,m)$. There are $O(kG)$
+axis moves in this walk. For each column $y\in\fragmentco{0}{m}$, keep
+its earliest crossing to $y+1$ if that crossing is an exact diagonal
+edge. The crossings occur in column order. The kept edges match increasing
+pattern and text positions, and all but $O(kG)$ text positions have a kept
+edge, since the remaining crossings are horizontal moves. The kept edges
+are still a list of $O(k)$ runs. They can be found from the trace without
+expanding it by maintaining the largest column seen and retaining each
+run's suffix of new columns, restricted to $\fragmentco{0}{m}$.
+
+Fill each gap between kept runs by pairing as many positions as possible
+and then inserting or deleting the remaining letters. The diagonal is
+monotone in each gap and both endpoints have deviation $O(k)$ from $s$.
+Divide the filler into portions of at most $G$ alignment columns. There
+are $O(k)$ portions since the total filler length is $O(kG)$ and there
+are $O(k)$ gaps. The exact runs and explicit portions can be stored in
+time proportional to the trace length and the total size of the filler,
+or the filler letters can be left as references to input fragments.
+Even explicit storage fits $\softO(k^2/G)$ since $G^2\le O(R^2)\le O(k)$.
+\end{proof}
+
+\rsouterhierarchy*
+
+\begin{proof}[Proof of \cref{outer:hierarchy}]
+\emph{A short self-translation of the pattern.}
+For this construction alone, thin the survivors to spacing greater than
+a sufficiently large multiple of $k$, losing only a constant factor
+in their number. The closest two have gap $d=O(m/N)$ and $d\gg k$,
+where the constant in $\gg$ can be chosen arbitrarily large. Compose
+their two scripts on their common text interval. This gives an
+alignment between a prefix $X_0\fragmentco{0}{e}$ and a suffix
+$X_0\fragmentco{f}{m}$, with $f=d+O(k)$ and $e=m-d+O(k)$.
+Its cost is $K=O(kG)$ and every vertex has displacement $d+O(k)$.
+To see this directly, restrict both scripts to their overlapping
+text positions and intersect their exact matches there. The matched
+positions in the pattern differ by $d+O(k)$. The discarded pattern
+positions inside the overlap are charged to the filler of one of
+the scripts. Choose endpoint lifts at the beginning of the later
+script and the end of the earlier script. Filling the resulting gaps
+preserves the displacement bound. We use the alignment only for the
+static preparation.
+
+\emph{Transporting neighborhoods.}
+Let $F$ be the monotone cut map of the self-translation. Starting
+at $x_0=0$, take
+$x_{i+1}=F(x_i)$ while $x_i\le e$. Every successive interval
+has length $d+O(k)$. If the last cut is before $m$, the remaining
+tail has length at most $m-e=O(d)$. By thinning, every required
+$O(k)$ neighborhood lies in the union of two consecutive intervals,
+including the last interval and the tail.
+
+Store the exact self-comparison hierarchy of each such pair.
+Build the first directly in $\softO(d^2)$ time. A pair of
+full intervals maps to the next pair whenever that pair also consists
+of full intervals. Apply the corresponding restricted edits to both
+axes at $\softO(d)$ per edit by \cref{pre:hierarchy}. The source pairs
+overlap at most twice, so this costs $\softO(dK)$ in total.
+Build a final pair containing a tail directly in $\softO(d^2)$ time.
+The cuts and script restrictions can be found from the edit list by
+ordered searches.
+
+Crop the $O(1+m/k)$ required self-comparisons on the $k$-grid,
+using a constant number of interval removals from the corresponding
+persistent hierarchies. Each crop costs $\softO(d)$.
+The total is $\softO(d^2+dK+(1+m/k)d)$. Since
+$d=O(m/N)$, $N\gtrsim R^2G$, $K=O(kG)$ and $k\ge R^2$,
+we have $d^2=O(k^2R^2)$, $dK=O(k^2R)$ and
+$(1+m/k)d=O(kR^4)=O(T_*)$.
+
+For an anchor, apply its script to the second axis only in each
+cropped hierarchy. The physical text positions are within $O(k)$
+of the anchor translation. Each edit is needed in only constantly
+many enlarged neighborhoods. This costs $\softO(m+k^2G)$
+per anchor, including the $O(k)$ end extensions initialized directly.
+
+\emph{Adding the meshes.}
+Include the prescribed literal and image positions, using the
+literal mesh for a movable slab cut. Apply the two interval trees
+of \cref{pre:hierarchy} in each enlarged neighborhood. Its count
+allows $\softO(k/R)$ additional points with a polylogarithmic
+factor. The preparation over all neighborhoods per anchor costs
+$\softO(mk/R)$. The same lemma gives the stated crop cost.
+\end{proof}
+
+\rsouterinstall*
+
+\begin{proof}[Proof of \cref{outer:install}]
+Suppose the pattern is transported. A patch of $X$ against a
+trimmed exact end on $Y$ can use a crop of $(X,Y')$. More
+generally, against any explicit $O(R)$-length piece of $Y$
+split the patch into its exact runs and true packets before
+putting their matrices together. Each exact run is a crop of
+$(X',Y)$ of dimensions $O(R^2)$, with arbitrary endpoints
+allowed by \cref{outer:hierarchy}. Two actual pieces of lengths
+$O(R)$ can be initialized directly in $\softO(R^2)$ time. The
+number of parts over all patches is $O(1+a)$, and joining in
+each patch costs $\softO(R^2)$ per part. Transposition proves
+the alternative orientation. Only pairs that can actually meet
+a strip need to be prepared, although the product bound permits
+preparing all pairs.
+
+For a full matrix choose the orientation with
+$\mu\asymp 1+\min(a,b)$ patches and runs. A clean run against the
+whole opposite fragment is a crop of side lengths $O(u)$.
+For each patch, compare against the consecutive exact runs and
+explicit pieces of the opposite fragment. A clean run there of
+length $v$ gives a crop costing $\softO(v+R^2)$. The explicit
+pieces use the paired-patch matrices. The sum of clean lengths
+is $O(u)$. Join first along each strip and then across the
+strips, using balanced trees and the joins of \cref{pre:hierarchy}.
+This gives cost
+\[
+ \softO\bigl(u\mu+R^2(1+a)(1+b)\bigr)
+  =\softO\bigl(R^2(1+a)(1+b)\bigr),
+\]
+as $\mu^2=O((1+a)(1+b))$. The length cutoff uses the actual
+smaller count for this test. Installing a matrix leaves the pattern tree unchanged.
+
+If the text is clean, the pattern ends are fixed literal cuts
+in the presentation $(X,Y')$. Use a matrix for the literal
+pattern interval against its whole neighboring static text
+interval, allowing all possible image columns. A comparable
+entry only uses the columns of the comparison between its two
+endpoints, and the augmented entries at incomparable endpoints
+are Manhattan distances. To store these matrices costs
+$\softO(k^2/u)$ per $O(k)$ neighborhood at nominal scale $u$, since
+there are $O(k/u)$ untrimmed literal pattern intervals and cropping each
+costs $\softO(k)$. For trimmed pieces use the mesh count of
+\cref{grid:leafmatrices}. This is absorbed by the neighborhood budget
+of \cref{outer:hierarchy}. If a sweep needs vertical sides
+of a disjoint clean text cell, use the canonical intervals of
+its image and at most $O(R)$ singleton slices at the two ends.
+Singleton entries use an occurrence test for the letter in
+the opposite fragment, with sorted position lists.
+\end{proof}
+
+
+\subsection{Proofs for \texorpdfstring{\cref{sec:duration}}{the envelopes}}
+
+\rslemenvelope*
+
+\begin{proof}[Proof of \cref{lem:envelope}]
+We describe the updates in terms of the intercept columns.
+Column $s$ stores $I_{f_j}(s)$ in row order. We then give
+the tree representation and account for bulk operations.
+
+\paragraph{Convolution and elementary changes.}
+For interval domains $U,V$, full convolution by a kernel $K$
+maps $F$ to
+\[
+ (F\star K)(x)
+  =\min_{u\in U,\ x-u\in V}\bigl(F(u)+K(x-u)\bigr)
+  \qquad \text{for }x\in U+V .
+\]
+It distributes over the pointwise minimum of rows. Convolution
+of two convex rows is convex. Start at the two left endpoints
+and allocate each next unit to the smallest available forward
+difference of the two rows. The smallest differences form
+prefixes of the two difference lists, so their sum gives
+the optimum at that position. The intercept of the product
+at slope $s$ is the sum of the two intercepts, since the
+minimum separates over its two arguments. Thus a convolution
+adds one common constant $I_K(s)$ to each column $s$ and
+translates every breakpoint at slope $s$ by $p_K(s)$.
+The row order is unchanged. The intercepts of the kernel
+follow by a single scan of its slope counts, or by binary
+search on its differences using its entry oracle.
+
+Translating the domain by $u$ and the values by $v$ adds
+$v-su$ to column $s$. Reflection $x\mapsto u-x$ reverses
+the rows and replaces column $s$ by column $-s$, translated
+by $-su$. Indeed $f(u-x)-sx=f(y)+sy-su$
+with $y=u-x$. Its breakpoints are reflected and the row
+order is restored by the reversal. A single affine row is
+prepared by taking, at each slope, the smaller intercept of
+its two endpoints.
+
+\paragraph{Clipping, splitting, and joining.}
+Clipping the right endpoint to $b'$ clamps every breakpoint
+from above at $b'$. Retain column $\alpha$ and proceed in
+increasing slope order. For row $j$, the new intercept at
+$s$ is
+\[
+ \max\bigl(I_{f_j}^{\rm old}(s),
+                 I_{f_j}^{\rm new}(s-1)-b'\bigr).
+\]
+Until an old breakpoint exceeds $b'$, the intercepts remain
+unchanged. Once one exceeds $b'$, all subsequent old
+breakpoints in the row also exceed it, so each later
+breakpoint is clamped. The affected rows at a fixed slope
+are therefore a suffix found by binary search. Copy the
+corresponding part of the preceding, already updated,
+column and shift it by $-b'$. This keeps the values on
+the retained interval and gives the new right ray.
+To clip the left side to $a'$, proceed backward from
+column $\beta$ and replace an initial part of column
+$s-1$ with column $s$ shifted by $a'$. Equivalently
+clamp each old breakpoint from below by $a'$. Clamping
+preserves the two breakpoint orders.
+
+To split between $x$ and $x+1$, find the smallest minimizing
+row indices $i,j$ at those two positions. They satisfy
+$i\le j$. Keep all rows through $i$ on the left and all
+rows from $j$ on the right, and clip their domains.
+The minimizing-row order shows that the retained rows
+suffice. At most one row is duplicated by a split. Restrict
+to an arbitrary interval by two such operations.
+
+To join two adjacent envelopes, stack the left list before
+the right list, extending the domain of every row by its
+extreme rays. The breakpoints from the left interval precede
+those from the right. On the right interval the minimum of
+the left rays is the final left value plus $\beta$ times
+the distance to it. This cannot improve the right values
+by their slope bound, including the join. On the left
+interval use the same argument with the initial right value
+and slope $\alpha$. This proves that stacking gives exactly
+the desired join.
+
+\paragraph{Column trees and point queries.}
+Use a persistent balanced sequence tree for each column.
+Each node stores the number of logical rows, the minimum
+intercept with its first and last attaining rows, and lazy
+offset and reversal tags. An indexed lookup, range minimum,
+split, or join takes polylogarithmic time. In a split one
+descends along a path by subtree sizes and joins the
+off-path subtrees in order. A join copies and rebalances
+only the paths at the common boundary. Tags for a common
+shift or reversal are pushed only at copied nodes. In
+particular copying a suffix from the neighboring column
+shares its subtrees. Each preceding update uses
+$\softO(B)$ such operations. Row labels may be stored
+in a separate sequence tree making the same row-order
+changes. Copying an intercept from the neighboring column
+preserves its row index and therefore its label.
+
+For a point query at $x$ find, at each slope after $\alpha$,
+the prefix of rows where $p_{f_j}(s)\le x$. Their lengths
+are nonincreasing with $s$. The consecutive differences of
+these prefixes partition the rows into groups according to
+their largest maximizing slope. In the group of slope $s$,
+query the minimum in column $s$ and add $sx$. Taking the
+minimum of these answers gives the required value and
+row. An individual row can instead be evaluated by binary
+searching for its largest maximizing slope, using
+\cref{dur:row}.
+
+\paragraph{Installation from rows or from samples.}
+Suppose entry queries are supplied for an ordered list of
+$l$ convex rows. The intercept $I_{f_j}(s)$ is available in
+polylogarithmic time by binary search on the differences of
+$f_j$ to find the point minimizing $f_j(x)-sx$.
+The intercept matrix on rows and slopes is Monge because
+$I_{f_j}(s)-I_{f_j}(s-1)=-p_{f_j}(s)$ is nonincreasing
+down the rows.
+Prepare one static balanced tree on the rows of this
+matrix for range-minimum queries at any slope. At an
+internal node let $A(s),C(s)$ be the minimum values of
+its left and right children. Then $C(s)-A(s)$ is
+nonincreasing. In detail, at slopes $s<s'$ take an
+attaining left row at $s'$ and right row at $s$.
+Uncrossing their two entries uses Monge to bound the sum
+of the opposite two minima. This gives
+$A(s)+C(s')\le A(s')+C(s)$. Store the first slope
+where the right child beats the left, and the first
+where it ties or beats it. Find these thresholds by
+binary search using queries in the two completed child
+trees. A group minimum at any slope now descends through
+one path, with either tie rule. An arbitrary row range
+is a union of logarithmically many such groups. Building
+this tree bottom up costs $\softO(l)$.
+
+For explicit samples of $F$, use one row for each sample
+$j$, of the form
+\[
+ f_j(x)=F(j)+\max\bigl(\alpha(x-j),\beta(x-j)\bigr).
+\]
+The slope bound implies $f_j(x)\ge F(x)$ and equality
+holds for $x=j$. The intercepts of this row are
+$F(j)-sj$ and its breakpoints are all $j$, so the same
+static tree applies directly. In either installation,
+a leaf of a column tree may stand for the entries of a
+whole interval of the static tree. It stores a reference
+to the interval, orientation, original slope and common
+offset. Its minimum and attaining row come from the
+static queries. Splitting such a leaf only makes two
+interval references. A copied leaf retains its original
+slope parameter. Thus $B$ implicit leaves suffice for
+installation even when $l$ is large, and balancing is by
+the number of leaves while indexed lookup uses their logical
+row counts.
+
+\paragraph{Bulk operations and labels.}
+Split out the requested interval. If its envelope has
+$h$ rows, list the values and attaining indices by monotone
+matrix search in $\softO(h+l)$ time. Query the middle
+column by scanning the current row range, then recurse on
+the two subranges separated by its minimizing row. The
+total scanned row counts at a depth are $O(h+l)$ by the
+minimizer order. Each matrix entry uses one row evaluation.
+Discard these $h$ rows, then either initialize from the
+new samples or reinstall the same values and rejoin the
+neighbors. If requested, give each reinstalled sample the
+label of its attaining row. Thus its new ray row knows the
+label of the value at its cone vertex.
+
+Charge a discarded row to its creation. Initialization
+and replacement create at most one row per introduced
+sample or supplied convex row. An affine interval creates
+one. A split creates at most one additional row, and
+the other updates preserve or reduce the total number of
+logical rows in the live arrays. The read-only versions
+for row retrieval share the trees and do not participate
+in destructive updates. This accounts for all bulk
+reads and proves the amortized costs. When the slope
+interval is a singleton, the same formulas use one column
+and no breakpoint tests.
+\end{proof}
+
+
+\subsection{Proofs for \texorpdfstring{\cref{seam:section}}{the seams}}
+
+\rsseamcanonical*
+
+\begin{proof}[Proof of \cref{seam:canonical}]
+Use vertices $(x,\phi)$, where $x$ counts physical letters read and
+$\phi\in\fragmentco{0}{q}$ is the reference phase.  A repeated vertex
+would give a positive-cost cycle.  Replacing a subpath between two
+vertices preserves the phases of the suffix, since the total
+reference length may change by whole periods.  Hence, between two
+common vertices in the same order the canonical guides coincide.
+Otherwise the cheaper subpath, or the lexicographically earlier one
+in a tie, improves the other guide.  Neither sequence of steps can
+be a proper prefix of the other, by the cycle observation.
+
+On the common fragment the second guide uses fewer than
+$2q+q/100$ edits.  Indeed, copy the first guide there and insert
+fewer than $q$ reference letters at each end to reach the required
+phases.  This argument allows the ordered lifts of the endpoints
+used by the second guide.  Each margin of $10q^2$ letters contains
+a run of $q$ consecutive letters matched exactly by both guides.
+To see this, delete the physical letters on nonmatching steps and break
+at all edits, including those of zero physical width.  With $e$ edits
+in the two guides, at most $e$ letters disappear and at most $e+1$
+runs remain.  Here $e<3q$.  On a common run of length $q$ the
+phases must agree by primitivity.  Choosing a common vertex in each
+margin proves the agreement.  For overlapping margins there is
+nothing to prove.
+
+\emph{Computing the guide.}
+For each budget $j$ and residue $d=(\phi-x)\bmod q$, store the
+leftmost $x$ from which the physical suffix can be read with cost
+at most $j$ and arbitrary final phase.  Denote this threshold by
+$F_j(d)$.  Every larger $x$ on this residue is feasible.  Removing a
+letter at the start of each of two nonempty strings cannot increase
+their edit distance.  Indeed, clip an alignment at the earliest vertex
+where both coordinates have advanced and reach that vertex from
+$(1,1)$ along one axis at no greater cost.  For an empty reference
+one may just delete the shorter physical suffix.
+
+At budget zero, extend backwards by matches from the physical end
+on each residue.  For budget $j+1$, start at
+\[
+  \max\bigl(0,\min\bigl(F_j(d),F_j(d-1)-1,
+                      F_j(d+1),F_j(d)-1\bigr)\bigr)
+\]
+and again extend backwards by matches.  Residue arguments are taken
+modulo $q$.  The four terms allow the old budget, a physical deletion,
+a reference insertion and a diagonal step.  They give the threshold
+before the initial run of matches, by feasibility of all suffixes
+past a threshold.  In the first budget reaching $x=0$, take the
+smallest feasible starting phase.  Trace forwards, testing successive
+steps in the prescribed order against the remaining suffix budgets.
+A match is always feasible when the next letters agree, by common
+prefix cancellation.  If an optimum used an empty reference instead,
+replace its initial deletion by a match.
+
+Skip entire runs of matches in either direction by longest common
+extension queries.  One can test an initial period against $QQ$,
+then test equality on the physical string at distance $q$.  The
+reverse direction uses the reversed words.  Computing the least
+rotation and preparing $QQ$ takes $\softO(q)$ time, for instance by
+sorting suffixes.  The table has $O(q(t+1))$ entries and the forward
+trace takes $O(t+1)$ queries.
+\end{proof}
+
+\rsseampure*
+
+\begin{proof}[Proof of \cref{seam:pure}]
+Translate all reference positions by a common multiple of $q$
+whenever needed.  Start with two copies of a fragment of
+$Q^\infty$ of length a sufficiently large multiple of $W$.  It
+contains any required phase with room for an interval of length
+$O(W)$, with the constants fixed in advance.  Build the persistent
+hierarchy of \cite[Theorem~5.10]{GK25} for these two copies.
+
+On a physical interval of length $O(W)$ with $e'$ guide edits,
+crop one copy to its reference and the other to the desired pure
+comparison interval.  Install the $e'$ edits on the former copy.
+The crop and updates cost $\softO(W(1+e'))$.  If the reference of
+the physical interval is empty, the interval has length at most
+$e'$ and can instead be installed by substitutions and insertions
+starting with one letter.  In general one can keep an extra terminal
+letter throughout the edits and remove it at the end.  Empty physical
+strings and empty opposite intervals have direct distance formulas.
+This construction supplies the top-to-bottom entries with the physical
+interval on the row axis.  Use Manhattan distance for incomparable
+endpoints.  It proves the lemma when $h=O(W)$.
+
+For longer $F$, bound the cost of any queried ordered pair by
+$e+|z-a|+|z'-(a+\ell)|=O(W)$, using the guide and the two changes
+of endpoints.  Along a forward shortest path from $(0,z)$, the
+column at physical row $x$ therefore differs from $a+x$ by at
+most $C_2 W$ for a fixed $C_2$.  Partition $F$ into intervals of
+length between $10C_2W$ and $20C_2W$, merging a short tail or
+using the short construction if necessary.  At each cut $x$ take
+the whole window of radius $C_2W$ about $a+x$, including the two
+end windows.  Increase $C_2$ in advance to cover the prescribed
+endpoint ranges.  Adjacent windows are ordered and disjoint.
+
+For each interval obtain its matrix between the two windows by
+the short construction.  Multiply these matrices in order by
+\cref{pre:product}.  The product gives the exact answer because a
+shortest path visits the windows, and every concatenation is feasible.
+Every partial product is Monge and remains 1-Lipschitz in the two
+outside indices, by taking a minimum of the translated rows or
+columns at a join.  Hence, each product costs $\softO(W)$.
+Ordered lifts at the cuts partition the edits, even when several
+edits occur at one cut.  Summing over $O(1+h/W)$ intervals gives
+the stated time.
+\end{proof}
+
+\rslemboundarysites*
+
+\begin{proof}[Proof of \cref{lem:boundary-sites}]
+Use two sweeps.  One visits the requested rows from top to bottom,
+ordering each row from left to right.  The other visits the
+requested columns from left to right, ordering each column from
+bottom to top.  We call the successive complete lines of either
+sweep its layers.  Sort the sites from left to right and fix one
+priority order for ties.  At a duplicate position keep only the
+best site under this rule.  An empty list requires no search.
+
+\emph{Step 1. Two properties of either sweep.}
+For any subset of the sites, their winning positions on a layer
+occur in site order.  Indeed, let $v_i,v_j$ be two sites with
+$i<j$ and let $z,z'$ occur in this order on the layer.  Then
+\[
+ d_+(v_i,z)+d_+(v_j,z')
+       \le d_+(v_i,z')+d_+(v_j,z).
+\]
+For a row, choose shortest paths on the right-hand side staying
+above or on the row.  Use forward paths for ordered endpoints.
+If the target lies to the left of the site, move left on the top
+row before descending, attaining Manhattan distance.  The paths
+intersect by the order on the boundary of this smaller rectangle.
+For a column, the endpoints are ordered and we use forward paths
+staying to its left or on it.  The same boundary order holds
+precisely because the column is read from bottom to top.  Swap the
+two suffixes at an intersection to obtain the inequality.  On the
+top row itself use the ordinary distances on a line.  Adding the
+site weights preserves the inequality.  The earlier of any two
+sites therefore wins a prefix against the later one, with ties
+settled consistently.
+
+Also, a site winning nowhere on a layer wins nowhere on a later
+layer.  Every path from that site to the later layer meets the
+earlier one, since a step changes each coordinate by at most one.
+At this crossing on a shortest path a better site, including one
+winning by priority, could follow the same suffix.  Both properties
+apply to any fixed pair or triple of sites.
+
+\emph{Step 2. Scheduling deletions.}
+Keep the remaining sites in a balanced search tree.  For neighbors
+$i,j$ and layer $a$, let $b_{ij}(a)$ be the number of vertices
+where $i$ beats $j$.  Find this prefix length by binary search.
+For a site $j$ with current neighbors $i,k'$, the vertices where
+it beats both neighbors have zero-based ranks in
+\[
+               \fragmentco{b_{ij}(a)}{b_{jk'}(a)} .
+\]
+Use zero for a missing lower bound and the layer size for a
+missing upper bound.  Take the interval to be empty if the lower
+bound is at least the upper bound.  By the second property applied
+to these sites alone, emptiness persists as long as we test the
+same neighbors.  Binary search the sorted list of requested
+layers for the earliest empty interval at or after the current
+layer.  Schedule a deletion there if it exists.
+
+Keep the scheduled deletions in a priority queue.  When one is
+due, remove that site and recompute the schedules of its surviving
+neighbors, including the current layer in both searches.  Finish
+all deletions at a layer before answering any queries there.
+Each removal is safe since the site loses even against its
+neighbors alone.  After the removals, consecutive prefix bounds
+increase strictly from zero to the layer size.  Each interval is
+the true winning interval of its site.  Indeed, at a vertex of the
+interval all consecutive comparisons on the left prefer the right
+member, and those on the right prefer the left member.  Transitivity
+gives the claim.
+
+There are at most $p$ distinct target layers to process.
+There are at most $s$ deletions and $3s$ schedule computations.
+For a query, binary search the current sites using the adjacent
+prefix bounds, recomputing a bound when needed.  Each search uses
+polylogarithmically many distance queries.  This gives the stated
+time even with a separate initialization for each sweep.
+\end{proof}
+

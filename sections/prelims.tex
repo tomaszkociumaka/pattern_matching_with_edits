@@ -1,0 +1,42 @@
+\section{Preliminaries}\label{sec:prelims}
+
+For integers \(i\le j\), we write \(\fragmentcc{i}{j}=\{i,\dots,j\}\) and \(\fragmentco{i}{j}=\{i,\dots,j-1\}\),
+and similarly \(\fragmentoc{i}{j}\) and \(\fragmentoo{i}{j}\). Logarithms are binary, and
+\(\lg x\coloneqq\log\max(2,x)\). The notation \(\softO(\cdot)\) hides factors polylogarithmic in the
+argument, and \(\softO_\eps(\cdot)\) also allows the constant factor and the exponent of the polylogarithmic
+factor to depend on the constant \(\eps\). We write
+\(\iv{\varphi}\) for the value \(1\) if the condition \(\varphi\) holds and \(0\) otherwise. Each part of the
+paper fixes its own parameters (such as \(R\), \(J\) and \(D\)); their meanings in \cref{part:upper} and
+\cref{part:lower} are unrelated.
+
+\paragraph{Strings.}
+A string \(X\) of length \(|X|\) is a sequence of letters \(X[0],\dots,X[|X|-1]\). For
+\(0\le i\le j\le|X|\), the fragment \(X\fragmentco{i}{j}\) consists of \(X[i],\dots,X[j-1]\) together with
+its location in \(X\); a position \(i\in\fragmentcc{0}{|X|}\) is the boundary just before \(X[i]\). A
+substring of \(X\) is a string that occurs in \(X\) as a fragment. We write \(X^r\) for the concatenation of
+\(r\) copies of \(X\), and \(\overline X\) for the reversal \(X[|X|-1]\cdots X[0]\).
+
+\paragraph{Alignments and edit distance.}
+An \emph{alignment} of strings \(X\) and \(Y\) is a monotone lattice path from \((0,0)\) to \((|X|,|Y|)\) whose
+steps are \((1,0)\), a \emph{deletion} of a letter of \(X\); \((0,1)\), an \emph{insertion} of a letter of
+\(Y\); and \((1,1)\), which \emph{aligns} \(X[i]\) with \(Y[i']\) for the step from \((i,i')\) to
+\((i+1,i'+1)\). An aligned pair is a \emph{match} if the two letters are equal and a \emph{substitution}
+otherwise. The \emph{cost} of an alignment is the number of deletions, insertions and substitutions, which we
+call its \emph{edits}, and the edit distance \(\ed(X,Y)\) is the minimum cost of an alignment of \(X\) and
+\(Y\). Every alignment of \(X\) and \(Y\) costs at least \(\bigl||Y|-|X|\bigr|\); more precisely, its cost
+equals \(|Y|-|X|+E\), where \(E\) is the number of substitutions plus twice the number of deletions.
+Restricting an alignment to the rectangle between two of its vertices yields an alignment of the corresponding
+fragments, and the costs of the restrictions to consecutive pieces add up to the total cost.
+
+\paragraph{Pattern matching with edits.}
+Given a pattern \(P\) of length \(m\), a text \(T\) of length \(n\) and a threshold \(k\), a
+\emph{\(k\)-edit occurrence}, from now on simply an \emph{occurrence}, of \(P\) in \(T\) is a fragment \(T\fragmentco{s}{e}\) with \(\ed(P,T\fragmentco{s}{e})\le
+k\). The reporting version asks for the set of starting positions
+\[
+  \Occ_k(P,T)\coloneqq\bigl\{s\in\fragmentcc{0}{n}:\ \ed(P,T\fragmentco{s}{e})\le k
+  \text{ for some }e\in\fragmentcc{s}{n}\bigr\},
+\]
+and the decision version asks whether \(\Occ_k(P,T)\ne\emptyset\). For strings \(X\) and \(Y\), we write
+\(\edp(X,Y)\coloneqq\min_{e}\ed(X,Y\fragmentco{0}{e})\) for the edit distance between \(X\) and the closest
+prefix of \(Y\), so that \(s\in\Occ_k(P,T)\) if and only if \(\edp(P,T\fragmentco{s}{n})\le k\). Equivalently, an occurrence is given by an
+alignment of \(P\) with a fragment of \(T\) of cost at most \(k\).

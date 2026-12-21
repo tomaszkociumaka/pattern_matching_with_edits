@@ -1,0 +1,177 @@
+\section{Centers without an Opposing Pair}
+\label{sec:unpaired}
+
+Two constructions leave one stretch without encounters. For
+\(q^2\ge c_*t\) this follows from \cref{loc:isolated}. When
+\(q^2<c_*t\) and \(b_*=0\) in \cref{port:pair-counts}, a mark
+passed during a short joined interval would give an opposing
+pair, as would overlapping short intervals. The exclusion of
+\cref{loc:select} covers longer intervals.
+
+Use the two exterior pattern cuts from \cref{loc:isolated}
+or \cref{seam:selection}, respectively. The outside contacts
+\(A,B\) of a witness lie at or before the first and at or after
+the last cut, respectively. Each contact lies in the same free
+buffer as its cut, facing pure text. At both cuts take the
+same signed rail indices within \(C\lceil t/q\rceil\) of the center, with \(C\) sufficiently
+large to include the witness rails, the tests below and their
+neighbors, by the \(O(t)\) total variation and drift. Take
+the exclusion margins larger still. Assign sources to their cores
+and probes to their enlarged output windows by \cref{loc:centers}.
+A local interval meets constantly many centers. Write
+\(p_{\mathrm{in}},p_{\mathrm{out}}\) for its numbers of
+sources and probes. Skip a center with no assigned source.
+
+\subsection{The Good Case}
+
+Use the fixed pattern kernels between the two exterior cuts.
+Find the intervening text sublist by predecessor searches on the
+translated ends. The end exclusions keep its joined intervals
+away from the exterior cuts, so only free pieces can be partial.
+All gate pairs therefore use the same sublists in \cref{dur:fixed}.
+
+Let $A_u(i)$ and $B_v(j)$ be the adjusted exterior distances from
+physical input $u$ to entrance rail $i$ and from exit rail $j$ to
+physical probe $v$, respectively. The unweighted entry is
+\begin{equation}
+ \min_{i,j}\bigl(A_u(i)+\mathcal K(j-i)+B_v(j)\bigr)
+   =\max_{s\in\mathcal S}
+     \bigl(I_{A_u}(s)+J(s)+I_{B_v}(-s)\bigr).
+ \label{unpaired:entry}
+\end{equation}
+Indeed, for the raw distance \(D\) across either fixed exterior
+against pure text, \(D(x+q,y+q)=D(x,y)\). Monge on the two pairs
+of endpoints spaced by \(q\) gives
+\(2D(x,y)\le D(x,y-q)+D(x,y+q)\), and likewise in \(x\).
+Thus the exterior costs are convex, also after adjustment.
+Increasing a rail index by one increases its signed diagonal
+by $q$ and changes the raw cost by at most $q$. Hence both $A_u$ and
+$j\mapsto B_v(-j)$ have slopes in $\mathcal S=\fragmentcc{-2q}{0}$.
+Include both in the convolution of \cref{dur:fixed} at zero,
+since $i+(j-i)-j=0$. In the last term \(I_{B_v}(-s)=\min_j(B_v(j)+sj)\)
+is the intercept of the reflected row at \(s\).
+
+Use the prefix sums in \cref{seam:exteriors} for $J(s)$ and
+convex searches on the retained windows for the exterior
+intercepts, using \cref{seam:pure} at the actual endpoints.
+The maximum over slopes takes a binary search by concavity. The matrix
+in signed source and probe order is Monge. The exterior factors
+are Monge by \cref{pre:monge} (reverse both orders for negative
+sign), the middle by convexity, and the product by the
+uncrossing argument in the proof of \cref{pre:product}.
+Add $F(u)=f(u)-\sigma u$ to each input row before minimizing.
+The batch takes time linear in the sources and probes up to
+logarithms.
+
+Each cost in \cref{unpaired:entry} is safe by the
+common-duration interpretation and the two exact exterior
+comparisons. For a required good stretch, keep the incoming
+and outgoing rails of \(A,B\) at the exterior cuts. Extend
+the exterior paths along the free guides from \(A\) to the
+first cut and from the last cut to \(B\) at zero adjusted cost.
+Keep each unary jump, padding to the fixed kernel ends as in
+\cref{port:portal-lists}. The residual is minus the sum of the
+favorable free jumps. Hence the penalty vanishes. No intermediate
+rail choices are needed, since the common word directly witnesses
+the upper estimate.
+
+\subsection{The Bad Case}
+
+One search at the first exterior cut suffices for all the
+clean cuts of an ordinary strip. We need the rail indices of
+all brackets containing witness crossings in free gaps.
+
+\paragraph{One list of indices.}
+A bad winner needs \(b\le U_1(v_+)\le b+r-a_-q/2\) by
+\cref{port:level-search}. Skip this case if \(2r<q\). Otherwise use
+\cref{seam:pure,pre:monge} at the first exterior cut with the
+actual sources. Clip the exact adjusted minima at \(K\). The
+test gates \(v_-,v_+\) on the rails of \(B,A\) satisfy
+\cref{port:drops}. Indeed the comparison includes the prefix via
+\(A\) to \(v_+\), and the equal-reference connection from
+\(v_-\) to \(B\) gives the lower bound even after clipping.
+The drop is at least \((a_--a_+)q+c_-q/2\ge a_-q/2\).
+Perform the level searches and scans of \cref{port:level-search}.
+Query only the gates used in the searches, batching by depth.
+
+In fact the resulting list can cover every crossing of a free
+gap between \(A\) and \(B\). If \(i_A\) is the rail of \(A\),
+the contact indices in those gaps lie between \(i_A-a_-\) and
+\(i_A+a_+\), by partial sums of the jumps, counting each free
+change individually. Between successive contacts allow one
+further rail on either side. Since \(a_+<a_-\), one interval
+of \(O(a_-)\) consecutive brackets contains all these indices,
+the rails of \(A,B\), and all events between the two test gates.
+There are at least \(a_-\) such events, counting multiplicity. Choose the scan constant for this enlarged
+interval. The same two-scan proof covers it. Retain both ends
+of every marked bracket, in total \(O((1+r)/q)\) rail indices.
+This argument uses no bound on offsets inside unary comparisons.
+
+\paragraph{Keeping the prefix scores.}
+Run \cref{strip:ordinary} from the original sites, using the
+signed indices just found at every eligible clean cut. Restore
+the absolute signed index \(i\) before translating it. At row
+\(x\), for any column \(y_0\) in the pure margin, its gate is
+\(y_0+\widehat x-\widehat y_0+\sigma iq\), where the hats
+denote reference positions at the prescribed lifts. Enlarge the
+strip to include the tested gates. Keep dense
+incidences unrestricted and use the full compressed profile
+near marks.
+
+Before choosing ordinary cuts, add dummy pattern marks at pitch
+\(\Theta(U)\), including both ends, over the maximum exterior
+ranges across requests. Cover both cuts and outside contacts.
+These ranges have length \(O(\fp(R+Gq))\) by \cref{loc:select}
+or by \(LH=O(G\fp q)\) in \cref{loc:isolated}. The radius
+\(U=\Theta(R+t+q^2)\) of \cref{strip:parameters} therefore
+requires \(O(1+\fp+G\fp/q)=O(t)\) marks. Each point of every
+unary comparison, including the flanks between its contacts
+and fixed ends, lies within \(O(H+t)\) of a mark on its
+own axis. This follows from the joining distance and buffer
+lengths, with \(H=\Theta(q^2)\) in both cases. Allowing also
+for \(O(t)\) drift, a sufficiently large proximity constant
+ensures that every restricted cut crosses a free gap inside
+the stretch with a pure buffer on both axes.
+
+Induct through these cuts. Suppose the witness prefix score
+is still attained at its crossing before restriction. With no
+nearby edit, \cref{strip:cones} is exact on its bracket. One
+endpoint and a horizontal move therefore attain that same score.
+A strict improvement would contradict optimality by appending
+the suffix. If the preceding restriction is too close for the backward trace,
+the pure-buffer rule following \cref{strip:profile} gives the
+same conclusion, since the cones there are centered on rails.
+Both bracket endpoints are retained. The restart preserves the
+crossing score, so the witness suffix is still available.
+This induction allows augmented boundary moves. The raw cap is
+above the initial spread plus the witness cost, and the search
+using \(K\) was separate. Thus no clipping loses the required
+prefix. The strip discards scores at its raw cap and restores
+the normalization. Subtract the physical potential and clip at
+\(K\). All finite uncapped contributions remain feasible.
+
+Apart from the ordinary mark, matrix and incidence charges, the
+cost per call beyond its lists is
+\(\softO((1+\fp)(1+r)/q)=\softO(1+r)\), since there are
+\(O(\fp)\) ordinary factors before incidences and we visit
+them only when \(2r\ge q>C_0\fp\).
+
+\begin{lemma}[Transfer for centers without opposing pairs]
+\label{unpaired:transfer}
+For the isolated centers requiring two exteriors and the
+retained centers with \(b_*=0\), the good and bad
+calculations together give safe scores and preserve all
+required subcap probe values in
+$\softO(1+r+p_{\mathrm{in}}+p_{\mathrm{out}})$ time per
+local interval beyond shared preparations and the geometric
+charges of \cref{loc:near}.
+\end{lemma}
+
+\begin{proof}
+Take the minimum of the two branches at each assigned
+probe, and then the minimum over its assigned centers.
+Every candidate is safe. Every required witness is assigned
+to one of these centers and is either good or bad throughout
+its middle stretch. The corresponding branch preserves
+its value. Summing the two costs proves the time bound.
+\end{proof}

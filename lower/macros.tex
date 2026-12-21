@@ -1,0 +1,40 @@
+% Macros for the lower-bound part.
+% \input{lower/macros} in the preamble, after the main macros.
+% Shared macros are defined in main.tex; the \providecommand lines are fallbacks only.
+
+\usepackage{amssymb,mathtools,booktabs,enumitem,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+
+% --- Shared macros (fallbacks) ----------------------------------------------
+\providecommand{\fragmentco}[2]{[\,#1\mathinner{.\,.}#2\,)}
+\providecommand{\fragmentcc}[2]{[\,#1\mathinner{.\,.}#2\,]}
+\providecommand{\fragmentoc}[2]{(\,#1\mathinner{.\,.}#2\,]}
+\providecommand{\ed}{\mathsf{ed}}
+\providecommand{\softO}{\widetilde O}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\poly}{\operatorname{poly}}
+\providecommand{\twodots}{\mathinner{.\,.}}
+\providecommand{\iv}[1]{[\,#1\,]}
+
+% --- Lower-bound macros -------------------------------------------------------
+\newcommand{\la}{\mathsf a}
+\newcommand{\lb}{\mathsf b}
+\newcommand{\wbar}{\bar w}
+\newcommand{\pos}[2]{\langle #1,#2\rangle}
+\newcommand{\subseq}{\sqsubseteq}
+\newcommand{\Tinf}{T^{\infty}}
+\newcommand{\core}{P_{\mathrm{core}}}
+
+% --- Theorem environments not provided by main.tex -----------------------------
+\makeatletter
+\@ifundefined{definition}{\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}}{}
+\@ifundefined{remark}{\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}}{}
+\@ifundefined{hypothesis}{\theoremstyle{plain}\newtheorem{hypothesis}[theorem]{Hypothesis}}{}
+\makeatother
+\theoremstyle{plain}
+
+% --- Figure colours -----------------------------------------------------------
+\definecolor{lbmain}{HTML}{79619B}
+\definecolor{lbrecall}{HTML}{246891}
+\definecolor{lbstd}{HTML}{25816D}
+\definecolor{lbaccent}{HTML}{B94D33}

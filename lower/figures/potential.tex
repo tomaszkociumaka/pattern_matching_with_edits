@@ -1,0 +1,42 @@
+% Coordinates computed from the definition of Phi with the toy values
+% K=2, g=1.6, B=0.25, rho_0=3, D^2=3, d-1=0.4 by potential.py in this folder.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.15cm, y=.42cm, font=\footnotesize, line join=round, line cap=round,
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}}]
+% axes
+\draw[-{Stealth[length=2mm]}, black!70] (0,-.5) -- (11.4,-.5) node[below left] {displacement \(z\)};
+\draw[-{Stealth[length=2mm]}, black!70] (0,-.5) -- (0,13.2) node[above right] {\(\Phi(z)\)};
+% clamps
+\draw[black!45, dashed, line width=.5pt] (0,-.5) -- (11,10.5);
+\draw[black!45, dashed, line width=.5pt] (0,1.7) -- (11,12.7);
+\node[anchor=north west, black!60] at (9.2,8.3) {\(z-2B\)};
+\node[anchor=south east, black!60] at (2.2,4.0) {\(z+D^2(d-1)+2B\)};
+% test window
+\fill[lbstd!8] (2.75,-.5) rectangle (8.05,12.7);
+\node[text=lbstd!80!black, anchor=north] at (5.4,12.6) {test window \(t\in\fragmentcc{0}{D^2}\)};
+% the potential
+\draw[lbaccent, line width=1.3pt]
+ (0.000,-0.500) -- (0.723,0.223) -- (1.150,1.000) -- (1.500,1.000) -- (1.833,1.333) -- (2.750,3.000)
+ -- (3.250,3.000) -- (4.350,5.000) -- (4.850,5.000) -- (5.950,7.000) -- (6.450,7.000) -- (7.550,9.000)
+ -- (8.050,9.000) -- (8.968,10.668) -- (9.300,11.000) -- (9.650,11.000) -- (10.078,11.778) -- (11.000,12.700);
+% flat steps in the window
+\foreach \r/\v/\l in {3.0/3/\rho_0, 4.6/5/\rho_1, 6.2/7/\rho_2, 7.8/9/\rho_{D^2}} {
+  \draw[lbstd!85!black, line width=2.2pt] (\r-.25,\v) -- (\r+.25,\v);
+  \draw[black!35, densely dotted] (\r,-.5) -- (\r,\v);
+  \draw[black!70] (\r,-.5) -- (\r,-.75) node[below] {\(\l\)};}
+% a test row
+\draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, black!75] (4.6,4.2) -- (6.2,4.2)
+  node[midway, below] {\(g\)};
+\draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, black!75] (6.75,5) -- (6.75,7)
+  node[midway, right] {\(K\)};
+\draw[black!35, densely dotted] (4.85,5) -- (6.75,5);
+\end{tikzpicture}
+\caption{The potential \(\Phi\) of Lemma~\ref{lb:lem:length}, drawn with \(D^2=3\) and exaggerated
+\(d-1\) and \(B\). Inside the test window, \(\Phi\) is constant near each test displacement \(\rho_t\) (green)
+and rises by \(K\) from one step to the next, although consecutive steps are only \(g=K-(d-1)\) apart. Outside
+the window, \(\Phi\) follows one of the two dashed lines, which are \(D^2(d-1)+4B\) apart. A row of the
+change therefore raises \(\Phi\) by about \(K\), whether or not it performs a test; this is what bounds the
+number of rows.}
+\label{lb:fig:potential}
+\end{figure}

@@ -1,0 +1,65 @@
+% Overview of the lower bound: the two strings as rows, aligned row to row except in one change of offset.
+% Schematic, not to scale: the J pattern rows of the change are drawn stretched over the J+1 text rows.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.1cm, y=1cm, font=\footnotesize, line join=round,
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  rowbox/.style={draw=black!60, line width=.45pt},
+  act/.style={rowbox, fill=cmain!12},
+  inact/.style={rowbox, fill=white},
+  txt/.style={rowbox, fill=white},
+  fill block/.style={fill=black!30, draw=none},
+  anchor line/.style={draw=crecall!85!black, line width=.7pt},
+  brace/.style={decorate, decoration={brace, amplitude=3pt}, draw=black!55, line width=.4pt},
+  lab/.style={font=\scriptsize, text=black!70}]
+% text rows 0..12, each with a filler block at its end
+\foreach \i in {0,...,12} {
+  \draw[txt] (\i,0) rectangle (\i+1,.42);
+  \fill[fill block] (\i+.8,0) rectangle (\i+1,.42);
+}
+% pattern rows: left part (offset Delta), the change (drawn stretched), right part (offset Delta+1)
+\foreach \i/\s in {0/inact,1/inact,2/act,3/act} {
+  \draw[\s] (\i,2.6) rectangle (\i+1,3.02);
+  \fill[fill block] (\i+.8,2.6) rectangle (\i+1,3.02);
+}
+\foreach \j in {0,...,3} {
+  \pgfmathsetmacro{\xa}{4+1.25*\j}
+  \pgfmathsetmacro{\xb}{4+1.25*(\j+1)}
+  \ifnum\j>0 \ifnum\j<3 \draw[rowbox, fill=caccent!22] (\xa,2.6) rectangle (\xb,3.02);
+    \else \draw[act] (\xa,2.6) rectangle (\xb,3.02); \fi \else \draw[act] (\xa,2.6) rectangle (\xb,3.02); \fi
+  \fill[fill block] (\xb-.25,2.6) rectangle (\xb,3.02);
+}
+\node[lab, text=caccent!90!black] at (6.375,2.81) {test rows};
+\foreach \i/\s in {9/act,10/act,11/inact,12/inact} {
+  \draw[\s] (\i,2.6) rectangle (\i+1,3.02);
+  \fill[fill block] (\i+.8,2.6) rectangle (\i+1,3.02);
+}
+% the change: one window without anchors
+\fill[caccent!8] (4,.42) rectangle (9,2.6);
+\draw[caccent, line width=.9pt] (4,.42) -- (4,2.6);
+\draw[caccent, line width=.9pt] (9,.42) -- (9,2.6);
+\node[align=center, text=caccent!90!black] at (6.5,1.51)
+  {change of offset:\\ \(J\approx A^2\) pattern rows\\ into \(J+1\) text rows,\\ insertions only};
+% anchors: a filler of a pattern row matched to the same filler of a text row
+\foreach \x in {2,3} \draw[anchor line] (\x-.1,.42) -- (\x-.1,2.6);
+\foreach \x in {11,12,13} \draw[anchor line] (\x-.1,.42) -- (\x-.1,2.6);
+\node[lab, align=center] at (.85,1.51) {offset \(\Delta\)\\ \(\equiv0\pmod 3\)};
+\node[lab, align=center] at (10.0,1.51) {offset \(\Delta+1\)\\ \(\equiv1\pmod 3\)};
+% braces and labels
+\draw[brace] (0,3.12) -- (2,3.12) node[midway, above=3pt, lab] {inactive, guard \(\iv{3\mid i}\)};
+\draw[brace] (2,3.12) -- (11,3.12) node[midway, above=3pt, lab] {active rows, carrying the vectors of the first long list};
+\draw[brace] (11,3.12) -- (13,3.12) node[midway, above=3pt, lab] {inactive, guard \(\iv{3\mid i+1}\)};
+\draw[brace] (13,-.1) -- (0,-.1) node[midway, below=3pt, lab]
+  {text rows of length \(\tau\approx A^3\) with guard \(\iv{3\mid i'}\), carrying the vectors of the second long list};
+\node[lab, anchor=east] at (-.08,2.81) {\(P\)};
+\node[lab, anchor=east] at (-.08,.21) {\(T\)};
+\end{tikzpicture}
+\caption{The shape of a cheap alignment in the reduction, not to scale. Both strings consist of rows, each
+ending with the same block of filler tokens (grey). Outside one window, the alignment matches a filler of
+every pattern row with the same filler of a text row (blue lines), which fixes the offset, and pays exactly
+the baseline of the row. The threshold leaves less than one row length on top of the baselines. The guards
+force the offset to be \(0\) modulo \(3\) on the left and \(1\) modulo \(3\) on the right, so it changes once, by
+one row, in a window of \(J\approx A^2\) active pattern rows (orange). There the pattern part must be a
+subsequence of the text part, and this happens exactly when one of the test rows saves a token.}
+\label{fig:lower-rows}
+\end{figure}
