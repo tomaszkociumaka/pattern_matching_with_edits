@@ -1,0 +1,82 @@
+Pattern matching with edits~\cite{Sel80} asks, given a pattern \(P\) of length \(m\), a text \(T\) of length
+\(n\ge m\) and a threshold \(k\), for the starting positions of the fragments of \(T\) at edit distance at most
+\(k\) from \(P\), where the edit distance counts unit-cost insertions, deletions and substitutions. The
+classical algorithm of Landau and Vishkin~\cite{LV89} runs in \(O(nk)\) time. For small thresholds, a line of
+work~\cite{CH02,CKW22} culminating in the algorithm of Kociumaka~\cite{K26} achieves time
+\(\softO(n+k^3\cdot n/m)\), which is faster than \(O(nk)\) for \(k\ll\sqrt m\).
+
+\paragraph{The companion paper.}
+In the companion paper~\cite{KN26}, we gave a deterministic algorithm running in time
+\(\softO(nk^{4/3}/m^{1/3})\) for \(m^{2/5}\le k\le m\)~\cite[Theorem~1.1]{KN26}. Under the four-list Orthogonal
+Vectors Hypothesis~\cite{Wil18}, no randomized algorithm decides whether a binary text of length \(n=2m\)
+contains a \(k\)-edit occurrence in time \(O(m^{b(\kappa)-\eps})\) for \(k=\Theta(m^\kappa)\) with rational
+\(3/8<\kappa<1\), where \(b(\kappa)=\min(8\kappa/3,(2+4\kappa)/3)\)~\cite[Theorem~1.3]{KN26}. For
+\(n=\Theta(m)\) and \(k=\Theta(m^\kappa)\), these results determine the exponent \((2+4\kappa)/3\) of \(m\) for
+rational \(1/2\le\kappa<1\). For \(1/3<\kappa<1/2\), the best upper bound was \(3\kappa\) for
+\(\kappa\le2/5\)~\cite{K26} and \((2+4\kappa)/3\) for \(\kappa\ge2/5\)~\cite{KN26}, while the lower bound is
+\(\max(1,8\kappa/3)\). The difference between the two is largest at \(\kappa=2/5\), where it is \(2/15\).
+
+\paragraph{Our result.}
+This addendum improves the upper bound between the cube root and the square root. As in the companion paper,
+the algorithm works on the word RAM with words of \(\Theta(\lg n)\) bits, and the letters of \(P\) and \(T\)
+are integers that fit in a machine word. For every starting position \(s\), it reports the capped score
+\[
+  \min\Bigl(k+1,\;\min_{e\in\fragmentcc{s}{n}}\ed\bigl(P,T\fragmentco{s}{e}\bigr)\Bigr),
+\]
+so the starts with score at most \(k\) are those of the \(k\)-edit occurrences.
+
+\begin{restatable}{theorem}{rsthmintermediate}\label{thm:intermediate}
+Let \(n\ge m\) and \(k^2\le m\le k^3\), and fix \(0<\eta\le1/10\). Put
+\[
+  c=10+\eta,\qquad R=\min\bigl(k^{1/c},(k^3/m)^{1/4}\bigr),\qquad D=(m/k)^{1/3}.
+\]
+The capped scores can be computed deterministically in time
+\[
+  \softO_\eta\Bigl(n+\frac nm\min\bigl(k^3/R,\;k^2D^2\bigr)\Bigr).
+\]
+\end{restatable}
+Here \(\softO\) and \(\softO_\eta\) suppress powers of \(\log(m+2)\), and in \(\softO_\eta\) the power and the
+constant factor may depend on \(\eta\).
+
+The term \(k^2D^2\) is the bound of the companion paper, and the term \(k^3/R\) is new. The constant \(\eta\)
+bounds the depth of a recursive subdivision in the new algorithm.
+
+\paragraph{Exponents.}
+For \(n=\Theta(m)\) and \(k=\Theta(m^\kappa)\) with \(1/3\le\kappa\le1/2\), \cref{thm:intermediate} gives the
+exponent
+\[
+  U_c(\kappa)=\min\Bigl(\max\Bigl(\frac{9\kappa+1}{4},\,\Bigl(3-\frac1c\Bigr)\kappa\Bigr),\,\frac{2+4\kappa}{3}\Bigr)
+\]
+of \(m\). The two terms of the maximum switch at \(a=c/(3c-4)\), and the minimum switches to the bound of the
+companion paper at \(b=2c/(5c-3)\); for \(10<c\le101/10\), we have \(1/3<3/8<a<2/5<b<1/2\). Hence
+\cref{thm:intermediate} improves upon~\cite{K26} for all \(1/3<\kappa\le2/5\) and upon the companion paper
+for \(2/5\le\kappa<b\). Compared with the lower bound \(\max(1,8\kappa/3)\), the difference increases to
+\(3/32\) at \(\kappa=3/8\), decreases up to \(a\), increases again up to \(b\), and then decreases to zero at
+\(\kappa=1/2\). At \(b\), it equals \(2(c-3)/(3(5c-3))\). For \(\eta=1/10\), this gives \(b=202/475\) and the
+largest difference \(142/1425<1/10\), compared with \(2/15\) before; as \(\eta\) tends to zero, the largest
+difference tends to \(14/141\), and its position tends to \(20/47\). \Cref{fig:addendum} shows these bounds.
+
+\input{figures/exponents}
+
+\paragraph{Technique.}
+As in the companion paper, the algorithm processes \(O(n/m)\) windows of length \(O(m)\), and in each window
+the structural dichotomy of Charalampopoulos, Kociumaka and Wellnitz~\cite{CKW20} either confines all starts
+with score at most \(k\) to \(O(k)\) bins of \(O(k)\) consecutive positions or yields a primitive word \(Q\)
+of length \(q\le m/(128k)\) and guides of cost \(O(k)\) from the pattern and from constantly many text crops
+to a repetition of \(Q\). The algorithm chooses one of two calculations from \(m\) and \(k\). Close to the
+square root, it runs the algorithm of the companion paper, which restricts which intermediate scores are
+computed. Close to the cube root, it compares many placements of the periodic word and charges the changes in
+the scores to the edits on either side. In the sparse case, one deterministic batch of scattered bins suffices,
+with weighted anchor choices and dense verification rows. In the periodic case, short periods are handled by
+a one-batch variant of the short-period transfer of the companion paper. For longer periods, a sparse set of
+compulsory contacts, places that every cheap alignment must meet, splits the comparisons between periodic
+translations; each piece either has a short description of its scores or reduces to weighted operations on
+rows, computed by recursive transfers on clipped rows, and the variation of one-sided scores bounds the size of
+the score profiles that are kept.
+
+\paragraph{Organization.}
+\Cref{sec:theorem} fixes the windows and the rule for combining local offers, \cref{sec:split} recalls the
+dichotomy, \cref{sec:batch} handles the sparse outcome and \cref{signed:section} the recursive transfers on
+clipped rows. \Cref{sec:cube} proves the bound near the cube root, \cref{sec:wide} the bound near the square
+root, and \cref{sec:curve} combines them. \Cref{sec:wide} rests on the main theorem of the companion
+paper~\cite[Theorem~1.1]{KN26}.

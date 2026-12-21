@@ -1,0 +1,16 @@
+\section{Combining the Two Bounds}\label{sec:curve}
+
+\rsthmintermediate*
+
+\begin{proof}[Proof of \cref{thm:intermediate}]
+Compare the bound of \cref{cube:bound} with that of \cref{prop:wide}. Whenever $m>k^{5/2}$,
+we have $D^2>k$, so even $k^3$ is cheaper than $k^2D^2$.
+The second calculation is therefore only needed where its length
+condition holds. Choose the algorithm from $m,k$ before processing
+the window. Both bounds pay for the input scan and use the minimum
+rule of \cref{sec:theorem}. Multiplying by the window count proves
+the claim.
+\end{proof}
+
+For \(n=\Theta(m)\) and \(k=\Theta(m^\kappa)\), the resulting exponent \(U_c(\kappa)\) of \(m\) and its comparison with
+the lower bound are given in \cref{sec:intro}.

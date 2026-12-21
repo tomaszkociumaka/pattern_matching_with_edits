@@ -1,0 +1,52 @@
+% Exponent plot between the cube root and the square root, zoomed from Figure 1 of the companion paper.
+% Coordinates: x = kappa, y = (exponent of m) - 1, for eta = 1/10 (c = 101/10):
+% a = 101/263, U(a) - 1 = 30/263; b = 202/475, U(b) - 1 = 333/1425.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=50cm, y=17cm, font=\footnotesize, line join=round, line cap=round,
+  lab/.style={inner sep=1.5pt},
+  lead/.style={draw=black!45, line width=.35pt}]
+\begin{scope}[shift={(-.3,0)}]
+% remaining open region, and the part closed by the new algorithm
+\fill[cstd!14] (1/3,0) -- (2/5,1/5) -- (202/475,333/1425) -- (101/263,30/263) -- cycle;
+\fill[black!9] (1/3,0) -- (101/263,30/263) -- (202/475,333/1425) -- (1/2,1/3) -- (3/8,0) -- cycle;
+% guides, axes and ticks
+\draw[black!18, line width=.25pt] (.3,1/5) -- (2/5,1/5) (.3,1/3) -- (1/2,1/3) (2/5,0) -- (2/5,1/5)
+  (202/475,0) -- (202/475,333/1425) (1/2,0) -- (1/2,1/3);
+\draw[-{Stealth[length=2mm]}, black!70] (.3,0) -- (.54,0) node[right] {\(\kappa=\log_m k\)};
+\draw[-{Stealth[length=2mm]}, black!70] (.3,0) -- (.3,.42) node[above] {\(\log_m(\text{running time})\)};
+\foreach \t/\l in {.33333/\frac13, .375/\frac38, .5/\frac12}
+  \draw[black!70] (\t,0) -- (\t,-.012) node[below] {\(\l\)};
+\draw[black!70] (.4,0) -- (.4,-.012) node[below] {\(\frac25\)};
+\draw[black!70] (202/475,0) -- (202/475,-.012) node[below] {\(\frac{202}{475}\)};
+\foreach \t/\l in {0/1, .2/\frac65, .33333/\frac43}
+  \draw[black!70] (.3,\t) -- (.296,\t) node[left] {\(\l\)};
+% earlier upper bounds: Kociumaka (blue) and the companion paper (purple)
+\draw[crecall!85!black, line width=.9pt] (.3,0) -- (1/3,0) -- (.4667,.4);
+\draw[cmain, line width=3.2pt, opacity=.5] (2/5,1/5) -- (.53,.3733);
+% the new upper bound (green)
+\draw[cstd!85!black, line width=1.3pt] (1/3,0) -- (101/263,30/263) -- (202/475,333/1425);
+% lower bound of the companion paper (dashed orange)
+\draw[caccent, line width=1.1pt, dash pattern=on 4pt off 2pt] (.3,0) -- (3/8,0) -- (1/2,1/3) -- (.53,.3733);
+% gap marker at b
+\draw[black!70, line width=.5pt, {Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}]
+  (202/475,191/1425) -- (202/475,333/1425);
+\node[lab, anchor=west, text=black!75, font=\scriptsize] at (202/475+.003,.19) {\(142/1425\)};
+% labels (links switched off so that each label keeps its curve's colour)
+\begin{scope}[every node/.append style={execute at begin node=\NoHyper, execute at end node=\endNoHyper}]
+\node[lab, anchor=south, rotate=45.6, text=crecall!85!black] at (.452,.36) {\(3\kappa\)~\cite{K26}};
+\node[lab, anchor=south, rotate=24.4, text=cmain!80!black] at (.49,.32) {\((2+4\kappa)/3\)~\cite{KN26}};
+\node[lab, anchor=north, inner ysep=4pt, rotate=42.2, text=caccent] at (.47,.2533) {\(8\kappa/3\)~\cite{KN26}};
+\node[lab, anchor=north west, text=cstd!70!black] (N) at (.345,.165) {\cref{thm:intermediate}};
+\draw[lead] (N.east) -- (.398,.152);
+\end{scope}
+\end{scope}
+\end{tikzpicture}
+\caption{Bounds on the exponent of \(m\) in the running time for \(n=\Theta(m)\) and \(k=\Theta(m^\kappa)\) with
+\(1/3\le\kappa\le1/2\), up to subpolynomial factors, zoomed from Figure~1 of~\cite{KN26}. Upper bounds are solid:
+the algorithm of~\cite{K26} (blue), the algorithm of~\cite{KN26} (purple), and \cref{thm:intermediate} for
+\(\eta=1/10\) (green). The conditional lower bound of~\cite{KN26} is dashed (orange). The new algorithm closes
+the green region; the grey region remains open, with the largest difference \(142/1425\) at
+\(\kappa=202/475\).}
+\label{fig:addendum}
+\end{figure}

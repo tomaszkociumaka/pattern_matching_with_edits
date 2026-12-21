@@ -1,0 +1,19 @@
+In pattern matching with edits, we are given a pattern \(P\) of length \(m\), a text \(T\) of length \(n\ge m\)
+and a threshold \(k\), and we ask for the starting positions of all fragments of \(T\) at edit distance at most
+\(k\) from \(P\) (the \(k\)-edit occurrences of \(P\) in \(T\)). In a companion paper, we gave a deterministic
+algorithm running in time \(\softO(nk^{4/3}/m^{1/3})\) for \(m^{2/5}\le k\le m\) and showed, under the four-list
+Orthogonal Vectors Hypothesis, that it is optimal up to subpolynomial factors for \(\sqrt m\le k<m\). Below
+\(m^{2/5}\), the fastest known algorithm remained the one of Kociumaka (arXiv 2026), with running time
+\(\softO(n+k^3\cdot n/m)\). For \(n=\Theta(m)\) and \(k=\Theta(m^\kappa)\), the exponents of the upper and
+lower bounds then differ by up to \(2/15\), at \(\kappa=2/5\).
+
+In this addendum, we give a deterministic algorithm for \(m^{1/3}\le k\le\sqrt m\) that reports, at every
+starting position, the minimum edit distance to a fragment of \(T\) starting there, capped at \(k+1\). For
+every fixed \(0<\eta\le1/10\), it runs in time
+\[
+  \softO_\eta\Bigl(n+\frac nm\min\bigl(k^3/R,\;k^2(m/k)^{2/3}\bigr)\Bigr),\qquad
+  \text{where } R=\min\bigl(k^{1/(10+\eta)},(k^3/m)^{1/4}\bigr).
+\]
+For \(n=\Theta(m)\), this improves upon both earlier algorithms whenever \(k=\Theta(m^\kappa)\) with
+\(1/3<\kappa<202/475\) and \(\eta=1/10\), and it reduces the largest difference between the exponents of the
+upper and lower bounds to \(142/1425<1/10\), at \(\kappa=202/475\).

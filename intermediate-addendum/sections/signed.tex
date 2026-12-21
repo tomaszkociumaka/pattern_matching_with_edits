@@ -1,0 +1,151 @@
+\section{Recursive Transfers on Clipped Rows}\label{signed:section}
+
+The periodic calculation uses the row procedure from
+\cref{batch:separator} on intermediate rows, where scores are stored
+as runs of equal adjusted value. We give the additional search and
+accounting needed for this use. The full row at the beginning of a
+component can instead be read densely.
+
+Let \(I\) be the current interval of diagonals, of width \(W\).
+The input \(f\) includes closure under unit moves along its row.
+The cap \(K(v)\) is constant or has slope \(\sigma\in\{-1,1\}\).
+The exact clipped result is \(h\) and its increase is
+\(\Delta=h-f\). The length bound and the Lipschitz property of
+\(f\) give \(0\le\Delta\). Both \(f\) and \(h\) are
+\(1\)-Lipschitz. For an affine cap, the range of the two adjusted
+profiles in this call lies in \(1+r\) consecutive integers plus the
+cap. A run consists of consecutive positions with equal adjusted
+value. Its score in the original coordinates has slope \(\sigma\).
+For a skipped attainment at the cap we keep the sentinel and
+make no offer to the caller.
+
+\begin{lemma}[Fixed probes for a signed row]\label{signed:separator}
+The transfer of \cref{batch:separator} also works for a signed row
+given by its runs. If \(t_0\) is the smallest separated width, it
+uses \(\softO(1+r+W/t_0)\) fixed probes. Each later parallel search
+batch needs \(\softO(1+r)\) more probes. In each round it suffices to
+perform each ordinary transfer once.
+\end{lemma}
+
+\begin{proof}
+Use a common aligned dyadic grid and include both endpoints of
+each intersection of an input run with a cell of pitch \(t_0/8\),
+rounding within a fixed factor. Include the ends of the clipped
+row. On a run, \(\Delta\) is monotone, because the adjusted
+input is constant and the adjusted output is monotone. These
+probes therefore include the extrema of \(\Delta\) on every
+aligned separator block. They also include the extrema on the
+narrow blocks of \cref{batch:separator} for rounds with
+\(d\gtrsim t_0\), by taking the smallest pitch a fixed factor
+smaller if necessary. At a cut use the actual clipped block for
+this test. Enlarge it only for charging the dense transfer.
+
+In a round use the smallest finalized increase in the intervening
+block, or \(d\) if there is none. The fixed probes detect exactly the
+case where a true minimum is already finalized. For a narrow
+transfer, test whether an output block contains an unfinished
+fixed probe. If any site of that block first becomes eligible in
+this round, its increase exceeds \(d/2\), so the test succeeds.
+Store the entire clipped output of each scheduled transfer. A
+signed transfer returns adjusted runs, with equality at the cap
+recorded as the sentinel. Minima of overlapping lists of the same
+sign can be computed by a sweep of their endpoints. Preserve both
+signs and undo their adjustments before taking the minimum with
+the near contribution.
+
+The proof of \cref{batch:separator} now applies at every site in
+its earliest eligible round. In particular a later probe needs
+only the already stored transfers meeting that site and the near
+operation on that probe. There are constantly many such transfers
+at each scale and round. Binary searches for the first or last
+position of each of the \(1+r\) levels recover the exact runs.
+The searches use the combined clipped field, whose monotonicity
+follows from exactness. They do not use monotonicity of the near
+contribution on its own.
+\end{proof}
+
+We apply this procedure with a fixed factor bound \(A\) and a
+comparison scale \(G'\). A piece is a consecutive list of
+primary tiles. The two counts on a piece include the closed guide
+edits in enlarged tiles, and the sum of child counts at one
+bisection depth is at most a constant times the parent count.
+A child uses the same fixed enclosing window as its parent
+at its materialized rows, with room for an additional margin
+inside its actual comparison.
+
+\begin{lemma}[Subdividing a weighted transfer]\label{signed:subdivision}
+Suppose an ordinary dense transfer across a piece costs
+\(\softO(Vw)\) at width \(w\), and a signed transfer costs
+\(\softO(V(1+r)(1+w/h_*))\), besides lists and probes, where
+\(V=1+\min(B_x,B_y)\) for its two edit counts and
+\(h_*\gtrsim (G')^2\). Suppose a near call handles winners of raw
+cost through its specified threshold. Use lowest width
+\(\Theta(G'\min(J,B_x,B_y))\) for nonsingletons with two positive
+counts and \(\Theta(G'\min(B_x,B_y))\) for light mixed
+singletons. One-sided pieces and heavy mixed singletons can use
+their ordinary transfer directly.
+
+After bisecting a component to upper count \(G'\) or to a
+singleton, the full rows and ordinary work at a prescribed
+cap have cost charged to their scans and increases at rate
+\(1/G'\). The additional charges are the direct exceptions,
+the list and probe charges for the near calls, and their
+comparison work. The recursive depth is
+\(O_\eta(1)\) when \(G'=O(R^4)\) and \(J=R^{\eta/2}\).
+\end{lemma}
+
+\begin{proof}
+At any level use the ordinary transfer when \(w\gtrsim G'V\).
+The dense price is at most \(\softO(w^2/G')\).
+For the signed price, \(V=O(G')\) and \(h_*\gtrsim(G')^2\)
+give \(\softO(w(1+r)/G')\). A piece that requires subdivision
+has \(w\gtrsim G'J\). Its two counts are larger than \(J\).
+Before seeing scores, bisect the tile list until the upper
+count \(A\) drops to \(\max(J,A/J)\), stopping at a single
+tile. At each depth the enlarged disjoint pieces account for
+\(O(A)\) edits, so this gives \(\softO(J)\) children.
+At a singleton use the specified direct or near operation.
+
+On a subdivided dense band extend its input by unit cones
+and use a common constant cap equal to the smallest input
+value plus a sufficiently large multiple of \(w\).
+On a signed band of allowance \(r\), use the same affine
+cap, one above the last admissible level. Preserve the same
+guarded interval at all child cuts and leave a further
+margin of order \(w\) inside each child. By
+\cref{lem:prefix}, a strict winner is strictly below this
+cap at each child cut. It stays in the enlarged interval
+by the raw cost bound. Each child's valid candidate is a
+cost of a feasible augmented walk. Thus the exact child
+results, clipped with this cap and restored to raw scores,
+give the strict parent result by induction through the
+children. If a parent is narrower than a child's usual near
+threshold, use only a near call with the smaller bound
+\(O(w)\) on the raw cost of its subcap winners.
+
+The intermediate dense reads take \(\softO(Jw)\), within
+\(\softO(w^2/G')\). In the signed case \(\softO(J(1+r))\)
+fits \(\softO(w(1+r)/G')\). Since the clipped increases are
+nonnegative, their sum over children telescopes at each
+diagonal. Its total is \(O(w^2)\) in the dense band and
+\(O(w(1+r))\) in the signed band. Apply \cref{batch:separator}
+and \cref{signed:separator} to charge ordinary work and
+saved transfers against those increases. The separate
+\(W/G'\) scans include the fixed probes and clipped block
+enumerations in each child.
+
+Fix the ancestor widths, signs, rounds, colors and parallel
+search depths. At these fixed choices the intervals at one
+physical child have bounded overlap, since a child's cap
+only adds a constant-factor margin, with the number of
+refinements bounded. There is only one possible ancestor
+chain for that child, since the cuts were fixed. Organize
+each group in common child order and in parallel probe
+batches, then recover the combined run lists.
+Thus the separate scans sum to \(\softO_\eta(k/G')\)
+per piece for width-\(O(k)\) exterior rows. The prescribed
+count decreases give \(O_\eta(1)\) recursive levels and
+polylogarithmically many schedules. This proves the
+claimed accounting including repeat reads within the
+searches.
+\end{proof}

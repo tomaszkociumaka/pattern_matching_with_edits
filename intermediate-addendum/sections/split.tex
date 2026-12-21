@@ -1,0 +1,101 @@
+\section{Sparse Intervals or a Common Period}\label{sec:split}
+
+We first state the structural input used by both algorithms. A
+\emph{guide} is an alignment of a word to a fragment of a doubly
+infinite periodic word. We record its two endpoints and the positions
+and types of its edits. Its cost is the number of edits. A period word
+is \emph{primitive} if it is not a proper power. A \emph{bin} is an
+interval of $O(k)$ consecutive positions.
+
+The local alternatives \cite[Lemma~4.11]{KN26}
+give the following decomposition. Its proof uses the marking
+step of Charalampopoulos, Kociumaka and Wellnitz~\cite{CKW20}.
+After one \(\softO(m)\) preprocessing of a window of length \(O(m)\),
+the decomposition at threshold \(k\) takes \(\softO(k^2)\).
+It returns one of two outcomes.
+\begin{enumerate}
+\item All starts with score at most \(k\) lie in \(O(k)\) listed bins.
+\item A primitive word \(Q\) of length \(q\le m/(128k)\) gives a
+guide of cost below \(8k\) for the pattern. There are constantly
+many text crops with guides to the same repetition of cost at
+most \(26k\). Every witness of cost at most \(k\) lies inside
+one of the crops.
+\end{enumerate}
+The second outcome uses the extension of each crop at its free end
+by up to \(2k\) actual text letters, as in the cited proof. This
+retains every optimum end because every witness has length between
+\(m-k\) and \(m+k\). At a smaller threshold \(t\), the same
+lemma takes \(\softO(t^2)\) time on comparable fragments after
+the window preprocessing. The pattern and text guides and all
+witness positions refer to the real words before reversal.
+
+\subsection{Scores on a Cut}\label{sec:cuts}
+
+Use the edit graph on prefix lengths. Horizontal and vertical edges
+cost one. A diagonal edge costs zero on a match and one otherwise.
+At row $i$ and origin $s$, diagonal $v$ means column $i+s+v$.
+A reversed endpoint bin can be taken to consist of the real columns
+$m+s+v$ with $0\le v<k$. We use constantly many such bins per
+original bin. A path of cost at most $k$ stays within $k$ of its
+terminal diagonal. Start it with score zero at all eligible sites
+of the real free row. A guard of width $O(k)$ around the bin
+therefore suffices. If using a fresh padding letter before the real
+text, remove its insertions and replace its substitutions by pattern
+deletions. This cannot increase cost and leaves the real endpoint
+unchanged.
+
+For score transfers we also allow backward horizontal and vertical
+steps at cost one. A walk between ordered endpoints gives an upper
+bound on their edit distance. The following cancellation argument also applies when a walk
+crosses several stored rectangles.
+
+\begin{lemma}[Augmented walks]\label{lem:walk}
+For ordered endpoints, adding the two kinds of backward steps does
+not decrease distance.
+\end{lemma}
+\begin{proof}
+Project the walk onto the column coordinate and take two consecutive
+moves in this projection with opposite signs. Between the two moves
+only the row coordinate changes, so the intervening steps are vertical.
+Cancel the pair and move the intervening steps to the column where
+the walk was before the pair. That column is a column of the original
+walk, and vertical steps cost one in every column. If the
+forward move of the pair was a diagonal step, retain its advance in
+the row coordinate as one vertical step. The removed backward step
+pays for that step. Each cancellation shortens the walk and does not
+increase its cost. Repeat until the column projection is monotone.
+Then do the same for the row coordinate, retaining the column advance
+of a cancelled diagonal step as one forward horizontal step. The
+intervening steps are horizontal, so the order and signs of the moves
+in the column projection do not change. Both projections are now
+monotone. By the ordering of the endpoints, the result is a forward
+path of no greater cost.
+\end{proof}
+
+At a cut a site of weight $w$ on diagonal $v$ offers
+$w+|v-z|$ at $z$. Taking the minimum of all offers makes the input
+$1$-Lipschitz. Every offer is feasible by the added edges.
+We only use this rule for real sites or for the removable exterior
+padding above.
+
+\begin{lemma}[Strict prefixes]\label{lem:prefix}
+Let $C$ be a $1$-Lipschitz upper cap on diagonal coordinates, common
+to a sequence of cuts. A minimum path ending at $z$ with cost strictly
+below $C(z)$ has prefix cost strictly below $C(v)$ at every intervening
+diagonal $v$.
+\end{lemma}
+\begin{proof}
+The suffix costs at least $|z-v|\ge C(z)-C(v)$. Subtract this
+inequality from the strict terminal bound.
+\end{proof}
+
+This applies to a constant cap and to either affine cap of slope
+$1$ or $-1$. When a child has its own cap, discard ties to that cap
+before returning its estimates. A strictly cheaper feasible prefix
+at the designated cut would improve the whole path. This observation
+justifies replacing one attaining prefix by another and explains
+why the minimum over all contributions is taken before a score is
+read. A restricted interval at a cut needs extra space inside the
+next comparison. On a band of width $w$ with input minimum $f_0$
+and maximum cap $f_0+O(w)$, a winning path travels only $O(w)$
+diagonals, so we keep a further margin of that order on each side.

@@ -1,0 +1,20 @@
+\section{Windows and Local Offers}\label{sec:theorem}
+
+\paragraph{Windows and witnesses.}
+Group consecutive starts into sets of at most $m$ positions.
+Retain the real text through $m+k$ letters after the last assigned
+start or to the actual text end, whichever comes first.
+Every cost-$k$ witness has length at most $m+k$. Thus the $O(n/m)$
+windows suffice. Reversing both strings turns a start into the
+prescribed end of a comparison with an unrestricted initial position.
+On a crop of length $N$ the fragment $[s,e)$ becomes $[N-e,N-s)$
+in local coordinates.
+
+We use the following common requirement on the local procedures.
+Each finite answer offered for a start must upper bound the true
+minimum there. At least one call covering each minimum of cost at
+most $k$ must preserve a witness for it. Take the minimum of all offers
+and $k+1$. The first requirement prevents an underestimate. The second
+prevents an overestimate below the cap. A call may cover only a subset
+of the starts. A clipped value at an internal threshold cannot be
+offered as a real cost merely because it equals that threshold.

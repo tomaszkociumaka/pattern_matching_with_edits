@@ -1,0 +1,589 @@
+\section{One Deterministic Batch of Scattered Bins}\label{sec:batch}
+
+The sparse alternative of \cref{sec:split} needs only one batch.
+This allows us to keep complete score vectors at selected cuts.
+Between these cuts we use narrow strips for distant sites and one
+weighted comparison for each local periodic crop. We first give
+the matrix operations and the rule for choosing the strips.
+
+\subsection{Two Matrix Operations}
+
+Write \emph{augmented distance} for distance with the reverse
+single-coordinate edges of \cref{lem:walk}. It is the forward distance
+between ordered vertices and the Manhattan distance if either coordinate
+decreases. The latter follows since diagonal edges then save nothing.
+Between an input side (top or left) and an output side (bottom or right)
+the matrix of augmented distances is Monge in southwest-to-northeast
+order on each side. The two paths on the larger side of the Monge
+inequality intersect, so we can exchange their suffixes.
+Consequently, for lists of $l$ weighted sources and $p$ probes we
+can compute all weighted minima with $\softO(l+p)$ entry queries,
+by searching the leftmost minimizer at the middle probe and recursing
+on the two resulting ranges of indices. We use the product algorithm
+of \cite[Lemma~4.6]{KN26} for integer Monge matrices of
+dimensions $O(b)$ with adjacent entries differing by $O(1)$.
+A product takes $\softO(b)$ time and has polylogarithmic entry queries.
+
+For the first operation we use the following short-side construction. It allows us to cut a clean interval at
+arbitrary positions without preparing a new matrix for every cut.
+
+\begin{lemma}[Canonical rectangles]\label{batch:thin}
+Two words of lengths $O(k)$ can be stored in persistent balanced
+binary trees on their letters. For every pair of nodes, one per tree,
+the augmented boundary distances on their rectangle have
+polylogarithmic entry queries. Initialization takes $\softO(k^2)$
+time and each letter insertion, deletion or substitution takes
+$\softO(k)$ time.
+\end{lemma}
+
+\begin{proof}
+Store one record per node pair. For dimensions $a\ge b>0$ split the
+first node at its child boundary, say row $e$, and transpose if $a<b$.
+A pair of leaves needs constant time. A query within one half descends
+to that half, by the forward and Manhattan descriptions. Backward
+crossings use the Manhattan formula. For a forward crossing store
+the min-plus product $A\otimes B$ from the upper inputs to row $e$ and
+from there to the lower outputs. A shortest walk monotone in the row
+coordinate exists and crosses this row, so the product is exact.
+
+Index the common row by columns $0,\ldots,b$. Subtract $A(i,0)$
+from row $i$ and $B(b,j)$ from column $j$. For an input $(x,y)$ and
+output $(x',y')$ these constants are $e-x+y$ and $x'-e+b-y'$.
+The integer $A(i,b)-A(i,0)$ is monotone in $i$, belongs to $[-b,b]$
+and changes by at most two between neighbors. By Monge the difference
+of any two normalized rows is monotone along the row, starting at
+zero. Thus equal end differences give identical normalized rows.
+Keep one representative of each constant run, found by binary searches
+in the child oracles. Adjacent representative rows differ by at most
+two at every column. Use $B(0,j)-B(b,j)$ in the same way for columns.
+The reduced product therefore takes $\softO(b)$ time. An entry uses
+only its representative indices and the two subtracted constants.
+A query descends only to its first separating split.
+
+For a fixed node on one axis the smaller dimensions sum to $O(k)$
+per depth of the opposite tree. Building the records in order of
+increasing sum of subtree heights therefore takes $\softO(k^2)$.
+Persistent balancing creates only logarithmically many nodes per
+letter change. Pair each new node with all nodes of the other tree,
+sharing the old records by immutable node identifiers.
+\end{proof}
+
+For the second operation we use the short-period algorithm only
+once per crop. Keeping every position on a dirty side then removes
+the restriction on the period length in its weighted time bound.
+
+\begin{lemma}[One weighted comparison]\label{batch:short}
+Let two words have guides of total cost $O(t)$ to a common primitive
+word of length $q$, where $t,q\ge1$. Given letter access, the guides
+by endpoints and edits, $l$ top sites with integer weights and $p$
+bottom probes, we can compute the minimum weight plus augmented distance
+at every probe in time $\softO(t^2q^2+l+p)$, including preparation.
+\end{lemma}
+
+\begin{proof}
+Use the construction of \cite[Lemma~11.1]{KN26}, with one
+change to its storage of sides. We detail the counts since its
+statement requires $q\le t$. In each exact run take the phase-zero
+whole copies and, if their total length is at least $4D$ for
+$D=q^2+q$, keep the middle after trimming $D$ letters on each side.
+These middles are the pure pieces. The intervening dirty pieces,
+including the ends, have total length $O(tq^2)$ on each axis.
+There are $O(t)$ pieces per axis. The static construction in that
+proof costs $\softO(t^2q^2)$ for arbitrary $q$. Indeed, a dirty
+piece $U$ of length $L_U$ with $a_U$ edits has $O(1+a_U)$ parts
+consisting of powers, short fragments and single letters. Over the
+axis there are $O(t)$ parts. A pair of parts of lengths $u,v$ costs
+$\softO(q^2+u+v)$ by doubling and joining. The same total covers
+balanced joins and the mixed matrices of widths up to $2B_U$,
+where $B_U$ rounds $L_U+(2a_U+1)q$ up to a multiple of $q$.
+There are $O(t)$ required widths per $U$ and
+$\sum_U B_U=O(tq^2)$.
+
+Read every dirty side explicitly. Pure internal sides retain the
+phase-zero samples as in the cited proof. Its exact cone argument
+uses only the preceding $D$ clean letters and primitivity.
+The ordered convex envelopes of \cite[Lemma~10.2]{KN26} use
+slopes in $[-q,q]$ for the samples. A pure pair takes $\softO(q)$
+time, a dirty pair takes $\softO(1+L_U+L_V)$ by the boundary searches,
+and a mixed pair takes $\softO(q+L_U+B_U/q)$ amortized, apart
+from supplied sites and probes. In the mixed calculation one reads
+the last $\min(N,B_U)$ letters of a pure partner of length $N$
+by its samples, then corrects the first $O(1+B_U/q)$ output samples.
+The other samples use the convex convolution and the affine
+continuation of the left contribution. These operations are
+unchanged when $q>t$. Each exterior site is used in constantly
+many restrictions, including the suffix read. Terminal searches
+retire the envelope rows they read, as in the cited proof.
+Summing over the $O(t)$ partners of each piece proves the bound.
+
+The exterior top uses the minimum of the unit cones of the supplied
+sites. This preserves the augmented minimum by the triangle inequality.
+A site strictly to the right of a probe can first move left to its
+column and delete the entire row word, attaining the Manhattan entry.
+The other entries have forward winners. Thus the forward propagation
+from the extended top is exact even for incomparable endpoints.
+An empty input list gives infinity.
+\end{proof}
+
+\subsection{Choosing the Strips}
+
+Fix an integer diagonal interval $I$ of cardinality $W$. Write
+$D(v,z)$ for the augmented distance across a row interval from
+diagonal $v$ to diagonal $z$. For integer $1$-Lipschitz input $f$
+and a cap $K\ge f$ that is constant or affine of slope $\pm1$, put
+\[
+ h(z)=\min\left(K(z),\min_{v\in I}(f(v)+D(v,z))\right),
+ \qquad \Delta(z)=h(z)-f(z).
+\]
+The term \emph{winner} refers to an attaining source and path
+when $h(z)<K(z)$. By displacement $h\ge f$, and $h$ is
+$1$-Lipschitz by horizontal moves. We can choose a forward winner.
+Indeed, for row height $u$ and $v>u+z$, the source $u+z\in I$
+can delete all $u$ letters and costs at most $f(v)+D(v,z)$.
+This is the clipping argument of \cite[Lemma~4.8]{KN26}.
+
+A strip of width $O(w)$ keeps an interval of $O(w)$ diagonals.
+A dense transfer retains every score on its interfaces. A signed
+transfer uses the adjusted score obtained by subtracting $\sigma v$
+at diagonal $v$, for $\sigma\in\{-1,1\}$. With lower bound $a$ on
+the adjusted inputs and allowance $r\ge0$, it must retain winners
+through adjusted score $a+r$. The next lemma gives a separator argument for dense inputs.
+
+\begin{lemma}[Separating the winners]\label{batch:separator}
+Suppose $\max_I\Delta=O(W)$, and fix $g\ge1$ and a lowest dyadic
+width $t_0\gtrsim g$. In doubling rounds we can recover $h$ using
+signed and dense transfers at dyadic scales $w\ge t_0$ and estimates
+attaining all forward winners of raw cost $O(t_0)$. Each transfer
+covers a strip of width $O(w)$, with bounded overlap at a fixed
+scale and round. The sum of $w(1+r)/g$ for signed transfers and
+$w^2/g$ for dense transfers is
+$\softO(g^{-1}\sum_{z\in I}(1+\Delta(z)))$.
+The remaining work for explicit vectors is $\softO(W)$.
+\end{lemma}
+
+\begin{proof}
+Start with the cap and take minima of feasible estimates.
+In rounds $d=1,2,4,\ldots$ finalize every position whose tentative
+increase is at most $d$. We prove that the round first attains every
+remaining true increase at most $d$. A position still open after the
+previous round therefore has increase greater than $d/2$ for $d>1$.
+
+At each dyadic width $w\ge\max(t_0,d)$ take ordered block pairs
+whose indices differ by two or three. Intersect both blocks with $I$.
+For positions separated by at least two blocks at the lowest such
+width, the largest width with index difference at least two gives
+one of these pairs, since the parents are equal or adjacent.
+There is a whole intervening block. Choose $c$ minimizing the
+previously finalized increase on it and set $r=\Delta(c)$.
+If none is finalized, take any $c$ there and $r=d$. Take $\sigma=1$
+when the input is to the left of the output and $-1$ otherwise.
+For input $v$ and required output $z$ with $\Delta(z)\le d$,
+monotonicity of both adjusted vectors gives
+\[
+ f(v)-\sigma v\ge a=f(c)-\sigma c,\qquad
+ h(z)-\sigma z\le a+\min(\Delta(z),\Delta(c))\le a+r .
+\]
+Thus one signed transfer suffices. The intervening block has
+$\sum(1+\Delta)=\Omega(w(1+r))$, also in the first round.
+Each block is used constantly often per scale. The raw cost of
+a required winner is at most $d+|z-v|=O(w)$, so a fixed enlargement
+of the strip contains the whole path.
+
+The remaining inputs are within $O(\max(t_0,d))$ of their outputs.
+For $d\le t_0$ use the small raw cost estimates. Otherwise partition
+the outputs into blocks of length $\Theta(d)$, small enough that
+distances within a block are at most $d/8$, using singletons if
+necessary. Merge a short tail with the preceding block, choosing
+the pitch accordingly. If there is only one short block its size
+is still $\Theta(d)$ since $d=O(W)$. For every block with an open
+output, all its increases are $\Omega(d)$ by the $2$-Lipschitz
+bound on $\Delta$. Use a dense transfer at scale $w=d$ with
+a fixed enlargement to contain the remaining sources and paths.
+The block pays its quadratic charge.
+
+Take minima before finalizing and discard ties to any internal
+signed cap. Every required position is now exact, proving the
+induction. Expanded strips have constant overlap at each scale.
+Scanning the vectors once per scale and round suffices for all
+block minima and input and output lists.
+\end{proof}
+
+\subsection{Passing Scores Through Packets}
+
+A \emph{presentation} describes an actual word by exact runs in
+a static word and intervening explicit portions of an alignment,
+called \emph{packets}. Each packet has at most $g$ alignment columns.
+A packet counts even if its projection on the actual word is a point.
+We use two presentations. In the first, the pattern image is compared
+with the actual text. In the second, the actual pattern is compared
+with the text image. A pattern packet and a text packet are
+\emph{opposing} in a strip if the strip, with its working margins,
+meets their product. We count incidences on closed intervals.
+
+For a clean pattern run we use canonical row intervals against the
+whole opposite root. For a long run we can also use products through
+checkpoint windows. We require each run to take only
+polylogarithmically many such factors. Each factor has a Monge
+matrix with polylogarithmic entry queries and unit adjacent differences.
+Its entries are upper bounds for the augmented distances and preserve
+the required forward paths between retained endpoints. For a short
+comparison either presentation supplies all pairs of canonical
+intervals as in \cref{batch:thin}. We give the construction for
+the bins below.
+
+\begin{lemma}[Transfers through packets]\label{batch:signed}
+Consider a strip of width $O(w)$ with $w\gtrsim g$, containing
+the required forward paths. Suppose the pattern has $V-1$ packets
+and there are $c$ opposing incidences. With the matrices just
+described a dense transfer takes $\softO(Vw+g^2c)$ time.
+A signed transfer with allowance $r$ takes
+$\softO(V(1+r)+g^2c)$ time besides reading the sources and
+answering the probes. All finite offers are feasible augmented
+estimates from the supplied sources. The signed transfer preserves
+the required forward paths of adjusted final score at most $a+r$
+when all source scores after adjustment are at least $a$.
+\end{lemma}
+
+\begin{proof}
+Use the two incoming sides of each rectangle to compute the
+minimum on its outgoing sides. Process rectangles in forward order.
+Split any required forward path at the boundaries it traverses.
+Retaining its scores there or improving them by other feasible
+walks suffices. For dense scores use the boundary searches directly.
+
+For the signed calculation clip at adjusted level $a+r+1$.
+All adjusted edges are nonnegative by displacement. A clipped
+entry can never give a strict improvement over the cap later,
+by \cref{lem:prefix}. Discard it before returning estimates.
+On a side, close the scores by unit cones. The adjusted scores
+are nonincreasing in the direction of increasing $\sigma v$.
+After restricting to the part of the side used in the next matrix,
+keep the first vertex of each constant run in this direction.
+It suffices since the move to any later vertex of the run has
+adjusted cost zero. At an output side binary search in parallel
+for the first vertex attaining at most each permitted adjusted level.
+At every search step use the sorted input representatives and
+the probes for that step in the boundary searches, minimizing over
+both inputs before testing a level. The unit differences of the
+matrix imply the same monotonicity on the output. For a side
+assembled from several outputs, take minima at common endpoints
+and close by unit cones again. This costs linear time up to logarithms
+in the descriptions and the number of levels. Indeed, each run
+contributes one cone and a point query uses prefix and suffix
+minima of its two affine branches. Thus a clean factor takes
+$\softO(1+r)$, with the retained horizontal interfaces in the strip.
+
+At a pattern packet of height $H\le g$, take a column interval of
+length $O(w)$ covering all strip positions throughout these rows.
+Its only external scores are on top. If the opposite interval is
+clean, use the canonical row cover of the literal packet against
+the whole root of the text image. Restrict queried endpoints to
+the translated interval. As with clean pattern factors, this
+costs $\softO(1+r)$ for signed scores. An entry using extra static
+columns is safe because the true augmented distance between the
+retained endpoints depends only on the letters between them.
+
+If the interval meets $c'>0$ text packets, split at their boundaries
+and cover each intervening clean interval by canonical columns.
+Process the intervals from left to right, passing the vertical sides
+densely. Within each clean interval use the canonical rows of the
+literal pattern packet from top to bottom. Two explicit packets
+take $O(g^2)$ time by the edit recurrence. Point projections still
+split the runs but need no letters. For dense scores the horizontal
+lengths sum to $O(w)$ before the logarithmic subdivisions.
+The additional work is $\softO(g^2c')$.
+
+For signed scores, let $U(y)$ be the raw top score at column $y$
+after closure and clipping across the entire packet. Write
+$F(y)=U(y)-\sigma v(y)$ with $v(y)$ the top diagonal. At any
+horizontal interface in the packet, the clipped raw score in
+column $y$ lies between $U(y)-H$ and $U(y)+H$. Indeed, deletion
+from the same top column gives the upper bound. A walk from top
+column $z$ pays at least $|z-y|-H$, giving the lower bound by
+the Lipschitz property of $U$. These bounds apply also to the
+ordered subrectangles. The vertical paths remain available, every
+left-side contribution descends from the packet top or a cap,
+and the cap at $y$ changes by at most $H$ between these rows.
+Closing any intervening side preserves the lower bound by the
+same walk argument. Thus adjusted scores differ from $F(y)$
+by at most $2H$. On a clean column interval $D'$ only
+\[
+  \max_{D'} F-\min_{D'} F+O(1+H)
+\]
+levels need be searched at each horizontal interface. The variations
+sum to at most $r+1$ by monotonicity. Restrict the input runs by a
+single sweep and include the dense vertical sides. This gives
+$\softO(1+r+g^2c')$ time through the packet. With no opposing
+packet the earlier clean case avoids the additive $H$.
+Summing gives the claimed costs.
+\end{proof}
+
+\subsection{Computing the Batch}
+
+We now specialize the filter and the two presentations of
+\cite[Sections~5 and~17]{KN26}. A single choice of anchors
+for each half and orientation suffices. This allows a long clean
+run to cross many slabs without a change of static comparison.
+
+\begin{lemma}[Transporting static neighborhoods]\label{batch:transport}
+Let \(d\) exceed a sufficiently large constant multiple of \(k\). Suppose an alignment of cost \(K\) aligns a
+prefix \(X\fragmentco{0}{e}\) of the pattern with its suffix \(X\fragmentco{f}{m}\), where \(f=d+O(k)\),
+\(e=m-d+O(k)\), and every vertex has displacement \(d+O(k)\). Then the structures of \cref{batch:thin} comparing
+every enlarged pattern neighborhood of length \(O(k)\) around a position of a grid of pitch \(k\) with itself can
+be obtained in \(\softO(m+kd+kK)\) time. Given an alignment of cost \(K'\) of the pattern with a text fragment,
+with displacement \(s+O(k)\) at every vertex, the structures comparing these pattern neighborhoods with the text
+neighborhoods at translation \(s\) can then be obtained in further \(\softO(m+kK')\) time.
+\end{lemma}
+
+This lemma and its proof follow an earlier revision of the proof of~\cite[Lemma~5.4]{KN26}; the companion paper
+now proves that lemma differently, at a cost that is too large here when \(m\) is close to \(k^3\).
+
+\begin{proof}
+Choose a fixed large multiple \(b\) of \(k\), so that any interval changes length by at most \(b/100\) under the
+monotone cut map of the self-translation, and every cut advances by well over \(10b\). Tile
+\(\fragmentco{0}{f}\) by intervals with lengths between \(2b\) and \(3b\). Continue from left to right by taking
+images of consecutive available intervals. Retain lengths between \(b\) and \(4b\). Split an overlong image into
+two nearly equal intervals. Merge a short image with the next image, bisecting the result if it exceeds
+\(3.5b\). The source of that next image is already available by the advance bound. Handle the constant-size
+tail of intervals at \(e\) and \(m\) separately. After each balancing operation the new lengths are between
+\(1.7b\) and \(3.6b\), up to rounding.
+
+There are \(O(1+K/b)\) balancing operations. To count them, pass a counter from each interval to its
+unrebalanced image, adding the absolute change of length in that restriction. Reset the counters of the
+intervals used in a balancing operation. Each violating image has accumulated \(\Omega(b)\) since initialization
+or resetting. The total accumulated length changes, counted at the step that adds them, are at most the edit
+cost \(K\).
+
+For each interval store the structure of \cref{batch:thin} comparing a fixed number of consecutive neighbors on
+either side against themselves. Take enough neighbors to include an enlarged \(O(k)\) neighborhood of each
+required grid position. Initialize the structures touching an initial interval, a rebalanced interval or an end
+exception from scratch, at \(\softO(k^2)\) each. There are \(O(1+d/b+K/b)\) of them, which costs
+\(\softO(k^2+kd+kK)\). The others are images of a union of consecutive source intervals with the same number of
+neighbors. Obtain each from the earlier structure by applying the restricted edits on both axes, at
+\(\softO(k)\) per edit. The displaced source neighborhoods have bounded overlap, since distinct ordinary image
+centers have distinct source intervals, so these edits cost \(\softO(kK)\) in total. Reading the pattern costs
+\(O(m)\).
+
+For the text, start from these pattern structures and apply the given alignment to the second axis only. The
+physical text positions are within \(O(k)\) of the translation \(s\), and each edit is needed in only a constant
+number of enlarged neighborhoods. This costs \(\softO(m+kK')\). End extensions of length \(O(k)\) can be
+initialized directly.
+\end{proof}
+
+\begin{lemma}[Scattered bins]\label{lem:batch}
+Let $k^2\le m\le k^3$. In a text window of length $O(m)$,
+the exact capped free-end scores at requested starts in $O(k)$
+supplied bins of width $O(k)$ can be computed deterministically
+in time
+\[
+     \softO\bigl(m+k^{29/10}+k^2\sqrt{m/k}\bigr).
+\]
+No condition on other starts is required.
+\end{lemma}
+
+\begin{proof}
+Put $g=\lceil k^{1/10}\rceil$ and
+$B=\max(k/g,\sqrt{m/k})$. We prove the bound $\softO(m+k^2B)$.
+Bounded $k$ can be handled directly.
+
+\paragraph{Filtering.}
+Reverse both words, round to the pitch-$k$ endpoint grid and remove
+duplicates. Ignore endpoints below $m-k$. Split into constantly many
+lists of origin span at most $m/20$, with the full $O(k)$ margins
+available to each list. Use a fresh padding letter as in
+\cref{sec:cuts}. Give all initial diagonals in
+$I=\fragmentcc{-3k}{4k}$ weight zero. Use this same interval
+at successive row cuts and cap at $k+1$. Every required witness
+through cost $k$ visits these intervals. Conversely, an augmented
+walk of cost at most $k$ reaching a real requested end has ordered
+outer endpoints by the length bound. It gives a valid offer by
+\cref{lem:walk} and removal of starting padding.
+
+Run the coarse filter of \cite[Lemma~5.1]{KN26} with packet
+size $g$. Its proof uses $g^2=O(k)$ for explicit storage and needs
+no upper bound on $m$. After $\softO(m)$ shared preprocessing it
+costs $\softO(k^2/g)$ per bin. It discards no bin with a subcap
+endpoint. For each survivor of origin $s$ it supplies a script
+$A_s$ from the pattern to the length-$m$ text interval at $s$,
+with $O(k)$ packets and drift $O(k)$ about this translation.
+For $N\le B$ survivors, verify directly by the interval-of-starts
+algorithm of \cite[Lemma~4.3]{KN26} in $\softO(k^2)$ per bin.
+Otherwise solve the middle half of the survivors in sorted order
+and repeat on the remainder. There are logarithmically many rounds.
+
+\paragraph{Choosing two anchors.}
+For this paragraph measure origin shifts and grid indices in units
+of $k$ letters. On the left half take $r$ from the rightmost eighth
+and $v$ from the leftmost eighth of the survivors. Interchange the
+pools on the right half. Use the chain
+\[
+ A_r,\quad A_v^{-1},\quad A_s,\quad A_r^{-1},\quad A_v .
+\]
+The first four scripts send the pattern into a pattern image opposite
+the literal text at anchor $v$. The last four in reverse send the
+text into a text image opposite the literal pattern at anchor $r$.
+The intermediate pattern shifts $r-v$ and $s-v$ point toward
+the interior, move at least $\Omega(Nk)$ letters and at most
+$m/20$ letters. Hence all intermediate restrictions are available.
+Extend the outer ends by $O(k)$ explicit letters where needed,
+as in \cite[Section~5.2]{KN26}.
+
+Let $d_z(i)$ count the packets of script $A_z$ on the pattern near
+block $i$, with a fixed sufficiently large enlargement of $O(k)$
+letters. Include closed projections of length zero. By bounded
+overlap $\sum_i d_z(i)=O(k)$. For pattern block $i$ and text block
+$i+s$ put
+\[
+ \begin{aligned}
+ L_{s,i}&=d_v(i+r-v)+d_s(i+r-v)+d_r(i+s-v),\\
+ a_{s,i}&=d_r(i)+L_{s,i},&
+ b_{s,i}&=d_v(i+s-v)+L_{s,i}.
+ \end{aligned}
+\]
+These expressions bound, up to constants, the local numbers of
+pattern and text packets in the respective presentations. Indeed,
+intersect ordered exact runs on each common axis. Each interruption
+charges an original packet. Each unmatched letter on either final
+axis charges an explicit position of a constituent script by
+following its exact matches until they stop. These charges are
+injective on each side per step. Repartitioning gaps into packets
+of at most $g$ columns charges the filler length divided by $g$
+and one unit per interruption. The $O(k)$ drift keeps all these
+charges within the enlarged ranges, as in the fine-block argument
+of \cite[Lemma~17.1]{KN26}. No unit is charged for an
+uninterrupted exact interval.
+
+The two presentations may use different pairs of anchors.
+Write $A_i^*=\operatorname{mean}_r d_r(i)$ and
+$C_j^*=\operatorname{mean}_v d_v(j-v)$. Both arrays sum to $O(k)$.
+For fixed nonnegative weights $W_{s,i}$ we can attain
+\[
+ \sum_{s,i}W_{s,i}a_{s,i}
+ \le\sum_{s,i}W_{s,i}(A_i^*+O(k/N))
+\]
+and separately the analogous bound for $b_{s,i}$ with $C_{i+s}^*$.
+For the first choice minimize the weighted sum of $d_r(i)+C_{i+r}^*$
+over $r$, and for the second minimize just the sum for $C_{i+r}^*$.
+The mean of $C_{i+r}^*$ is $O(k/N)$ by spacing. Holding $r$ fixed,
+choose $v$ minimizing the actual weighted sum. The first term
+of $L_{s,i}$ has mean $C_{i+r}^*$, and the other two have mean
+$O(k/N)$ by spacing. This proves both inequalities.
+
+Choose $a$ with weights $C_{i+s}^*$ and then $b$ with weights $a_{s,i}$.
+Since $i,i+s$ determine $s$, and each array of counts sums to
+$O(Nk)$ for fixed anchors, we obtain
+\begin{equation}\label{eq:pairs}
+ \sum_{s,i} a_{s,i}b_{s,i}
+ \le\sum_{s,i} A_i^* C_{i+s}^*+O((k/N)Nk)=O(k^2).
+\end{equation}
+Enlarge the original neighborhoods enough to include every relevant
+opposing pair within $O(k)$ of the nominal translation. The two
+minimizations use histograms by $i$ and $i+s$ for the outer terms
+and the term involving $d_v$. For the other two translates correlate
+the weights at each fixed $s$ with the arrays of $d_s,d_r$ on a
+grid of length $O(m/k)$. Integer convolutions after clearing the
+pool denominators cost $\softO(Nm/k)=\softO(m)$ in total, as in
+\cite[Lemma~17.1]{KN26}. Compose the chosen scripts on
+each entire half in $\softO(Nkg)$ time.
+
+\paragraph{Preparing the static comparisons.}
+For this step alone take a subsequence of the sorted origins at
+a sufficiently large constant index stride. The closest two in
+this subsequence give a shift $d=O(m/N)$ in letters, exceeding
+any required constant multiple of $k$. Compose their scripts on
+the common text interval. This aligns a prefix of the pattern
+to a suffix at displacement $d+O(k)$, with cost $O(kg)$.
+
+Apply \cref{batch:transport} with \(K=O(kg)\). The same count includes applying the constantly many anchor
+scripts on the text axis, each of cost \(O(kg)\). Keep the roots with sufficient margins for every comparison
+within \(O(k)\) of the anchor diagonal. The cost is
+\[
+  \softO(m+kd+k^2g)=\softO(m+k^2B),
+\]
+since $N>B$ and $B^2\ge m/k$.
+
+On each static diagonal prepare checkpoints at pitch $\Theta(k)$
+with full windows of radius a sufficiently large multiple of $k$.
+Between successive checkpoints cover the rows by canonical nodes
+against the opposite root, and multiply through complete intermediate
+windows. Build a balanced tree of these products. This takes
+$\softO(k)$ per checkpoint and $\softO(m)$ per anchor.
+As in \cite[Lemma~16.1]{KN26}, each product is safe and
+preserves the prescribed forward paths by displacement. It has
+unit adjacent differences by retaining the same minimizing
+intermediate index when an outer endpoint moves one step.
+A clean run uses the tree for its interior and canonical row covers
+for its two end portions. Keep these logarithmically many factors
+separate. No width-$k$ matrix is constructed afresh at a run end.
+
+\paragraph{Full row updates.}
+Divide each half into slabs of length $\Theta(k)$. Bisect the list
+of whole slabs while the pattern interval meets more than $g$
+pattern packets, stopping in any case at one slab. At each depth
+each packet meets only constantly many intervals. There are
+$\softO(Nk/g)$ resulting rows. Materialize all scores on $I$ at
+their boundaries.
+
+For a terminal slab with $a>g$ pattern packets and $b$ text
+packets in the enlarged text interval, split first at text packets.
+A clean text run against the whole slab uses the second presentation
+and dense canonical sides for $\softO(k)$ time. Against each text
+packet split the pattern at its packets as well. A clean pattern
+run of length $u$ uses the first presentation for
+$\softO(u+g)$ time. Opposing packets take $O(g^2)$ time per pair.
+Pass the minima from top and left, preserving all forward winners.
+The cost $\softO(k(1+b)+g^2ab)$ fits the total allowance since
+$kb\le(k/g)ab$ and \cref{eq:pairs} pays for the actual products.
+
+Every other row has $V=O(g)$ factors before canonical subdivisions.
+Apply \cref{batch:separator} with $t_0$ the least power of two at
+least $g^2$. At scales $w\ge t_0$, the base costs in
+\cref{batch:signed} fit since
+\[
+  g(1+r)\le w(1+r)/g,\qquad gw\le w^2/g .
+\]
+The sum of increases telescopes to $O(k^2)$ per origin. Scans
+take $\softO(k)$ per row. Each opposing pair meets constantly
+many strips per scale and round since both its projections have
+length at most $g$. They can be found by searching the ordered
+projections of the text packets for each pattern packet and strip.
+Thus the total work so far beyond preparation is
+$\softO(Nk^2/g+g^2k^2)$.
+
+\paragraph{Small raw costs.}
+For each of these rows, once its input is known, compute the
+remaining contribution once for all increase rounds. Put
+$t=Ct_0$ for a large enough fixed integer $C$ in
+\cref{batch:separator}. The row has pattern length $u=\Omega(k)$
+and uses the actual text interval of length $u+O(k)$ containing
+all input and output columns. With bounded $k$ already excluded,
+$t\le u$. Apply \cite[Lemma~4.11]{KN26} at threshold $t$
+on these words, for $\softO(t^2)$ time after shared preprocessing.
+It covers all witnesses of cost at most $t$, including every
+possible end.
+
+In the sparse outcome round the $O(t)$ start intervals to a
+common grid of pitch $t$ and remove duplicate cells. Use dense
+strips of width $O(t)$ with sufficient displacement margins.
+Their base cost is $\softO(t^2g)$. In the periodic outcome each
+of constantly many crops has guides of total cost $O(t)$ to a
+period of length $q$, and possible starts occupy $O(t)$ consecutive
+residues modulo $q$. For $q>tg$ use the same strips on these
+residue intervals intersecting the $O(k)$ input range.
+The base cost is $\softO((1+k/q)tg)=\softO(k)$. In both cases
+the opposing incidences obey the preceding count by bounded overlap.
+
+For $q\le tg$ use \cref{batch:short} once on each crop, with
+all the actual weighted top sites and bottom probes belonging
+to that crop, in physical coordinates. Their numbers are $O(k)$.
+The time is
+\[
+  \softO(t^2q^2+k)\subseteq\softO(t^4g^2+k)=\softO(k)
+\]
+because $t=O(g^2)$ and $g^{10}=O(k)$. Every offer bounds the
+full weighted minimum from above. Every required forward winner
+of raw cost at most $t$ lies in one of the tested strips or crops.
+Taking minima with the other contributions and the cap therefore
+gives the exact row update. Including these $\softO(k)$ costs
+per row proves the claimed total and the end scores of the batch.
+\end{proof}

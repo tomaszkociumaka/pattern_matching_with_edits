@@ -1,0 +1,85 @@
+% Addendum: deterministic pattern matching with edits between the cube root and the square root.
+% Build from this directory: latexmk -pdf -halt-on-error main.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,tikz}
+\usepackage{enumitem}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\newcommand{\twodots}{\mathinner{.\,.}}
+\newcommand{\fragmentcc}[2]{[#1\twodots#2]}
+\newcommand{\fragmentco}[2]{[#1\twodots#2)}
+\newcommand{\fragmentoc}[2]{(#1\twodots#2]}
+\newcommand{\fragmentoo}[2]{(#1\twodots#2)}
+\DeclareMathOperator{\ed}{\mathsf{ed}}
+\DeclareMathOperator{\Occ}{\mathsf{Occ}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\fragment}[2]{\fragmentcc{#1}{#2}}
+\newcommand{\lce}{\mathsf{LCE}}
+\newcommand{\fp}{\mu}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+% Colours of the figures, as in the companion paper
+\definecolor{cmain}{HTML}{79619B}
+\definecolor{crecall}{HTML}{246891}
+\definecolor{cstd}{HTML}{25816D}
+\definecolor{caccent}{HTML}{B94D33}
+\definecolor{cext}{HTML}{A8721A}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\usepackage{thm-restate}
+\setlist{topsep=3pt,itemsep=1pt}
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{pdftitle={Pattern Matching with Edits between the Cube Root and the Square Root}}
+
+\title{Pattern Matching with Edits between the Cube Root\\ and the Square Root\\[6pt]
+  \large An Addendum to \emph{Conditionally Optimal Savings over Landau--Vishkin}}
+\author{}
+\date{21 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\paragraph{How this work was produced.}
+The result and its proof were obtained by OpenAI GPT 6.3 Astra using a local Codex harness, on
+20 December 2026, building on the algorithm of the companion paper~\cite{KN26}. The text was written with
+Claude Opus 5.5. As for the companion paper~\cite{KN26}, its human authors take no credit for the ideas behind
+the proofs and welcome feedback, improvements and collaboration.
+
+\section{Introduction}\label{sec:intro}
+\input{sections/intro}
+
+\input{sections/windows}
+\input{sections/split}
+\input{sections/batch}
+\input{sections/signed}
+\input{sections/cube}
+\input{sections/wide}
+\input{sections/combine}
+
+\bibliographystyle{alphaurl}
+\bibliography{refs}
+
+\end{document}
