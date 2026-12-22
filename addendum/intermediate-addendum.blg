@@ -1,0 +1,52 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: intermediate-addendum.aux
+The style file: alphaurl.bst
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: refs.bib
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+You've used 9 entries,
+            3368 wiz_defined-function locations,
+            766 strings with 7402 characters,
+and the built_in function-call counts, 5507 in all, are:
+= -- 616
+> -- 162
+< -- 7
++ -- 49
+- -- 48
+* -- 319
+:= -- 756
+add.period$ -- 37
+call.type$ -- 9
+change.case$ -- 53
+chr.to.int$ -- 9
+cite$ -- 9
+duplicate$ -- 179
+empty$ -- 498
+format.name$ -- 60
+if$ -- 1393
+int.to.chr$ -- 1
+int.to.str$ -- 0
+missing$ -- 7
+newline$ -- 58
+num.names$ -- 27
+pop$ -- 106
+preamble$ -- 1
+purify$ -- 62
+quote$ -- 0
+skip$ -- 382
+stack$ -- 0
+substring$ -- 303
+swap$ -- 67
+text.length$ -- 21
+text.prefix$ -- 3
+top$ -- 0
+type$ -- 72
+warning$ -- 0
+while$ -- 42
+width$ -- 12
+write$ -- 139

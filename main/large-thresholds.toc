@@ -1,0 +1,188 @@
+\contentsline {paragraph}{How this work was produced.}{i}{section*.1}%
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Our Results}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Related Work}{3}{subsection.1.2}%
+\contentsline {paragraph}{A related lower bound.}{3}{section*.3}%
+\contentsline {paragraph}{Tools for the algorithm.}{3}{section*.4}%
+\contentsline {subsection}{\numberline {1.3}Organization}{3}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Technical Overview}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The Algorithm}{4}{subsection.2.1}%
+\contentsline {paragraph}{Scores on cuts.}{4}{section*.5}%
+\contentsline {paragraph}{A grid of adjusted scores.}{5}{section*.6}%
+\contentsline {paragraph}{Filtering and two presentations.}{5}{section*.7}%
+\contentsline {paragraph}{Stored comparisons and opposing pairs.}{6}{section*.8}%
+\contentsline {paragraph}{Where the exponent comes from.}{7}{section*.9}%
+\contentsline {paragraph}{Small-cost transfers and periodicity.}{7}{section*.10}%
+\contentsline {paragraph}{Intermediate periods.}{8}{section*.11}%
+\contentsline {paragraph}{Encounters, seams and portals.}{8}{section*.12}%
+\contentsline {paragraph}{Thresholds below the square root.}{9}{section*.13}%
+\contentsline {subsection}{\numberline {2.2}The Lower Bound}{10}{subsection.2.2}%
+\contentsline {paragraph}{Tokens and greedy embeddings.}{10}{section*.14}%
+\contentsline {paragraph}{Rows and the threshold.}{10}{section*.15}%
+\contentsline {paragraph}{One change of offset.}{10}{section*.16}%
+\contentsline {paragraph}{Reading the short lists.}{11}{section*.17}%
+\contentsline {paragraph}{Where the exponent comes from.}{12}{section*.18}%
+\contentsline {section}{\numberline {3}Preliminaries}{13}{section.3}%
+\contentsline {paragraph}{Strings.}{13}{section*.19}%
+\contentsline {paragraph}{Alignments and edit distance.}{13}{section*.20}%
+\contentsline {paragraph}{Pattern matching with edits.}{14}{section*.21}%
+\contentsline {part}{I\hspace {1em}The Algorithm}{14}{part.1}%
+\contentsline {section}{\numberline {4}Alignment Tools and Scores on Cuts}{14}{section.4}%
+\contentsline {paragraph}{Conventions for this part.}{14}{section*.22}%
+\contentsline {subsection}{\numberline {4.1}Representing Distances}{16}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Raw and Adjusted Scores}{16}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Periodic Guides}{17}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Scores across a Period}{17}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Locating Short Alignments}{18}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Window Reduction and Stored Comparisons}{18}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Filtering the Bins}{19}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Anchors and Neighborhood Matrices}{20}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Groups and Individual Cells}{21}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Paired Patches and Exact Small Cells}{21}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Ordinary Matrix Transfers}{22}{subsection.5.5}%
+\contentsline {section}{\numberline {6}A Grid of Adjusted Scores}{23}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Scores at the Cuts}{23}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Weighted Sites and Local Transfers}{24}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Crossing Lists}{25}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Reading an Implicit Cut}{26}{subsection.6.4}%
+\contentsline {paragraph}{One prefix per mark.}{26}{section*.23}%
+\contentsline {paragraph}{Rebuilding a prefix.}{27}{section*.24}%
+\contentsline {paragraph}{Volume across predecessors.}{27}{section*.25}%
+\contentsline {paragraph}{Order of computation.}{27}{section*.26}%
+\contentsline {subsection}{\numberline {6.5}The Physical Tree and the Matrices at Its Leaves}{28}{subsection.6.5}%
+\contentsline {paragraph}{One weighted batch on a full-width leaf.}{28}{section*.27}%
+\contentsline {subsection}{\numberline {6.6}Computing the Leaf Tables and Lists}{29}{subsection.6.6}%
+\contentsline {section}{\numberline {7}A Common Schedule for Short Periods}{30}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Sequencing the Batches}{30}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Sharing Work in One Stage}{30}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}One Product for Both Charges}{31}{subsection.7.3}%
+\contentsline {section}{\numberline {8}Transfers at Small Edit Cost}{31}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Which Scores to Compute}{32}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Classifying the Starts}{32}{subsection.8.2}%
+\contentsline {paragraph}{Few intervals of starts.}{33}{section*.28}%
+\contentsline {paragraph}{Periodic starts.}{33}{section*.29}%
+\contentsline {paragraph}{Arbitrary input weights.}{33}{section*.30}%
+\contentsline {paragraph}{Periods longer than \(G\).}{33}{section*.31}%
+\contentsline {subsection}{\numberline {8.3}Periods Up to the Grid Width}{34}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Ordinary Transfers in Periodic Strips}{34}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Scores at an Internal Cut}{35}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Using the Static Matrices at Horizontal Cuts}{37}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Choosing the Cut Positions Before the Scores}{38}{subsection.9.3}%
+\contentsline {paragraph}{The meshes and the mandatory cuts.}{38}{section*.32}%
+\contentsline {paragraph}{Candidates for optional cuts.}{38}{section*.33}%
+\contentsline {paragraph}{Choosing the runs.}{39}{section*.34}%
+\contentsline {subsection}{\numberline {9.4}Cost of the Ordinary Periodic Operation}{39}{subsection.9.4}%
+\contentsline {section}{\numberline {10}Ordered Convex Envelopes and Duration Sweeps}{40}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Ordered Convex Envelopes}{40}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}The Common-Duration Calculation}{41}{subsection.10.2}%
+\contentsline {paragraph}{Sweeping the grid.}{43}{section*.35}%
+\contentsline {paragraph}{Correctness of the recurrence.}{43}{section*.36}%
+\contentsline {paragraph}{Size of a state update.}{43}{section*.37}%
+\contentsline {paragraph}{Attaining input rows.}{44}{section*.38}%
+\contentsline {paragraph}{Truncating the duration ranges.}{45}{section*.39}%
+\contentsline {section}{\numberline {11}Transfers for Short Periods}{45}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Scores and Side Descriptions}{45}{subsection.11.1}%
+\contentsline {paragraph}{Scores between gates.}{45}{section*.40}%
+\contentsline {paragraph}{Storing a side.}{46}{section*.41}%
+\contentsline {subsection}{\numberline {11.2}Static Preparation}{46}{subsection.11.2}%
+\contentsline {paragraph}{A dirty piece and a power.}{46}{section*.42}%
+\contentsline {subsection}{\numberline {11.3}A Weighted Batch}{46}{subsection.11.3}%
+\contentsline {subsubsection}{\numberline {11.3.1}One Dirty Piece Against a Power}{47}{subsubsection.11.3.1}%
+\contentsline {paragraph}{Right column.}{47}{section*.43}%
+\contentsline {paragraph}{Internal bottom.}{47}{section*.44}%
+\contentsline {paragraph}{Terminal bottom.}{48}{section*.45}%
+\contentsline {subsection}{\numberline {11.4}Total Work}{48}{subsection.11.4}%
+\contentsline {section}{\numberline {12}Selecting the Exceptional Intervals}{48}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Blocks on a Single Reference Axis}{48}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Isolated Exceptions}{50}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}Allowing Encounters on Both Sides}{51}{subsection.12.3}%
+\contentsline {section}{\numberline {13}Portals for Periodic Comparisons}{52}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Local Geometry}{52}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}Encounters and the Common Periodic Word}{54}{subsection.13.2}%
+\contentsline {subsection}{\numberline {13.3}Gate Lists for Encounters}{55}{subsection.13.3}%
+\contentsline {subsection}{\numberline {13.4}Physical Sites for Bad Stretches}{57}{subsection.13.4}%
+\contentsline {subsection}{\numberline {13.5}Locating the Physical Crossings}{57}{subsection.13.5}%
+\contentsline {subsection}{\numberline {13.6}Combining the Gate Contributions}{59}{subsection.13.6}%
+\contentsline {subsection}{\numberline {13.7}Restricted Duration Sweeps}{61}{subsection.13.7}%
+\contentsline {subsection}{\numberline {13.8}Cost and Conclusion}{63}{subsection.13.8}%
+\contentsline {section}{\numberline {14}Sharing Seams and Distances Across Requests}{63}{section.14}%
+\contentsline {subsection}{\numberline {14.1}Consistent Choices of Optimal Guides}{64}{subsection.14.1}%
+\contentsline {subsection}{\numberline {14.2}One Family of Seams per Request}{64}{subsection.14.2}%
+\contentsline {subsection}{\numberline {14.3}Comparisons with a Pure Opposite}{67}{subsection.14.3}%
+\contentsline {subsection}{\numberline {14.4}How Many Lines Must Expose Portals?}{68}{subsection.14.4}%
+\contentsline {subsection}{\numberline {14.5}Searching from Weighted Sites on a Boundary}{70}{subsection.14.5}%
+\contentsline {subsection}{\numberline {14.6}Preparing the Static Matrices}{70}{subsection.14.6}%
+\contentsline {section}{\numberline {15}Centers without an Opposing Pair}{72}{section.15}%
+\contentsline {subsection}{\numberline {15.1}The Good Case}{72}{subsection.15.1}%
+\contentsline {subsection}{\numberline {15.2}The Bad Case}{73}{subsection.15.2}%
+\contentsline {paragraph}{One list of indices.}{73}{section*.46}%
+\contentsline {paragraph}{Keeping the prefix scores.}{73}{section*.47}%
+\contentsline {section}{\numberline {16}Long Comparisons}{74}{section.16}%
+\contentsline {subsection}{\numberline {16.1}Matrices for Long Comparisons}{74}{subsection.16.1}%
+\contentsline {section}{\numberline {17}Verification on Supplied Bins}{75}{section.17}%
+\contentsline {subsection}{\numberline {17.1}Selection on the Two Grids}{75}{subsection.17.1}%
+\contentsline {subsection}{\numberline {17.2}Static Comparisons and the Physical Tree}{77}{subsection.17.2}%
+\contentsline {paragraph}{Which matrices to install.}{78}{section*.48}%
+\contentsline {subsection}{\numberline {17.3}Sharing the Weighted Preparations}{78}{subsection.17.3}%
+\contentsline {subsection}{\numberline {17.4}Ordinary and Periodic Transfers}{79}{subsection.17.4}%
+\contentsline {paragraph}{Ordinary strips.}{79}{section*.49}%
+\contentsline {paragraph}{Intermediate periods.}{80}{section*.50}%
+\contentsline {section}{\numberline {18}A Common Primary Period}{80}{section.18}%
+\contentsline {subsection}{\numberline {18.1}Translations and Static Comparisons}{81}{subsection.18.1}%
+\contentsline {subsection}{\numberline {18.2}One Pattern Tree and One Schedule}{82}{subsection.18.2}%
+\contentsline {paragraph}{Clean intervals and leaf sweeps.}{82}{section*.51}%
+\contentsline {paragraph}{Which requests share a comparison.}{82}{section*.52}%
+\contentsline {subsection}{\numberline {18.3}Ordinary Strips Across Translations}{83}{subsection.18.3}%
+\contentsline {paragraph}{Patches.}{83}{section*.53}%
+\contentsline {paragraph}{Common choices of switches and middle cuts.}{83}{section*.54}%
+\contentsline {paragraph}{Remaining ordinary costs.}{85}{section*.55}%
+\contentsline {subsection}{\numberline {18.4}Seams on a Repeated Grid}{85}{subsection.18.4}%
+\contentsline {paragraph}{Available cuts.}{85}{section*.56}%
+\contentsline {paragraph}{Run extremes and exclusions.}{86}{section*.57}%
+\contentsline {paragraph}{A common dyadic grid on the image axis.}{87}{section*.58}%
+\contentsline {subsection}{\numberline {18.5}Fixed Portal Ends and Shared Distances}{87}{subsection.18.5}%
+\contentsline {paragraph}{Portal lines.}{88}{section*.59}%
+\contentsline {paragraph}{Pure comparisons and kernel ranges.}{88}{section*.60}%
+\contentsline {paragraph}{Queries from incoming seams.}{89}{section*.61}%
+\contentsline {section}{\numberline {19}Completing the Algorithm}{90}{section.19}%
+\contentsline {part}{II\hspace {1em}The Lower Bound}{90}{part.2}%
+\contentsline {section}{\numberline {20}The Reduction from Four-List Orthogonal Vectors}{91}{section.20}%
+\contentsline {subsection}{\numberline {20.1}Conventions for This Part}{91}{subsection.20.1}%
+\contentsline {subsection}{\numberline {20.2}Overview of the Reduction}{91}{subsection.20.2}%
+\contentsline {subsubsection}{\numberline {20.2.1}Binary Tokens}{91}{subsubsection.20.2.1}%
+\contentsline {subsubsection}{\numberline {20.2.2}One Change of Offset}{91}{subsubsection.20.2.2}%
+\contentsline {subsubsection}{\numberline {20.2.3}The Row Test}{92}{subsubsection.20.2.3}%
+\contentsline {subsubsection}{\numberline {20.2.4}Excluding Longer Changes}{93}{subsubsection.20.2.4}%
+\contentsline {subsubsection}{\numberline {20.2.5}Where the Exponent Comes From}{93}{subsubsection.20.2.5}%
+\contentsline {subsection}{\numberline {20.3}The Reduction and Its Consequences}{93}{subsection.20.3}%
+\contentsline {section}{\numberline {21}Binary Tokens}{95}{section.21}%
+\contentsline {section}{\numberline {22}The Hard Instances}{96}{section.22}%
+\contentsline {subsection}{\numberline {22.1}Parameters}{97}{subsection.22.1}%
+\contentsline {subsection}{\numberline {22.2}The Template}{97}{subsection.22.2}%
+\contentsline {subsection}{\numberline {22.3}Rows}{98}{subsection.22.3}%
+\contentsline {subsection}{\numberline {22.4}The Strings and the Threshold}{100}{subsection.22.4}%
+\contentsline {section}{\numberline {23}Correctness and Size of the Reduction}{100}{section.23}%
+\contentsline {subsection}{\numberline {23.1}Two Propositions}{101}{subsection.23.1}%
+\contentsline {subsection}{\numberline {23.2}Sizes and Running Time}{102}{subsection.23.2}%
+\contentsline {section}{\numberline {24}The Row Test}{102}{section.24}%
+\contentsline {subsection}{\numberline {24.1}The Automaton of a Test Row}{102}{subsection.24.1}%
+\contentsline {subsection}{\numberline {24.2}Displacement}{103}{subsection.24.2}%
+\contentsline {subsection}{\numberline {24.3}Single-Token Embeddings}{103}{subsection.24.3}%
+\contentsline {subsection}{\numberline {24.4}One Row of the Greedy Embedding}{104}{subsection.24.4}%
+\contentsline {subsection}{\numberline {24.5}Proof of the Row Test}{105}{subsection.24.5}%
+\contentsline {section}{\numberline {25}The Offset Change}{105}{section.25}%
+\contentsline {subsection}{\numberline {25.1}Anchors and Surplus}{106}{subsection.25.1}%
+\contentsline {subsection}{\numberline {25.2}Guards Force One Forward Change}{107}{subsection.25.2}%
+\contentsline {subsection}{\numberline {25.3}The Change Has Exactly \(J\) Rows}{107}{subsection.25.3}%
+\contentsline {section}{\numberline {26}Conclusions and Open Problems}{110}{section.26}%
+\contentsline {section}{\numberline {A}Guide to the Parameters}{112}{appendix.A}%
+\contentsline {section}{\numberline {B}Deferred Proofs}{112}{appendix.B}%
+\contentsline {subsection}{\numberline {B.1}Proofs for \cref {sec:pre}}{113}{subsection.B.1}%
+\contentsline {subsection}{\numberline {B.2}Proofs for \cref {outer:windows}}{116}{subsection.B.2}%
+\contentsline {subsection}{\numberline {B.3}Proofs for \cref {sec:duration}}{118}{subsection.B.3}%
+\contentsline {paragraph}{Convolution and elementary changes.}{119}{section*.65}%
+\contentsline {paragraph}{Clipping, splitting, and joining.}{119}{section*.66}%
+\contentsline {paragraph}{Column trees and point queries.}{119}{section*.67}%
+\contentsline {paragraph}{Installation from rows or from samples.}{120}{section*.68}%
+\contentsline {paragraph}{Bulk operations and labels.}{120}{section*.69}%
+\contentsline {subsection}{\numberline {B.4}Proofs for \cref {seam:section}}{121}{subsection.B.4}%

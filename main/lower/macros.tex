@@ -1,6 +1,6 @@
 % Macros for the lower-bound part.
 % \input{lower/macros} in the preamble, after the main macros.
-% Shared macros are defined in main.tex; the \providecommand lines are fallbacks only.
+% Shared macros are defined in large-thresholds.tex; the \providecommand lines are fallbacks only.
 
 \usepackage{amssymb,mathtools,booktabs,enumitem,xcolor,tikz}
 \usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
@@ -25,7 +25,7 @@
 \newcommand{\Tinf}{T^{\infty}}
 \newcommand{\core}{P_{\mathrm{core}}}
 
-% --- Theorem environments not provided by main.tex -----------------------------
+% --- Theorem environments not provided by large-thresholds.tex -----------------------------
 \makeatletter
 \@ifundefined{definition}{\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}}{}
 \@ifundefined{remark}{\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}}{}

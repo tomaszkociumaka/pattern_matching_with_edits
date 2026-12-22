@@ -7,7 +7,7 @@ This repository holds the stable sources and PDFs of two papers: the main paper 
 **Tomasz Kociumaka** (Max Planck Institute for Informatics, SIC, Saarbrücken, Germany, tomasz.kociumaka@mpi-inf.mpg.de)  
 **Jakob Nogler** (Massachusetts Institute of Technology, Cambridge, United States, jnogler@mit.edu)
 
-21 December 2026 · **[PDF](main/main.pdf)** · LaTeX sources: [`main/`](main/)
+21 December 2026 · **[PDF](main/large-thresholds.pdf)** · LaTeX sources: [`main/`](main/)
 
 ### Abstract
 
@@ -29,7 +29,7 @@ We, the human authors (or, perhaps more accurately, prompters and editors), take
 
 ## Addendum: Pattern Matching with Edits between the Cube Root and the Square Root
 
-21 December 2026 · **[PDF](addendum/main.pdf)** · LaTeX sources: [`addendum/`](addendum/)
+21 December 2026 · **[PDF](addendum/intermediate-addendum.pdf)** · LaTeX sources: [`addendum/`](addendum/)
 
 ### Abstract
 
@@ -54,9 +54,9 @@ AI-generated improvements to either paper should be submitted here as pull reque
 Each paper builds in its own folder with pdfLaTeX and BibTeX:
 
 ```bash
-cd main && latexmk -pdf main.tex
+cd main && latexmk -pdf large-thresholds.tex
 ```
 
 ```bash
-cd addendum && latexmk -pdf main.tex
+cd addendum && latexmk -pdf intermediate-addendum.tex
 ```
