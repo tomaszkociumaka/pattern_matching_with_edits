@@ -1,0 +1,47 @@
+\section{Sizes Independent of the Vectors}\label{sec:weights}
+
+The search in \cref{sec:search} queries many instances built from sublists of one input, with one guessed pair
+of lengths. Each of them must satisfy the size constraints of \cref{thm:long}. We therefore make the row length,
+and with it all sizes, independent of the vectors.
+
+\begin{lemma}\label{lem:tau}
+There exists an integer \(\tau_0\), depending only on \(D\) and \(d\), such that
+\[
+  \tau=\tau_0+\sum_{u=0}^{D-1}\sum_{z=0}^{d-1}c_u[z]-\sum_{v=0}^{D-1}\sum_{z=0}^{d-1}e_v[z].
+\]
+\end{lemma}
+\begin{proof}
+A text row omits \(d+1\) ordinary slots and keeps all rich slots \cite[Definition~22.5 and Lemma~22.6(a)]{KN26}.
+An ordinary token has length \(W=5L+3\), and a rich token in slot \(y\) has length \(W+|V_y|\), where \(V_y\) is
+its payload. Hence \(\tau=QW+\sum_y|V_y|\), summed over all rich slots \(y\) of the template, and \(Q\), \(W\) and
+the set of rich slots depend only on \(D\) and \(d\). By the proof of \cite[Lemma~22.4]{KN26}, the payload
+\(V_y\) consists of four fields. The first three depend only on the slot \(y\). The fourth is a single run, of
+length \(1+c_u[z]\) on a main source \(\sigma_{2z,u}\), of length \(2-e_v[z]\) on a target
+\(\theta_{2z,v,2}\), and of a length that depends only on the slot on every other rich slot. Each main source
+and each such target occurs once in the template, which gives the formula.
+\end{proof}
+
+We make both sums constant by doubling the dimension. For \(y\in\{0,1\}^d\), let \(\bar y\in\{0,1\}^d\) be its
+coordinatewise complement, and write \(yy'\in\{0,1\}^{2d}\) for the concatenation of \(y,y'\in\{0,1\}^d\).
+
+\begin{lemma}\label{lem:complement}
+For vectors \(a,b,c,e\in\{0,1\}^d\), the vectors \(a0^d\), \(b0^d\), \(c\bar c\) and \(e\bar e\) are orthogonal if
+and only if \(a,b,c,e\) are orthogonal. Moreover, \(c\bar c\) and \(e\bar e\) have exactly \(d\) coordinates
+equal to \(1\).
+\end{lemma}
+\begin{proof}
+On the last \(d\) coordinates, the first two vectors are zero, and on the first \(d\) coordinates the four vectors
+are \(a,b,c,e\). Every coordinate \(z\) is \(1\) in exactly one of \(c\) and \(\bar c\).
+\end{proof}
+
+\begin{corollary}\label{cor:sizes}
+Apply \cref{def:blocks} in dimension \(2d\) to vectors of the form \(a_i0^d\), \(b_x0^d\), \(c_u\bar c_u\) and
+\(e_v\bar e_v\). Then \(\tau\), \(k\), \(|P|\), \(B_T\) and \(n_{\min}\) depend only on \(R\), \(D\), \(d\), \(H\),
+\(Z\) and \(p\).
+\end{corollary}
+\begin{proof}
+By \cref{lem:tau,lem:complement}, \(\tau=\tau_0+Dd-Dd\) depends only on \(D\) and \(d\). The baselines
+\(\beta_*\) and \(\beta_0\) depend only on \(d\) and the token lengths, and row \(-1\) consists of the fillers,
+whose payloads depend only on their slots. Hence \(k\) and \(|P|\) depend only on \(\tau\), \(R\), \(D\), \(d\),
+\(Z\) and \(p\) by~(P1)--(P3), and so do \(B_T\) and \(n_{\min}\), together with \(H\).
+\end{proof}

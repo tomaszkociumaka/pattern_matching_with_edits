@@ -1,0 +1,91 @@
+\section{What We Use from the Companion Paper}\label{sec:imports}
+
+We use the strings of \cite[Section~22]{KN26} unchanged, except for the text, and we keep their notation. In
+this section, all strings are over the binary alphabet \(\{\mathsf a,\mathsf b\}\), and \(X\subseq Y\) means
+that \(X\) is a subsequence of \(Y\).
+
+\paragraph{Inputs and rows.}
+Let \(R\) and \(D\) be powers of two with \(2\le D\) and \(D^3\le R\), and let \(2\le d\le R\). The reduction
+of~\cite{KN26} takes two \emph{long} lists \(a_0,\dots,a_{R-1}\) and \(b_0,\dots,b_{R-1}\) and two \emph{short}
+lists \(c_0,\dots,c_{D-1}\) and \(e_0,\dots,e_{D-1}\) of vectors in \(\{0,1\}^d\). Its parameters
+\(F,J,K,Q,q\) \cite[Definition~22.1]{KN26} depend only on \(D\) and \(d\). Every row is a sequence of binary
+tokens derived from a common template of \(q\) slots, of which the last \(F\) hold distinct \emph{fillers}
+\cite[Definitions~22.3 and~22.5]{KN26}:
+\begin{itemize}
+\item the \emph{active pattern row} carrying \(a\in\{0,1\}^d\) keeps all slots and makes \(d+2\) of them heavy;
+\item the \emph{inactive pattern row} with \emph{guard} \(\gamma\in\{0,1\}\) omits one slot chosen by \(\gamma\);
+\item the \emph{text row} with guard \(\gamma\) carrying \(b\in\{0,1\}^d\) omits \(d+1\) slots, one chosen by
+\(\gamma\) and one for each coordinate of \(b\).
+\end{itemize}
+The rich tokens, which include the fillers, have payloads that depend on the short lists, and they are the same in
+all rows. By \cite[Lemma~22.6(c)]{KN26}, all text rows have \(Q\) tokens and the same length \(\tau\), an active
+pattern row has length \(\tau+\beta_*\), and an inactive pattern row has length \(\tau+\beta_0\), where
+\(\beta_*\) and \(\beta_0\) depend only on \(d\) and on the token lengths.
+
+\paragraph{The pattern and the threshold.}
+Let \(\gamma(i)\coloneqq\iv{3\mid i}\) and \(n_c\coloneqq200\tau+2J+5R+4+Z\) for an integer \(Z\ge0\). We use
+the following items of \cite[Definition~22.7]{KN26}, for integers \(Z,p\ge0\).
+\begin{enumerate}[label=(P\arabic*)]
+\item The \emph{core} \(\core\) consists of row \(-1\), which consists of the \(F\) fillers of a template row,
+followed by the rows \(i\in\fragmentco{0}{n_c}\): the inactive pattern row with guard \(\gamma(i)\) for
+\(i<100\tau\), the active pattern row carrying \(a(i)\) for \(100\tau\le i<100\tau+2J+R\), where
+\(a(100\tau+J+i')\coloneqq a_{i'}\) for \(i'\in\fragmentco{0}{R}\) and \(a(i)\coloneqq a_0\) otherwise, and the
+inactive pattern row with guard \(\gamma(i+1)\) for \(i\ge100\tau+2J+R\).
+\item The \emph{threshold} is \(k\coloneqq\sum_{i=0}^{n_c-1}\beta_i+\tau-2J\beta_*\), where \(\beta_i\) is the
+baseline of core row \(i\), that is, \(\beta_*\) or \(\beta_0\).
+\item The \emph{pattern} \(P\) consists of the core followed by the \(p\) \emph{padding} rows
+\(i\in\fragmentco{n_c}{n_c+p}\), where padding row \(i\) is the text row with guard \(\gamma(i+1)\) carrying
+\(b_0\).
+\end{enumerate}
+By \cite[Lemma~20.1(b) and~(c)]{KN26}, these satisfy
+\begin{equation}\label{eq:sizes}
+  \max(R,Z,200\tau)\le k\le\softO\bigl((R+\tau+Z)d^{O(1)}\bigr)\qquad\text{and}\qquad
+  p\tau\le|P|<(2k+1)\tau+p\tau,
+\end{equation}
+where \(\tau=\softO(D^3d^{O(1)})\). For a pattern row \(i\ge-1\), a text row \(i'\ge0\) of a concatenation of
+rows, and a filler \(f\in\fragmentco{0}{F}\), we denote by \(\pos{i}{f}_P\) and \(\pos{i'}{f}_T\) the positions
+just after filler \(f\) of the respective rows. Pattern rows are numbered from \(-1\) and text rows from \(0\).
+
+\paragraph{Text streams.}
+In~\cite{KN26}, the text is a prefix of the \emph{text stream} \(\Tinf\), whose row \(i'\ge0\) is the text row with
+guard \(\gamma(i')\) carrying \(b_{i'\bmod R}\) on a range of rows and \(b_0\) elsewhere. Its soundness proof
+allows any vectors in the text rows. To state this, let \(b'\colon\mathbb Z_{\ge0}\to\{0,1\}^d\) be any map, and
+let \(T'\) be the \emph{stream} whose row \(i'\ge0\) is the text row with guard \(\gamma(i')\) carrying
+\(b'(i')\).
+
+\begin{observation}\label{obs:streams}
+Suppose that some fragment of \(T'\) is at edit distance at most \(k\) from \(P\). Then there exist integers \(s\)
+and \(\Delta\) with \(s-1+\Delta\ge0\) and fillers \(f,f'\in\fragmentco{0}{F}\) such that the pattern rows
+\(s,\dots,s+J-1\) are active and
+\[
+  P\fragmentco{\pos{s-1}{f}_P}{\pos{s+J-1}{f'}_P}\ \subseq\
+  T'\fragmentco{\pos{s-1+\Delta}{f}_T}{\pos{s+J+\Delta}{f'}_T}.
+\]
+Moreover, for such \(s\), \(\Delta\), \(f\) and \(f'\), the embedding exists if and only if there exist
+\(u,v\in\fragmentco{0}{D}\) such that the vectors \(a(s+j)\), \(b'(s+j+\Delta)\), \(c_u\) and \(e_v\) are
+orthogonal, where \(j\coloneqq j_0+uD+v\) and \(j_0\) is the parameter of \cite[Definition~22.1]{KN26}.
+\end{observation}
+\begin{proof}
+For \(b'(i')=b(i')\), the two statements are \cite[Propositions~23.1 and~23.2]{KN26}; their proofs regard the
+occurrence as a fragment of \(\Tinf\) and use no bound on its position. These proofs, in \cite[Sections~24
+and~25]{KN26}, and the lemmas of \cite[Sections~21 and~22]{KN26} that they call, use the text rows only through
+the following five properties.
+\begin{enumerate}
+\item Every text row has \(Q\) tokens and length \(\tau\) and ends with the same \(F\) fillers.
+\item Text row \(i'\) has guard \(\gamma(i')\).
+\item The bodies of the text tokens form a prefix-free set, and each rich body identifies its slot.
+\item A text row omits only ordinary slots, exactly its guard slot before the pins, and at most \(d+1\) slots in
+total.
+\item In a row of the change, the row test reads the vector carried by the text row \(s+j+\Delta\).
+\end{enumerate}
+Properties~1 and~4 hold for every text row by \cite[Definition~22.5 and Lemma~22.6]{KN26}, whatever vector it
+carries. Property~2 holds by the definition of \(T'\). Property~3 concerns only the tokens, which are the same in
+every row \cite[Lemma~22.4]{KN26}. Property~5 is used in \cite[Lemma~24.4(b)]{KN26} with the vector of that
+row, which is \(b'(s+j+\Delta)\) in \(T'\). No step uses the vectors of the other text rows, their periodicity,
+the extent of the rows with variable vectors, or an upper bound on \(\Delta\). The proofs therefore apply
+verbatim to \(T'\).
+\end{proof}
+
+In particular, if every value of \(b'\) is a vector of the second long list, then an occurrence in \(T'\) yields
+an orthogonal quadruple of the input: \(a(s+j)\) belongs to the first long list by~(P1), including the default
+\(a_0\).

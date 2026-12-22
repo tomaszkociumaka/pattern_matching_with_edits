@@ -1,0 +1,82 @@
+In pattern matching with edits, we are given a pattern \(P\) of length \(m\), a text \(T\) of length \(n\ge m\)
+and a threshold \(k\). A \emph{\(k\)-edit occurrence} of \(P\) in \(T\) is a fragment of \(T\) at edit distance at
+most \(k\) from \(P\), and the decision version asks whether one exists. The companion paper~\cite{KN26} gives a
+deterministic algorithm that reports all starting positions of \(k\)-edit occurrences in time
+\(\softO(nk^{4/3}/m^{1/3})\) for \(m^{2/5}\le k\le m\) and every \(n\ge m\) \cite[Theorem~1.1]{KN26}, and a
+matching conditional lower bound \cite[Theorem~1.3]{KN26} for \(n=2m\) and \(k=\Theta(m^\kappa)\) with rational
+\(3/8<\kappa<1\). The lower bound rests on the following hypothesis.
+
+\begin{hypothesis}[{\(4\)-OV Hypothesis \cite[Hypothesis~1.2]{KN26}}]\label{hyp:4ov}
+For all constants \(\eta,c>0\), no randomized algorithm decides with probability at least \(2/3\) in time
+\(O(R^{4-\eta}d^c)\), given four lists of \(R\) vectors in \(\{0,1\}^d\), whether one can choose one vector from
+each list so that the four chosen vectors are orthogonal.
+\end{hypothesis}
+
+Here vectors \(y_1,\dots,y_h\in\{0,1\}^d\) are \emph{orthogonal} if no coordinate \(z\in\fragmentco{0}{d}\)
+satisfies \(y_1[z]=\dots=y_h[z]=1\). As in~\cite{KN26}, the lower bound depends on \(\kappa=\log_mk\) through
+\[
+  \alpha(\kappa)\coloneqq\min\Bigl(\frac13,\frac{1-\kappa}{3\kappa}\Bigr)\qquad\text{and}\qquad
+  b(\kappa)\coloneqq\min\Bigl(\frac{8\kappa}{3},\frac{2+4\kappa}{3}\Bigr)=\kappa\bigl(2+2\alpha(\kappa)\bigr).
+\]
+We extend it to every fixed real \(\kappa\) and to texts of length \(n=\Theta(m^\nu)\) for every fixed real
+\(\nu\ge1\), keeping the binary alphabet and the decision version.
+
+\begin{restatable}{theorem}{rsthmlong}\label{thm:long}
+Fix real numbers \(3/8<\kappa<1\) and \(\nu\ge1\), and constants \(0<c_1<c_2\) and \(0<c_3<c_4\), where
+\(c_4>1\) if \(\nu=1\). Assume the \(4\)-OV Hypothesis. For every constant \(\eps>0\), there exists no randomized
+algorithm that, given binary strings \(P\) of length \(m\) and \(T\) of length \(n\) and an integer \(k\) such
+that
+\[
+  c_1m^\kappa\le k\le c_2m^\kappa\qquad\text{and}\qquad c_3m^\nu\le n\le c_4m^\nu,
+\]
+decides with probability at least \(2/3\) whether \(T\) contains a \(k\)-edit occurrence of \(P\), in time
+\(O(m^{\nu-1+b(\kappa)-\eps})\).
+\end{restatable}
+
+Since \(n/m=\Theta(m^{\nu-1})\) and \(m^{b(\kappa)}=\Theta(\min(k^{8/3},m^{2/3}k^{4/3}))\) on these inputs, the
+hard scale is \((n/m)\cdot\min(k^{8/3},m^{2/3}k^{4/3})\). It exceeds the input size because \(b(\kappa)>1\). The
+condition \(c_4>1\) for \(\nu=1\) is necessary: if \(n=m\), then only \(O(k)\) diagonals of the edit graph can
+carry an occurrence, and the algorithm of Landau and Vishkin~\cite{LV89} runs on them in \(O(m+k^2)\) time.
+
+\begin{restatable}{remark}{rsremvariants}\label{rem:variants}
+If the assumed algorithm is deterministic, so is the reduction behind \cref{thm:long}. Hence the theorem also
+holds for deterministic algorithms under the deterministic version of \cref{hyp:4ov}. Since reporting implies
+decision, it also holds for reporting.
+\end{restatable}
+
+\paragraph{Hypotheses.}
+For a fixed \(h\ge4\), the \(h\)-OV Hypothesis~\cite[Hypothesis~4]{Wil18} implies \cref{hyp:4ov} in the same mode,
+deterministic or randomized, also in the form that restricts it to dimensions
+\(d=\lceil\lg(2+R)\rceil^C\) for every constant \(C\). Indeed, an algorithm that solves \(4\)-OV in time
+\(O(R^{4-\eta}d^c)\) runs in time \(O(R^{4-\eta/2})\) at such dimensions, and an \(h\)-OV instance reduces to
+\(R^{h-4}\) instances of \(4\)-OV: for each choice of vectors from the last \(h-4\) lists, replace every vector of
+the fourth list by its coordinatewise product with the chosen vectors. By the split-and-list technique of
+Williams~\cite{Wil05}, the hypothesis that no algorithm of the same mode solves CNF-SAT in time
+\(2^{(1-\delta)v}\poly(\ell)\) for a constant \(\delta>0\) implies \cref{hyp:4ov} in that mode as well
+\cite[Section~1.1]{KN26}.
+
+\paragraph{Tightness.}
+Together with \cite[Theorem~1.1]{KN26}, \cref{thm:long} determines the complexity for \(\kappa\ge1/2\) at every
+text length.
+
+\begin{corollary}\label{cor:tight}
+Fix real numbers \(\kappa\in\fragmentco{1/2}{1}\) and \(\nu\ge1\), and consider inputs with
+\(c_1m^\kappa\le k\le c_2m^\kappa\) and \(c_3m^\nu\le n\le c_4m^\nu\) for constants \(0<c_1<c_2\) and
+\(0<c_3<c_4\), where \(c_4>1\) if \(\nu=1\). Under the \(4\)-OV Hypothesis, the infimum of
+the exponents \(\gamma\) such that pattern matching with edits can be solved by a randomized algorithm in time
+\(O(m^\gamma)\) is \(\nu-1+(2+4\kappa)/3\); under its deterministic version, the same holds for deterministic
+algorithms. This holds for both the decision and the reporting version, and for every alphabet between binary
+and polynomial.
+\end{corollary}
+\begin{proof}
+The algorithm of \cite[Theorem~1.1]{KN26} is deterministic, reports all occurrences over integer letters, and
+runs in time \(\softO(nk^{4/3}/m^{1/3})=\softO(m^{\nu-1+(2+4\kappa)/3})\), since \(m^{2/5}\le k\le m\) for
+large \(m\). The lower bound is \cref{thm:long} with \cref{rem:variants}, since \(b(\kappa)=(2+4\kappa)/3\) for
+\(\kappa\ge1/2\), and binary letters form a special case of every larger alphabet.
+\end{proof}
+
+\paragraph{Organization.}
+\Cref{sec:imports} recalls what we use from~\cite[Part~II]{KN26} and observes that its soundness proof
+allows any vectors in the text rows. \Cref{sec:blocks} builds long texts from blocks of text rows.
+\Cref{sec:weights} makes the instance sizes independent of the vectors, and \cref{sec:search} proves
+\cref{thm:long} by a search over guessed lengths.

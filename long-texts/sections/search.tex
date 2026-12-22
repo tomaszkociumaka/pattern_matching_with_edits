@@ -1,0 +1,128 @@
+\section{A Search over Guessed Lengths}\label{sec:search}
+
+For real \(\kappa\) or \(\nu\), the reduction cannot compute lengths \(m\approx k^{1/\kappa}\) and
+\(n\approx m^\nu\) to within constant factors, because this requires \(\kappa\) and \(\nu\) to precision about
+\(1/\log m\), and no single algorithm has that precision for every real number. We therefore try a few guesses
+for the two lengths. On a wrong guess, the assumed algorithm may answer arbitrarily, so we use its answers only
+to find a quadruple of vectors, and we accept only after checking that quadruple directly. This follows
+Codex's working note on real exponents in the companion project, extended to the text length.
+
+\rsthmlong*
+
+\begin{proof}
+Fix \(\kappa\), \(\nu\), \(c_1,c_2,c_3,c_4\) and \(\eps\), and write \(\alpha\coloneqq\alpha(\kappa)\) and
+\(b\coloneqq b(\kappa)\). Suppose that an algorithm \(\mathcal A\) decides the stated instances in time at most
+\(C_{\mathcal A}m^{\nu-1+b-\eps}\) with error probability at most \(1/3\). Decreasing \(\eps\) weakens this
+assumption, so we may assume that \(\eps<b-1\).
+
+\emph{Constants.} Since \(b=\kappa(2+2\alpha)\), we have \((\nu-1+b)/\kappa=2+2\alpha+(\nu-1)/\kappa\). Choose
+rational numbers \(\alpha'\), \(\xi\) and \(\omega\) with
+\[
+  0<\alpha'<\alpha,\qquad
+  \frac{\nu-1+b-\eps}{\kappa}<\omega<2+2\alpha'+\xi,\qquad\text{and}\qquad
+  \begin{cases}\xi=0&\text{if }\nu=1,\\ 0\le\xi<(\nu-1)/\kappa&\text{if }\nu>1.\end{cases}
+\]
+This is possible: take \(\alpha'\) and \(\xi\) within \(\eps/(4\kappa)\) of \(\alpha\) and \((\nu-1)/\kappa\),
+respectively; then \(2+2\alpha'+\xi>(\nu-1+b)/\kappa-3\eps/(4\kappa)\). Since \(\eps<b-1\), we also have
+\(\omega>\nu/\kappa\). Choose rational numbers \(\lambda_1,\lambda_2>1\) with
+\(\lambda_1^3<(c_2/c_1)^{1/\kappa}\) and \(\lambda_2^3<c_4/c_3\), and also \(\lambda_2^3<c_4\) if \(\nu=1\). These
+finitely many rationals are the only information about \(\kappa\), \(\nu\), \(\eps\) and the windows that the
+reduction uses.
+
+\emph{The input.} Consider a \(4\)-OV instance with \(\Rh\) vectors per list in dimension \(d\). Duplicate vectors
+so that \(\Rh=2^r\) is a power of two. Set
+\[
+  R\coloneqq2^{\lceil r/(1+\xi)\rceil},\qquad H\coloneqq\Rh/R,\qquad D\coloneqq2^{\lfloor\alpha'\lg R\rfloor}.
+\]
+Then \(H\) is a power of two with \(R^\xi/2^{1+\xi}\le H\le R^\xi\), so \(\Rh\le R^{1+\xi}\), and \(D\le
+R^{\alpha'}<2D\). If \(\Rh\) is below a suitable constant, or if \(2d>R\), test all quadruples in
+\(O(\Rh^4d)\) time; in the latter case \(\Rh\le R^{1+\xi}<(2d)^{1+\xi}\), so this is \(O(\Rh^3d^{2+\xi})\).
+Otherwise \(D\ge2\) and \(D^3\le R\). Replace the vectors of the first two lists by \(a0^d\) and of the last two
+lists by \(c\bar c\), as in \cref{lem:complement}; this preserves the answer, and the new dimension \(2d\) is at
+most \(R\). Split the first list into \(H\) chunks of \(R\) vectors and the third and the fourth list into
+\(\Rh/D\) batches of \(D\) vectors each. Every orthogonal quadruple lies in one of the \(H(\Rh/D)^2\)
+\emph{combinations} of a chunk, the whole second list, and two batches.
+
+\emph{Sizes.} Set \(\tau\) as in \cref{cor:sizes}, \(Z\coloneqq\lceil\tau^{1/(3\alpha')}\rceil\), and let \(k\)
+and \(m_0\coloneqq|\core|\) be the threshold and the core length; by \cref{cor:sizes}, they are the same for all
+combinations and all sublists considered below. By~\eqref{eq:sizes},
+\(\tau=\softO(R^{3\alpha'}d^{O(1)})\), so \(Z=\softO(Rd^{O(1)})\) and \(R\le k=\softO(Rd^{O(1)})\); moreover
+\(\tau\le Z^{3\alpha'}\le k^{3\alpha'}\) and \(m_0<(2k+1)\tau=O(k^{1+3\alpha'})\). Since
+\(1+3\alpha'<1+3\alpha\le1/\kappa\), the core is \(o(k^{1/\kappa})\). The exponents of \(d\) depend only on
+\(\alpha'\).
+
+\emph{Guesses.} A \emph{guess} is a pair \((m^\circ,n^\circ)\) of integers \(m^\circ=\lceil\lambda_1^t\rceil\) and
+\(n^\circ=\lceil\lambda_2^{t'}\rceil\) with \(m_0\le m^\circ\le n^\circ\le k^\omega\); there are \(O(\log^2k)\)
+guesses. These powers of rational numbers, the comparisons with \(k^\omega\), and the values \(R\), \(D\) and
+\(Z\) are computed with integer arithmetic. For a guess, let \(p\coloneqq\lceil(m^\circ-m_0)/\tau\rceil\), so that the pattern length \(m\coloneqq m_0+p\tau\)
+lies in \(\fragmentco{m^\circ}{m^\circ+\tau}\). The guess is \emph{usable} if \(n^\circ\ge n_{\min}\); by
+\cref{cor:sizes}, this does not depend on the vectors. We call a usable guess \emph{good} if
+\(c_1m^\kappa\le k\le c_2m^\kappa\) and \(c_3m^\nu\le n^\circ\le c_4m^\nu\). The reduction does not know which
+guesses are good.
+
+\emph{Search.} For every combination and every usable guess, run the following search on four current lists,
+initially those of the combination. While some current list has more than one vector, halve one such list, and
+query whether the first half together with the other current lists contains an orthogonal quadruple: duplicate
+vectors within each current list to restore its size, build \(P\) and the text \(T\) of length \(n^\circ\) by
+\cref{def:blocks} with these \(Z\) and \(p\), and run \(\mathcal A\) on \((P,T,k)\) for at most
+\(\lceil k^\omega\rceil\) steps, treating a timeout or an invalid output as a negative answer. Repeat this
+\(\Theta(\log\Rh)\) times with fresh randomness and take the majority. Keep the first half on a positive majority
+and the second half otherwise. When all four lists are singletons, test their vectors for orthogonality.
+Accept the \(4\)-OV instance if some search ends with an orthogonal quadruple, and reject otherwise.
+
+\emph{Correctness.} The reduction accepts only after finding an orthogonal quadruple, so it never accepts a
+no-instance, whatever \(\mathcal A\) does. Conversely, suppose that the instance contains an orthogonal quadruple,
+consider a combination that contains it, and a good guess, which exists by the next paragraph. By
+\cref{lem:blocks}\ref{bl:correct}, each queried instance contains an occurrence if and only if its lists contain an
+orthogonal quadruple, and duplicates do not change this. Each queried instance has the sizes \(m\), \(n^\circ\)
+and \(k\) of the good guess, so \(\mathcal A\) answers it correctly with probability at least \(2/3\), within
+\(C_{\mathcal A}m^{\nu-1+b-\eps}=O(k^{(\nu-1+b-\eps)/\kappa})\) steps, since \(m\le(k/c_1)^{1/\kappa}\). This is
+less than \(\lceil k^\omega\rceil\) for large \(k\). Hence each majority is wrong with probability at most
+\(\Rh^{-3}\) for a suitable number of repetitions, and with probability at least \(2/3\), all \(O(\log\Rh)\)
+majorities of this search are right. Then the current lists contain an orthogonal quadruple after every step, and
+the search ends with one.
+
+\emph{A good guess exists.} The interval of pattern lengths \(m\) with \(c_1m^\kappa\le k\le c_2m^\kappa\) is
+\(\fragmentcc{(k/c_2)^{1/\kappa}}{(k/c_1)^{1/\kappa}}\), with ratio \((c_2/c_1)^{1/\kappa}>\lambda_1^3\).
+Its middle part \(\fragmentcc{\lambda_1(k/c_2)^{1/\kappa}}{\lambda_1^{-1}(k/c_1)^{1/\kappa}}\) has ratio greater
+than \(\lambda_1\), so it contains some \(\lambda_1^t\). Then \(m^\circ=\lceil\lambda_1^t\rceil\) and
+\(m\in\fragmentco{m^\circ}{m^\circ+\tau}\) lie in the interval for large \(k\), because \(\tau=o(m^\circ)\);
+moreover \(m^\circ\ge m_0\) because the core is \(o(k^{1/\kappa})\). Fix this \(m\). We need some
+\(n^\circ=\lceil\lambda_2^{t'}\rceil\) in \(\fragmentcc{\max(c_3m^\nu,n_{\min})}{c_4m^\nu}\) with
+\(n^\circ\le k^\omega\).
+By \cref{lem:blocks}\ref{bl:sizes}, \(n_{\min}\le H(m+(3R+4)\tau)=H(1+o(1))m\), since \(R\tau\le
+k^{1+3\alpha'}=o(m)\). If \(\nu=1\), then \(H=1\), and the interval has ratio at least \(\min(c_4/c_3,c_4/(1+o(1)))\).
+If \(\nu>1\), then \(H\le R^\xi\le k^\xi\le(c_2m^\kappa)^\xi=o(m^{\nu-1})\) because \(\xi\kappa<\nu-1\), so
+\(n_{\min}=o(m^\nu)\), and the interval has ratio \(c_4/c_3\) for large \(k\). In both cases the ratio exceeds
+\(\lambda_2^2\) for large \(k\), so the interval
+\(\fragmentcc{\max(c_3m^\nu,n_{\min})}{\lambda_2^{-1}c_4m^\nu}\) contains some \(\lambda_2^{t'}\), and
+\(n^\circ=\lceil\lambda_2^{t'}\rceil\) lies in the original interval. Finally,
+\(n^\circ\le c_4m^\nu=O(k^{\nu/\kappa})\le k^\omega\) for large \(k\), since \(\omega>\nu/\kappa\).
+
+\emph{Time.} For each combination and each guess, the search makes \(O(\log\Rh)\) queries with
+\(O(\log\Rh)\) repetitions each. A repetition builds the instance in \(\softO(n^\circ+\Rh d)\) time by
+\cref{lem:blocks}\ref{bl:time} and runs \(\mathcal A\) for at most \(\lceil k^\omega\rceil\) steps, where
+\(n^\circ\le k^\omega\) and \(k^\omega=\softO(R^\omega d^{O(1)})\). With \(H(\Rh/D)^2\) combinations and
+\(O(\log^2k)\) guesses, the total time is
+\[
+  \softO\Bigl(H\cdot\frac{\Rh^2}{D^2}\cdot\bigl(R^\omega+\Rh\bigr)d^{O(1)}\Bigr)
+  =\softO\bigl(\Rh^4R^{\omega-2-2\alpha'-\xi}d^{O(1)}+\Rh^4R^{-1-2\alpha'}d^{O(1)}\bigr),
+\]
+because \(H\Rh^2/D^2=\Rh^4/(H R^2D^2)\) and \(HR^2D^2\ge R^{2+2\alpha'+\xi}/O(1)\). Both exponents of \(R\)
+are negative constants by the choice of \(\omega\), and \(R\ge\Rh^{1/(1+\xi)}\). Together with the base cases,
+we obtain an algorithm that decides \(4\)-OV with probability at least \(2/3\) in time \(O(\Rh^{4-\eta}d^{c'})\)
+for constants \(\eta>0\) and \(c'\) that depend only on \(\kappa\), \(\nu\), \(\eps\) and the window constants.
+This contradicts \cref{hyp:4ov}.
+\end{proof}
+
+\rsremvariants*
+
+\begin{proof}[Proof of \cref{rem:variants}]
+If \(\mathcal A\) is deterministic, then the search needs no repetitions, and the reduction is a deterministic
+algorithm for \(4\)-OV with the same running time. An algorithm that reports all starting positions of
+occurrences decides whether one exists.
+\end{proof}
+
+For rational \(\kappa\) and \(\nu\), the guesses can be replaced by the lengths \(m\approx k^{1/\kappa}\) and
+\(n\approx m^\nu\), computed by integer arithmetic, and the search by the direct batching
+of~\cite[Theorem~1.3]{KN26}, as in Codex's note on long texts.

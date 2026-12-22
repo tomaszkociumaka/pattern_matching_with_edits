@@ -1,6 +1,6 @@
 # Pattern Matching with Edits
 
-This repository holds the stable sources and PDFs of two papers: the main paper in [`main/`](main/) and an addendum in [`addendum/`](addendum/).
+This repository holds the stable sources and PDFs of three papers: the main paper in [`main/`](main/) and two addenda in [`addendum/`](addendum/) and [`long-texts/`](long-texts/).
 
 ## Conditionally Optimal Savings over Landau–Vishkin for Pattern Matching with Edits
 
@@ -45,9 +45,27 @@ For $n=\Theta(m)$, this improves upon both earlier algorithms whenever $k=\Theta
 
 The result and its proof were obtained by OpenAI GPT 6.3 Astra using a local Codex harness, on 20 December 2026, building on the algorithm of the companion paper above. The text was written with Claude Opus 5.5. As for the companion paper, its human authors take no credit for the ideas behind the proofs and welcome feedback, improvements and collaboration.
 
+## Addendum: Pattern Matching with Edits: Binary Lower Bounds for Long Texts and Real Exponents
+
+22 December 2026 · **[PDF](long-texts/long-texts-addendum.pdf)** · LaTeX sources: [`long-texts/`](long-texts/)
+
+### Abstract
+
+In pattern matching with edits, we are given a pattern $P$ of length $m$, a text $T$ of length $n\ge m$ and a threshold $k$, and we ask whether some fragment of $T$ is at edit distance at most $k$ from $P$. In a companion paper, we showed that, under the four-list Orthogonal Vectors Hypothesis, for every rational $3/8<\kappa<1$, $k=\Theta(m^\kappa)$ and $n=2m$, deciding this for binary strings requires time $m^{b(\kappa)-o(1)}$, where $b(\kappa)=\min(8\kappa/3,(2+4\kappa)/3)$.
+
+In this addendum, we extend that lower bound to all fixed real $3/8<\kappa<1$ and to long texts: for every fixed real $\nu\ge1$ and $n=\Theta(m^\nu)$, the decision version over a binary alphabet requires time
+
+$$\frac nm\cdot\min\bigl(k^{8/3},m^{2/3}k^{4/3}\bigr)^{1-o(1)}$$
+
+for randomized algorithms. For $\kappa\ge1/2$, this matches the algorithm of the companion paper at every $\nu\ge1$. Long texts are built from blocks of text rows whose guards continue across the blocks. Real exponents are handled by a search over guessed lengths that accepts only a verified quadruple of vectors.
+
+### How This Work Was Produced
+
+This addendum was prompted by the work of a contributor who wishes to remain anonymous. That work, produced with [nonstopprover.org](https://nonstopprover.org/), Gemini 4 Neon and Claude, proves the same hardness under the $h$-OV Hypothesis over five or six letters, for reporting at designated starting positions. Our proof instead extends the reduction of the companion paper above, following two working notes produced with the same local Codex harness. The text was written with Claude Opus 5.5. As for the companion paper, its human authors take no credit for the ideas behind the proofs and welcome feedback, improvements and collaboration.
+
 ## Contributing
 
-AI-generated improvements to either paper should be submitted here as pull requests.
+AI-generated improvements to any of the papers should be submitted here as pull requests.
 
 ## Building
 
@@ -59,4 +77,8 @@ cd main && latexmk -pdf large-thresholds.tex
 
 ```bash
 cd addendum && latexmk -pdf intermediate-addendum.tex
+```
+
+```bash
+cd long-texts && latexmk -pdf long-texts-addendum.tex
 ```

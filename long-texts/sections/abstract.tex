@@ -1,0 +1,14 @@
+In pattern matching with edits, we are given a pattern \(P\) of length \(m\), a text \(T\) of length \(n\ge m\)
+and a threshold \(k\), and we ask whether some fragment of \(T\) is at edit distance at most \(k\) from \(P\). In
+a companion paper, we showed that, under the four-list Orthogonal Vectors Hypothesis, for every rational
+\(3/8<\kappa<1\), \(k=\Theta(m^\kappa)\) and \(n=2m\), deciding this for binary strings requires time
+\(m^{b(\kappa)-o(1)}\), where \(b(\kappa)=\min(8\kappa/3,(2+4\kappa)/3)\).
+
+In this addendum, we extend that lower bound to all fixed real \(3/8<\kappa<1\) and to long texts: for every
+fixed real \(\nu\ge1\) and \(n=\Theta(m^\nu)\), the decision version over a binary alphabet requires time
+\[
+  \frac nm\cdot\min\bigl(k^{8/3},m^{2/3}k^{4/3}\bigr)^{1-o(1)}
+\]
+for randomized algorithms. For \(\kappa\ge1/2\), this matches the algorithm of the companion paper at every
+\(\nu\ge1\). Long texts are built from blocks of text rows whose guards continue across the blocks. Real exponents
+are handled by a search over guessed lengths that accepts only a verified quadruple of vectors.

@@ -1,0 +1,75 @@
+\section{Long Texts from Blocks of Rows}\label{sec:blocks}
+
+For a long text, we give the second long list \(HR\) vectors and split it into \(H\) groups of \(R\). The text
+consists of \(H\) blocks of rows, one per group. Each block is the text stream of~\cite{KN26} for its group, and
+the guards continue from one block to the next, so no separator is needed.
+
+\begin{definition}\label{def:blocks}
+Let \(R,D,d\) be as in \cref{sec:imports}, let \(H\ge1\) and \(Z,p\ge0\) be integers, and let \(a_i\) for
+\(i\in\fragmentco{0}{R}\), \(b_x\) for \(x\in\fragmentco{0}{HR}\), and \(c_u,e_v\) for \(u,v\in\fragmentco{0}{D}\)
+be vectors in \(\{0,1\}^d\). Let \(P\) and \(k\) be the pattern and the threshold of~(P1)--(P3) for the lists
+\(a_0,\dots,a_{R-1}\), \(b_0,\dots,b_{R-1}\), \(c_0,\dots,c_{D-1}\) and \(e_0,\dots,e_{D-1}\). Set
+\[
+  B_T\coloneqq3\Bigl\lceil\frac{|P|+(3R+1)\tau}{3\tau}\Bigr\rceil\qquad\text{and}\qquad
+  n_{\min}\coloneqq(H-1)B_T\tau+|P|+(3R+1)\tau.
+\]
+The \emph{block stream} \(\Tblk\) has, as row \(i'=hB_T+i''\) with \(h\ge0\) and \(i''\in\fragmentco{0}{B_T}\),
+the text row with guard \(\gamma(i')\) carrying
+\[
+  b_H(i')\coloneqq
+  \begin{cases}
+    b_{hR+(i''\bmod R)} & \text{if } h<H \text{ and } i''\in\fragmentco{100\tau}{100\tau+2J+5R+4},\\
+    b_0 & \text{otherwise.}
+  \end{cases}
+\]
+For an integer \(n\ge n_{\min}\), the \emph{text} is \(T\coloneqq\Tblk\fragmentco{0}{n}\).
+\end{definition}
+
+Rows \(\fragmentco{hB_T}{(h+1)B_T}\) form \emph{block} \(h\). Since \(3\mid B_T\), row \(hB_T+i''\) has the same
+guard \(\gamma(i'')\) as row \(i''\), so block \(h\) agrees with the first \(B_T\) rows of the text stream
+of~\cite{KN26} for the second list \(b_{hR},\dots,b_{hR+R-1}\), except that its default vector is \(b_0\) instead
+of \(b_{hR}\). Since \(|P|\ge n_c\tau\), we have \(B_T\ge n_c>100\tau+2J+5R+4\), so the rows with variable vectors
+lie inside their block.
+
+\begin{lemma}\label{lem:blocks}
+In the setting of \cref{def:blocks}, the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item\label{bl:correct} \(T\) contains an occurrence of \(P\) with threshold \(k\) if and only if there exist
+\(i\in\fragmentco{0}{R}\), \(x\in\fragmentco{0}{HR}\) and \(u,v\in\fragmentco{0}{D}\) such that
+\(a_i,b_x,c_u,e_v\) are orthogonal.
+\item\label{bl:sizes} \(k\) and \(|P|\) satisfy~\eqref{eq:sizes}, and \(n_{\min}\le H(|P|+(3R+4)\tau)\).
+\item\label{bl:time} After reading the vectors in \(O(HRd)\) time, \(\tau\), \(k\), \(|P|\) and \(n_{\min}\) can
+be computed in \(\softO(D^3d^{O(1)})\) time, and \(P\) and \(T\) in \(\softO(|P|+n)\) time.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{bl:correct} Suppose that \(T\) contains an occurrence of \(P\) with threshold \(k\). This occurrence is also
+a fragment of \(\Tblk\), which is the stream \(T'\) of \cref{sec:imports} for the map \(b'=b_H\). By
+\cref{obs:streams}, some vectors \(a(s+j)\), \(b_H(s+j+\Delta)\), \(c_u\) and \(e_v\) are orthogonal. Here
+\(a(s+j)\) is one of the \(a_i\) by~(P1), and \(b_H(s+j+\Delta)\) is one of the \(b_x\) by \cref{def:blocks}.
+
+Conversely, let \(a_i,b_x,c_u,e_v\) be orthogonal, and write \(x=hR+y\) with \(h\in\fragmentco{0}{H}\) and
+\(y\in\fragmentco{0}{R}\). The proof of \cite[Lemma~23.3]{KN26} for the second list \(b_{hR},\dots,b_{hR+R-1}\)
+and the index \(y\) chooses \(j\coloneqq j_0+uD+v\), \(s\coloneqq100\tau+J+i-j\), and
+\(\Delta\in\{3,6,\dots,3R\}\) with \(s+j+\Delta\equiv y\pmod R\). It then aligns \(P\) with the text rows
+\(\Delta-1,\dots,n_c+p+\Delta\) at cost exactly \(k\). This construction uses these rows only through their
+guards, through the vectors of the rows \(s+\Delta,\dots,s+J+\Delta\) of the change, and through the vector of the
+rows \(i''\ge n_c\), which is that of the padding rows. The rows of the change lie in
+\(\fragmentco{100\tau}{100\tau+2J+5R+4}\), because \(s\ge100\tau\) and \(s+J+\Delta\le100\tau+2J+R+3R\); there,
+row \(i''\) carries \(b_{hR+(i''\bmod R)}\), in particular \(b_{hR+y}=b_x\) in row \(s+j+\Delta\). Block \(h\) has the
+same guards, carries the same vectors in its rows \(hB_T+i''\) of the change, and carries \(b_0\), the vector of the
+padding rows, in its rows \(hB_T+i''\) with \(i''\ge n_c\). Hence the same construction, shifted by \(hB_T\) rows,
+aligns \(P\) with a fragment of \(\Tblk\) at cost \(k\). As in \cite[Lemma~23.3]{KN26}, this fragment ends at position
+\(hB_T\tau+(n_c+p+\Delta+1)\tau\le hB_T\tau+|P|+(3R+1)\tau\), because \(|P|\ge(n_c+p)\tau\) and
+\(\Delta\le3R\). This is at most \(B_T\tau\) beyond the start of block \(h\), so the fragment lies inside the block,
+and it ends no later than \(n_{\min}\le n\). Hence it is a fragment of \(T\).
+
+\ref{bl:sizes} The pattern and the threshold are those of~\cite[Definition~22.7]{KN26} for the first group, so
+\eqref{eq:sizes} holds. Moreover, \(B_T\tau\le|P|+(3R+1)\tau+3\tau\), so
+\(n_{\min}\le(H-1)(|P|+(3R+4)\tau)+|P|+(3R+1)\tau\le H(|P|+(3R+4)\tau)\).
+
+\ref{bl:time} By \cite[Lemma~20.1]{KN26} and its proof, \(\tau\) is computed by adding up the token lengths of
+one text row, and \(k\) and \(|P|\) follow from \(\tau\), the parameters, \(R\), \(Z\) and \(p\) by
+\cite[Lemma~22.6(c)]{KN26} and~(P1)--(P3). Each row is generated in time linear in its length from the template,
+its guard and its vector, and the vector of row \(i'\) is found by integer arithmetic on \(i'\).
+\end{proof}

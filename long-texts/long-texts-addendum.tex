@@ -1,0 +1,81 @@
+% Addendum: binary decision lower bounds for long texts and real exponents.
+% Build from this directory: latexmk -pdf -halt-on-error long-texts-addendum.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs,array,tabularx,xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+\newcommand{\twodots}{\mathinner{.\,.}}
+\newcommand{\fragmentcc}[2]{[#1\twodots#2]}
+\newcommand{\fragmentco}[2]{[#1\twodots#2)}
+\newcommand{\fragmentoc}[2]{(#1\twodots#2]}
+\newcommand{\fragmentoo}[2]{(#1\twodots#2)}
+\DeclareMathOperator{\ed}{\mathsf{ed}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\iv}[1]{[\,#1\,]}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\pos}[2]{\langle #1,#2\rangle}
+\newcommand{\subseq}{\sqsubseteq}
+\newcommand{\Tinf}{T^{\infty}}
+\newcommand{\Tblk}{T^{\infty}_{H}}
+\newcommand{\core}{P_{\mathrm{core}}}
+\newcommand{\Rh}{\hat R}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\usepackage{thm-restate}
+\crefname{hypothesis}{Hypothesis}{Hypotheses}
+\crefname{observation}{Observation}{Observations}
+\setlist{topsep=3pt,itemsep=1pt}
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{pdftitle={Pattern Matching with Edits: Binary Lower Bounds for Long Texts and Real Exponents}}
+
+\title{Pattern Matching with Edits:\\ Binary Lower Bounds for Long Texts and Real Exponents\\[6pt]
+  \large An Addendum to \emph{Conditionally Optimal Savings over Landau--Vishkin}}
+\author{}
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\paragraph{How this work was produced.}
+This addendum was prompted by the work of a contributor who wishes to remain anonymous. That work, produced with
+\href{https://nonstopprover.org/}{nonstopprover.org}, Gemini~4 Neon and Claude, proves the hardness stated
+below under the \(h\)-OV Hypothesis over five or six letters, for reporting at designated starting positions. Our proof instead extends the
+reduction of the companion paper~\cite{KN26}, following two working notes from that project, produced with the
+same local Codex harness. The text was written with Claude Opus 5.5. As for the companion paper, its human
+authors take no credit for the ideas behind the proofs and welcome feedback, improvements and collaboration.
+
+\section{Introduction}\label{sec:intro}
+\input{sections/intro}
+
+\input{sections/imports}
+\input{sections/blocks}
+\input{sections/weights}
+\input{sections/search}
+
+\bibliographystyle{alphaurl}
+\bibliography{refs}
+
+\end{document}
