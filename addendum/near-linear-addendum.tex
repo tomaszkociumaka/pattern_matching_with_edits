@@ -1,5 +1,5 @@
-% Addendum: deterministic pattern matching with edits between the cube root and the square root.
-% Build from this directory: latexmk -pdf -halt-on-error intermediate-addendum.tex
+% Addendum: near-linear pattern matching with edits beyond the cube root.
+% Build from this directory: latexmk -pdf -halt-on-error near-linear-addendum.tex
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
@@ -18,7 +18,9 @@
 \newcommand{\fragmentoo}[2]{(#1\twodots#2)}
 \DeclareMathOperator{\ed}{\mathsf{ed}}
 \DeclareMathOperator{\Occ}{\mathsf{Occ}}
-\newcommand{\softO}{\widetilde O}
+% O with the wide tilde lowered by 0.2ex and not counted in the height, so that lines are not spread apart;
+% 1.5mu is the skew of the italic O, which \phantom loses
+\newcommand{\softO}{\mathrlap{\mkern1.5mu\smash{\raisebox{-0.2ex}{$\widetilde{\phantom{O}}$}}}O}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\fragment}[2]{\fragmentcc{#1}{#2}}
 \newcommand{\lce}{\mathsf{LCE}}
@@ -44,17 +46,19 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \usepackage{thm-restate}
+\allowdisplaybreaks[1]
 \setlist{topsep=3pt,itemsep=1pt}
 \setlength{\emergencystretch}{2em}
 
-\hypersetup{pdftitle={Pattern Matching with Edits between the Cube Root and the Square Root}}
+\hypersetup{pdftitle={Near-Linear Pattern Matching with Edits beyond the Cube Root}}
 
-\title{Pattern Matching with Edits between the Cube Root\\ and the Square Root\\[6pt]
+\title{Near-Linear Pattern Matching with Edits\\ beyond the Cube Root\\[6pt]
   \large An Addendum to \emph{Conditionally Optimal Savings over Landau--Vishkin}}
 \author{}
-\date{21 December 2026}
+\date{28 December 2026}
 
 \begin{document}
+\setcounter{page}{0}
 \maketitle
 \thispagestyle{empty}
 
@@ -63,21 +67,36 @@
 \end{abstract}
 
 \paragraph{How this work was produced.}
-The result and its proof were obtained by OpenAI GPT 6.3 Astra using a local Codex harness, on
-20 December 2026, building on the algorithm of the companion paper~\cite{KN26}. The text was written with
-Claude Opus 5.5. As for the companion paper~\cite{KN26}, its human authors take no credit for the ideas behind
-the proofs and welcome feedback, improvements and collaboration.
+The result and its proof were obtained between 23 and 27 December 2026 by Codex agents running GPT 6.3 Astra and
+GPT 6.2 Sol. Two groups of agents, one directed by Tomasz Kociumaka and the other by Jakob Nogler, built on the
+algorithm of the companion paper~\cite{KN26} and shared their progress through a private Git repository. The text was
+written with Claude Opus 5.5 and 5.6, which asked the GPT agents for clarification through the same repository. The
+human contributors take no credit for the ideas behind the proofs. As explained in~\cite{KN26}, they welcome
+feedback, improvements and collaboration.
 
+\clearpage
 \section{Introduction}\label{sec:intro}
 \input{sections/intro}
 
 \input{sections/windows}
-\input{sections/split}
-\input{sections/batch}
-\input{sections/signed}
-\input{sections/cube}
-\input{sections/wide}
-\input{sections/combine}
+\input{sections/tools}
+\input{sections/envelopes}
+\input{sections/periodic}
+\input{sections/rows}
+\input{sections/anchors}
+\input{sections/markers}
+\input{sections/primary}
+\input{sections/contacts}
+\input{sections/reserved}
+\input{sections/catalogue}
+\input{sections/joint}
+\input{sections/history}
+\input{sections/rejected}
+\input{sections/condensed}
+\input{sections/packets}
+\input{sections/masks}
+\input{sections/motion}
+\input{sections/conclusion}
 
 \bibliographystyle{alphaurl}
 \bibliography{refs}

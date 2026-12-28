@@ -1,0 +1,503 @@
+\section{Sharing Work Across Translations}\label{sec:motion}
+
+This section proves \cref{thm:motion}: in the compact outcome the regular translations of a crop take \(\softO(m+k^3/R)\) time. It groups translations into buckets of \(R\) slots so that a moving block of edits meets one fixed stationary word (\cref{lem:minority}, \eqref{motion:incidence}). Light events are packed into blocks, and the score is re-read at resets. One extra reset per \(B=\lceil R/\max(p,L)\rceil\) packets limits how long a variation is carried. Resets cost \(\softO(k^3/R)\) in total, and the carried variation costs \(\softO(k^2R^3)\). \Cref{sec:conclusion} uses the theorem for the compact branch.
+
+\begin{theorem}[The compact case]\label{thm:motion}
+In the compact outcome of \cref{hist:compact} the regular
+translations of one crop take $\softO(m+k^3/R)$ time in total.
+Every subcap submission is feasible and all assigned minima
+through $k$ are attained at their real terminals.
+\end{theorem}
+
+We first group translations for which the same comparisons can
+be prepared together. We then choose where to read the entire
+score description again. A new read limits how long a change in a
+weighted minimum can cost time. All weights at such a read are
+obtained from the preceding actual comparison.
+
+\subsection{Grids and Smaller Masses}\label{sec:selection}
+
+Fix a residue of shifts modulo $\tau$. The index of a shift in
+this residue is its \emph{slot}. An advance of one slot translates
+one reference grid by one turn. Use the labels of \cref{cube:contacts}.
+Count all edit projections in a fixed enlargement of a turn, including
+the two possible end shapes and the $O(k)$ halos needed at its cuts.
+Give a labelled turn mass one plus its enlarged count, adding $K$
+at each real pattern end. These separate masses sum to $O(k)$ per
+grid. Keep the two end labels also when using a merged shape.
+
+On each grid separately close a block when it reaches mass $R$
+or contains $R$ unlabelled turns, keeping a final incomplete
+block. In the first case fill its holes by unit labels. Call
+consecutive blocks of the first kind a dense run. This filling at
+most doubles total mass. On translation clip to the actual pattern
+interval. A component is a maximal interval of turns labelled on
+at least one axis. The endpoints next to a gap are compulsory.
+Filling only removes requirements on an optimum. Use the gap and
+one-sided calculations of \cref{sec:catalogue} on components with
+no opposing labels. Treat a one-sided component at a real pattern
+end by its actual full-end product.
+
+\begin{lemma}[Smaller masses]\label{lem:minority}
+Over all mixed components of all shifts, the sum of the smaller
+of the two masses is $\softO(k^2)$.
+\end{lemma}
+\begin{proof}
+Fix a residue and group the components of masses $\alpha,\gamma$
+according to $H\le\max(\alpha,\gamma)<2H$ for dyadic $H$.
+Each contains fewer than $4H$ tile positions. Hence a fixed pair
+of opposite labels can contribute to the product $\alpha\gamma$
+in only $O(H)$ translations, once per translation, since their
+shifted indices differ by less than $4H$. Clipping can only
+remove positions. Use the fixed enlarged weights of the labels,
+including the end shapes. Their separate sums are $O(k)$, so
+the product sum in this group is $O(Hk^2)$. Divide by $H$ to
+bound the smaller masses and sum over the groups and residues.
+\end{proof}
+
+There are $O(k^2)$ mixed components. Each contains an opposite
+pair at equal or adjacent turns, which allows constantly many
+translations and belongs to just one component at each.
+Compare components of total mass at most $10R$ directly by
+\cref{motion:chain}, with pattern rows. They use $\softO(k^2R)$
+turns and enlarged primary edits. For the others take the smaller
+side, of mass $v$, as the moving row word $X$ and the other as
+stationary column word $Y$, resolving ties consistently. Split
+the whole slot line into buckets of $R$ consecutive slots. Work
+separately by orientation and residue. Even if only one slot is
+used in a bucket, include all $R$ nominal placements when fixing
+the geometry.
+
+\subsection{Sharing an Interval or a Cluster}\label{motion:buckets}
+
+\paragraph{When $v<R$.}
+The stationary side contains one dense run of mass greater than
+$7R$. Indeed, to cross a whole intervening sparse block needs
+$R$ moving labels, and the two partial sparse tails have total
+mass less than $2R$. Any dense run met is present in full.
+A stationary text run clipped at a literal pattern end would
+include a moving end bonus greater than $R$. Extend this run to
+the maximal consecutive stationary labelled interval $C$ on
+its own grid. The distinct $C$ are disjoint, have total mass
+and length $O(k)$ and each has mass $\Omega(R)$.
+
+Exclude a bucket for $C$ if some nominal slot places a moving
+label within $100R$ turns of an end of $C$, or brings a pattern
+end within this distance of a literal crop boundary. Include the
+end bonuses in the test. Per $C$, a label rules out $O(R)$ slots,
+including completion to whole buckets. The two literal tests
+add $O(R)$ slots. Each excluded occurrence has total mass at
+most $\operatorname{mass}(C)+3R$. Compare these occurrences
+directly on pattern rows. Their total mass is $O(k^2R)$.
+The tests use predecessor searches on the two grids.
+
+In a retained bucket the actual component is $C$. Its first
+exterior hole cannot be bridged, and the moving labels inside
+it form a fixed list. Each moving label has at most $|C|$ slots
+inside $C$. Thus summing the moving mass over active pairs of
+a bucket and a fixed $C$ gives $O(k^2/R)$, counting even the
+skipped placements. Form an interval around each moving label's
+$R$ placements, adding $10R$ unchanged turns on either side.
+Merge intervals that overlap or are separated by fewer than
+$10R$ turns. We call the resulting hulls \emph{events}.
+They leave unchanged exterior turns at both ends of $C$.
+
+\paragraph{When $v\ge R$.}
+There are $\softO(k^2/R)$ actual components of this class by
+\cref{lem:minority}. On the separate moving grid link successive
+labels at distance at most $100R$ into clusters. Handle clusters
+clipped by the component or within $30R$ of its ends locally,
+using only their in-component portions. There are constantly
+many such clusters per occurrence. Each remaining cluster
+gives one event on its full bucket hull, with $10R$ unchanged
+turns added on both sides. These hulls are disjoint, have length
+$O(Rv_e)$ for moving mass $v_e$ and lie inside the component.
+Consecutive events used together come from consecutive clusters
+on the separate grid. An intervening cluster would itself be
+complete and away from both end margins.
+
+For each complete cluster fix the turn $2R$ positions beyond its
+last moving label. At an active placement this turn and its $R$
+neighbors on either side lie inside the component and carry no
+moving labels. All these positions must therefore be stationary
+labels. The $R$ nominal images of the fixed turn in this bucket
+belong to that same stationary run. Different buckets of the
+cluster have disjoint images. Charging its moving mass against
+these $R$ distinct labels bounds the sum of $v_e$ over active
+cluster-buckets by $O(k^2/R)$.
+
+For a clipped or end cluster compare locally on pattern rows by
+\cref{motion:chain}. The portion with labels has length $O(R)$
+times the number of its retained moving labels, allowing an
+extra $O(R)$ flank at either end. Cross a longer gap free of
+moving labels by one static comparison from \cref{int:static}.
+To change row orientation, end a local chain on a full physical
+pattern cut in an unchanged moving flank. Use the adjacent static
+comparison between that cut and the horizontal event window,
+with the boundary order described below. If no such gap is
+present, continue the local chain through the short flank or
+to the actual end. Thus only constantly many fresh full lists
+and links, at $\softO(k)$ each, are required at these ends per
+component. In particular no dense list is paid for each small
+mixed component.
+
+\paragraph{Incidences.}
+Let $a_e$ be the stationary primary count in the full hull with
+the fixed enlargements. The actual occurrences of the events satisfy
+\begin{equation}\label{motion:incidence}
+ \sum_{\text{active buckets}}v_e=\softO(k^2/R),\qquad
+ \sum_{\text{actual uses}}v_e=\softO(k^2),\qquad
+ \sum_{\text{actual uses}}a_e=\softO(k^2R).
+\end{equation}
+The first sum counts an event once in its bucket, and the second
+follows also from \cref{lem:minority}. For the third, each turn
+of the hull is within $O(R)$ of a moving label on every nominal
+placement. A stationary edit and a moving label allow only $O(R)$
+such relative placements, with bounded overlap. The same charge
+works on the local end portions with labels. Wholly direct
+components were already charged by their total mass.
+
+Consequently, over all participating actual enlarged turns, including
+the direct, local and heavy cases and the guarded turns used later,
+\begin{equation}\label{motion:turns}
+ \sum_t(1+a_t)=\softO(k^2R),\qquad
+ \sum_t c_t=\softO(k^2),\qquad
+ \sum_t a_tc_t=\softO(k^2).
+\end{equation}
+In the middle bound $c_t$ refers to the moving axis, also when a
+direct computation interchanges axes. For wholly direct cases
+with no moving calculation charge the \emph{smaller} mass there.
+For the product bound a fixed opposing pair of primary edits must
+be within $O(\tau+k)$ at the actual shift of the slab. The pitch
+$b=\tau/C$ admits only constantly many such shifts and the halos
+have bounded overlap. A bucket hull alone would allow $O(R)$
+placements and would give the wrong product estimate.
+
+All direct, local and whole-packet actual chains now take, beyond
+their exterior records, at most
+\[
+  \softO\big(p^2(B_0^2k^2R+B_0k^2R+k^2)\big)
+      =\softO(k^2R^3)
+\]
+by \cref{motion:chain}. A merged end shape involves constantly
+many turns. Long intervals without moving marks are separate
+links and incur no per-turn charge here.
+
+\subsection{Windows, Blocks and Their Ends}
+
+Call an event heavy if $v_e\ge B_0$ or $a_e\ge RB_0$.
+This test uses the entire buffered hull, including its seam
+halos. Compare a heavy event by \cref{motion:chain} on the actual
+words. By \eqref{motion:incidence} there are $\softO(k^2/B_0)$
+such occurrences. Pack successive light events greedily into
+blocks of moving mass at most $B_0$, keeping the links between
+them. Adjacent greedy blocks of one uninterrupted list have
+combined mass greater than $B_0$. This is the packing threshold
+also when $p<\sqrt R$. In particular the following estimates
+use just the inequalities
+\[
+           v_e<B_0\le R,\qquad a_e<RB_0\le R^2 .
+\]
+
+Fix the packing on the complete list for a bucket, breaking at a
+heavy or missing event. For the complete clusters a particular
+occurrence uses a consecutive sublist, by the cluster separation.
+Keep the full blocks it contains. Decompose a partially used end
+block into maximal whole nodes of a balanced tree on its events.
+This gives a logarithmic number of new end blocks per such
+occurrence, hence $\softO(k^2/R)$ new end blocks. Prepare the
+schedules below for these canonical blocks too. At any depth
+they are disjoint, and the number of copies of any counted step
+is logarithmic. On a fixed $C$ the entire light list is available
+with unchanged ends, so this subdivision is unnecessary.
+
+\paragraph{Cuts in a light event.}
+Choose the common row seam in a prescribed interval of length
+$\Theta(k)$ next to the nominal turn seam, even when $\tau\gg k$.
+Require phase zero and pure
+collars of a sufficiently large constant times $p^2$ on both
+sides, including $4D_X$ for \cref{pack:local}. Exclude the
+projected moving primary edits of the event and the entire
+compact support modulo $\tau$, with that collar and the rounding
+allowance. By the support bounds of \cref{hist:compact} the
+total forbidden length is $O(JpR+p^2(R+v_e))=o(k)$. A gate in the remaining intervals works
+for the whole bucket since slots translate by complete turns.
+The compact template can be cut at this gate by cyclically
+exchanging its two pieces. Use this same phase for all repeated
+seams inside the event. Assign edits in guide order.
+
+An enlarged stationary turn is good if it has at most $C_gR$
+primary edits, with $C_g$ a sufficiently large constant. The sum
+of counts in this hull is $O(R^2)$, so in any prescribed stretch
+of a fixed positive fraction of $R$ turns only a small fraction
+can be bad. This remains true when the enlargement includes the
+two neighboring turns. Each good turn has the protected column
+gates of \cref{pack:static}, since $O(R)$ edits exclude only
+$O(p^2)$ positions each in the designated search intervals.
+Choose exterior cuts in the unchanged flanks and interior seams
+near multiples of $R$ turns, always with a good turn on both
+sides. For instance choose cuts in disjoint stretches of length
+$R/8$ about equally spaced locations at distances between $R$
+and $2R$, rounding the spacings evenly. The two $10R$ flanks
+leave room to choose both outer cuts this way. Thus each ordinary
+packet has $\Theta(R)$ turns, protected ends and $\Omega(R)$
+further eligible seams in its middle third. On heavy events only
+the two exterior row cuts require fixed pure guards. Choose them
+in unchanged flanks within $O(k)$ of nominal boundaries, with internal seams
+as in \cref{motion:chain}.
+
+\paragraph{Links and literal corners.}
+Between events the moving word is pristine. Use its actual comparison
+with the stationary word. It is fixed in the stationary frame,
+since both moving ends advance through unchanged turns over the
+bucket. The same holds for the first and last links of a retained
+$C$ in the small-mass case. At a compulsory end the sites are
+the given rails in their actual ranks. At a real pattern end the
+pattern is stationary by the bonus. The literal exclusions leave
+the entire required moving window real and unchanged in local
+ranks. Retain the actual zero sites at the free end and read the
+prescribed sites at the terminal end. Ranks of the prescribed
+subset can also be chosen separately on each final read.
+
+If $X$ is the text, a pattern-row entrance is a vertical left
+side, followed by a horizontal bottom list. The last corner goes
+from a horizontal top to the vertical right side. List vertical
+sites in decreasing physical text order, horizontal sites in
+increasing column order. The unchanged flanks separate the first
+guarded row from all entering sites and the last from all leaving
+sites. With $X$ the pattern both outer lists are horizontal.
+For each link use \cref{int:static}, taking the first checkpoint
+beyond the whole entering list and the last before the leaving
+list. Join the two short end crops and the intervening products,
+or use one enlarged neighborhood if the two ends are near.
+This costs $\softO(k)$ per distinct link. In the complete-cluster
+case a cluster-bucket has at most two neighbors for shared links.
+The fresh end comparisons were charged separately above.
+
+Use complete ordered windows in the static matrices. A block
+incident to an outer corner can include the corner as its first
+or last actual step. If $v<B_0$ and there is no heavy event,
+the entire $C$ has just one ordinary block including both corners.
+Use only the supplied rail weights, or the real free interval
+with all its zeros, as its initial list. Use only its actual
+rail or terminal probes at the end. In particular there is no
+full sample read just to start this block. For a heavy event
+incident to a corner apply the link by weighted Monge search
+between the actual and sampled lists. At an ordinary interruption
+apply any intervening link separately on the two sampled lists.
+
+\paragraph{Ordinary reset cost.}
+Besides components with $v\ge B_0$, every extra interruption
+charges to a heavy event or to adjacent packed blocks of combined
+mass greater than $B_0$. Thus \cref{lem:minority} and
+\eqref{motion:incidence} give $\softO(k^2/B_0)$ sampled resets,
+including the canonical end blocks. Their cost by
+\eqref{motion:list} is
+\[
+  \softO\big(k^3/(pB_0)+p^2 k^2R\big)=\softO(k^3/R).
+\]
+Here the explicit parts use the stationary halo sum, and
+$R^4=O(k)$. Each list is used constantly many times up to
+logarithms. The $\softO(k^2)$ mixed components pay $O(R)$
+apiece for any compulsory lists, and the true ends cost
+$\softO(m+k^2)$ over all shifts by pitch. The actual field
+at a sampled cut has the interpolation of \cref{motion:samples}
+by the pure row guards and the preceding real comparison.
+
+\subsection{Pricing Extra Resets}\label{motion:pricing}
+
+Let $L$ be the first successful scale and put
+\[
+                        B=\lceil R/\max(p,L)\rceil .
+\]
+An event has $O(Rv_e)$ turns, hence $O(v_e)$ ordinary packets.
+A light block therefore has $O(B_0)$ packets and links, counting
+the two possible exterior corners. If $L\le p$ this is already
+$O(B)$. For $L>p$ we will add at most one reset in the middle
+of any one ordinary packet. This does not change $B_0$ or the
+lightness test.
+
+For each eligible middle seam $i$ inside an ordinary packet
+let $D_i$ be the sum of the prices $u$ of \cref{hist:profiles}
+over the actual slots using this block. Use the fixed turn
+indices in the stationary frame and the corresponding moving
+indices for that slot. One density array on each original grid
+suffices for all seam phases. Indeed a shifted turn meets at most
+two original turns and the first analytical step uses a bounded
+number of turns. Include these neighbors when taking the block
+estimates. Compute the arrays on the whole separate words. On
+transposing, exchange the two roles while keeping the real end
+bonuses on the physical pattern. Thus a price used for a suffix remains
+an upper bound even when the analytical grid begins later.
+
+We claim
+\begin{equation}\label{motion:sum-prices}
+              \sum_i D_i=\softO(k^2R).
+\end{equation}
+The baseline one costs this much by the total participating
+turn count. For the stationary prices $\gamma_j$, fix an index
+$j$. Every occurrence is within $O(R)$ turns of a moving label.
+Each such label allows $O(R)$ translations. At one translation
+the same index occurs only constantly often up to the canonical
+copies. Sum over the $O(k)$ labels and use $\sum_j\gamma_j=\softO(k)$.
+
+For the moving prices $\alpha_i$, instead fix a moving index.
+In the small-mass case it lies opposite a stationary $C$ or its
+$O(R)$ halo. These intervals have total enlarged length $O(k)$
+since the disjoint $C$ each have mass $\Omega(R)$. Hence the
+fixed index has $O(k)$ possible placements. In the complete-cluster
+case this index lies in a cluster hull or its $O(R)$ halo, with
+bounded overlap by separation. The fixed turn used after that
+cluster in \cref{motion:buckets} gives $R$ distinct stationary
+labels per active bucket and disjoint images between buckets.
+There are $O(k/R)$ active buckets and again $O(k)$ placements.
+With $\sum_i\alpha_i=\softO(k)$ the moving term is $\softO(k^2)$.
+This proves \eqref{motion:sum-prices}.
+
+Call a maximal slot interval with the same moving labels on
+either side of a cut a version of that cut. Include the relative
+ranks of its physical lift. They change only when a label passes
+the cut. Separate constantly many slots at each crossing if
+necessary. Let $w_i$ be one plus the number of changes at $i$
+in the entire bucket. Across all eligible middle seams of an
+event a moving label passes $O(R)$ seams, since it moves by one
+turn per slot. There are also $O(Rv_e)$ initial versions.
+Thus $\sum_i w_i=\softO(k^2)$ by \eqref{motion:incidence}.
+The density and change counts can be found before the numerical
+preparation by scanning the eligible seams and used slots and
+the ranges crossed by the moving labels. The total time is
+$\softO(k^2R)$.
+
+For $L>p$ choose one candidate in each packet within four
+times both averages of $D_i,w_i$ there. Each test excludes at
+most a quarter. Among the candidates of each consecutive full
+group of $B$ packets in a light block use the same two tests
+on the group averages to choose one reset $a$. A final short
+group needs none. Since each packet had $\Omega(R)$ eligible
+choices, the selected resets satisfy
+\[
+        \sum_a D_a=\softO(k^2/B),\qquad
+        \sum_a B w_a=\softO(k^2/R).
+\]
+Split the selected packet there. The two pieces still have
+$\Theta(R)$ turns and good ends. Between consecutive resets
+there are $O(B)$ packets and links, since each link separates
+two events or is a corner.
+
+At such a reset use the complete raw point oracle of
+\cref{pack:block} and take the minimum with the physical cap
+of \cref{hist:cap}. By \cref{hist:reset} the exact new
+description and the probes to find it cost in total
+\[
+             \softO\big((k/L)\sum_a D_a\big)
+           = \softO(k^3/(LB))=\softO(k^3/R).
+\]
+This is a numerical restart inside a component. The analytical
+history used to price it starts at the true entrance. The two
+clipped fields agree by the tube property of \cref{hist:cap}.
+Pass the cheaper endpoint of every unit-slope record and each
+singleton, with the cap convention of \cref{motion:samples}.
+
+\subsection{Complete Products and Versions}\label{motion:versions}
+
+Widths are chosen in the following order. First fix an exterior
+radius $O(k)$ including the physical tube of \cref{hist:cap},
+every same-rail route of \cref{cube:contacts}, and the primary
+lift allowances. In a light event use a step size
+\[
+        D_{\rm ev}=C'(R^2v_e+a_e+v_e+R)=O(R^2B_0).
+\]
+It dominates the total secondary and primary budgets of the
+event and its halos, since there are $O(Rv_e)$ turns. Always
+keep event entrances and exits as product interfaces. Within an
+event an added reset is also a product interface. Between
+consecutive such interfaces assign the ordinary packet cuts
+radii decreasing by $D_{\rm ev}$, with the last radius at least
+$D_{\rm ev}$ above both enclosing radii. One can give the added
+resets decreasing radii with the same step above the exterior
+radius. There are $O(B_0)$ packet cuts per event and the extra
+radius is $O(R^2B_0^2)$. Inside a packet repeat this rule
+with a sufficiently large multiple of $R^2$ per internal cut
+for the $O(JR^2)$ cuts of \cref{pack:local}. Include all analytical turn cuts and every internal turn cut
+of the restricted actual call from $S$ to $T$ in
+\cref{motion:correction}. These $O(R)$ cuts take another
+$O(R^3)$ radius at most. In a heavy or direct chain use full
+inner windows enlarged by a fixed multiple of $k$ above its
+outer windows, since following the primary guides and correcting
+the two ends gives an $O(k)$ bound for every ordered outer pair.
+
+Indeed, when forming a prefix from the left interface, a skipped
+cut has radius larger than both endpoint radii by at least the
+relevant step. At a synchronized intermediate vertex let the
+diagonal changes of the two parts be $d,\Delta-d$. Their total
+cost is at least $|d|+|\Delta-d|$. The guide offer costs at most
+$|\Delta|$ plus a constant times the guide and phase allowances.
+This applies to a virtual comparison by aligning both words to
+their reference fragments and adjusting to a common whole power.
+Thus overshoot beyond the interval of the two endpoint diagonals,
+including the change of nominal lifts, fits the step. Prescribe
+all skipped guarded row gates on an attaining power by
+\cref{motion:collars}. The synchronous splits fit on the actual
+column lists. The converse follows by concatenation. Consequently
+each such prefix satisfies the full product identity even at its
+outermost entries. For actual comparisons use the same displacement
+argument with a forward optimum. No identity between arbitrary
+wide interior lists through a narrower intermediate cut is used.
+
+At an event exterior the complete multiset of guarded moving
+turns is fixed. At an interior seam the multiset on either side
+is fixed during a version. This follows by cutting the moving
+guide at the common seam in every turn. A translation permutes
+the marked turns among unchanged copies. No marked portion moves
+across a given cut during its version, and any change of the lifted
+length of the prefix is determined by the same marks. Stationary
+column endpoints are fixed. The kernel construction of
+\cref{pack:static} therefore applies throughout that version.
+
+A prefix from a reset $a$ to cut $i$ consists of at most two
+partial events, the intervening complete events and the fixed
+actual links, with the single-event interpretation if both cuts
+are in the same event. Keep the fixed products in a balanced
+tree. Within one step merge the change lists at $a,i,i+1$.
+This gives $O(w_a+w_i+w_{i+1})$ tuples. Each moving label crosses
+only $O(1)$ ordinary packet cuts by their separation. Initial
+versions and these changes together cost $O(v_e)$ per event.
+An ordinary block entrance is fixed. The repeated appearances
+of an added anchor are paid by $\sum_a O(Bw_a)$.
+With the logarithmic canonical copies this yields
+$\softO(k^2/R)$ tuples. Generate them in slot order.
+The cost of \cref{pack:static} including the one physical
+restriction and the tilted queries is $\softO(k)$ per tuple
+since $p^2D_{\rm ev}=O(pR^3)=O(k)$. No elementary turn needs
+its own static prefix index.
+
+\begin{proof}[Proof of \cref{thm:motion}]
+Use the exact raw transfers of \cref{pack:block} on these spans.
+Apply \cref{motion:correction} for $p\ge\sqrt R$ and the local
+procedure of \cref{pack:local,pack:chronology} otherwise.
+The mask costs in \eqref{motion:mask-size} sum to
+$\softO(k^2(R^4/p^2+p^2R))$ by \eqref{motion:turns} and
+$\softO(k^2)$ ordinary packets. For the upper period range
+this is $\softO(k^2R^3)$. For the lower range
+\eqref{motion:turns} supplies exactly the incidence bounds in
+\cref{pack:block}, since the packing used $B_0\le R$ and
+the light stationary bound was $RB_0\le R^2$.
+
+For either range the injected variation is bounded by the sum of
+$\softO((R+pc_t)(L+a_t))$, hence by $\softO(k^2R^2L)$.
+It is carried through $O(B)$ steps. Since $BL=O(R)$ the cost is
+$\softO(k^2R^3)$. The preparations, paid reads, real corners and
+static links have the separate bounds above. Together these give
+$\softO(m+k^3/R)$.
+
+Every transfer is on the physical lists from the preceding step.
+By induction a subcap path crosses all required windows, and
+taking the minimum with the physical cap at the added resets
+preserves the exact clipped field. The cap exceeds $E_0$ at the
+compulsory sites. The same-rail routes to real free sources
+fit all windows there, giving the raw values for the next component.
+At a true terminal no artificial value beats $k$. Every genuine
+offer concatenates in the augmented graph, where the complete
+ordered pair has a forward optimum by \cref{pre:monge}.
+This proves the assertion.
+\end{proof}

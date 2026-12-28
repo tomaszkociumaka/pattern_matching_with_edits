@@ -27,23 +27,29 @@ The results and their proofs were obtained by OpenAI GPT 6.3 Astra, first throug
 
 We, the human authors (or, perhaps more accurately, prompters and editors), take no credit for the ideas behind the proofs. We are releasing this work now because a similar lower bound has been released publicly (see above). We expressly welcome feedback and improvements, including stronger results (especially for $\sqrt[3]{m}<k<\sqrt m$, where our bounds do not match), formalization in Lean, and simplifications of the algorithm and the proofs. We will gladly update this manuscript in response, and contributions that lead to changes will be acknowledged in later versions. We are also open to collaboration with researchers who have expertise in this problem, whether from earlier work or from studying this paper in depth. We are willing to take the lead in developing an understanding of the proofs and curating their presentation.
 
-## Addendum: Pattern Matching with Edits between the Cube Root and the Square Root
+## Addendum: Near-Linear Pattern Matching with Edits beyond the Cube Root
 
-21 December 2026 · **[PDF](addendum/intermediate-addendum.pdf)** · LaTeX sources: [`addendum/`](addendum/)
+28 December 2026 · **[PDF](addendum/near-linear-addendum.pdf)** · LaTeX sources: [`addendum/`](addendum/)
+
+This addendum replaces the earlier addendum on thresholds between the cube root and the square root.
 
 ### Abstract
 
-In pattern matching with edits, we are given a pattern $P$ of length $m$, a text $T$ of length $n\ge m$ and a threshold $k$, and we ask for the starting positions of all fragments of $T$ at edit distance at most $k$ from $P$ (the $k$-edit occurrences of $P$ in $T$). In a companion paper, we gave a deterministic algorithm running in time $\tilde O(nk^{4/3}/m^{1/3})$ for $m^{2/5}\le k\le m$ and showed, under the four-list Orthogonal Vectors Hypothesis, that it is optimal up to subpolynomial factors for $\sqrt m\le k<m$. Below $m^{2/5}$, the fastest known algorithm remained the one of Kociumaka ([arXiv 2026](https://arxiv.org/abs/2611.37493)), with running time $\tilde O(n+k^3\cdot n/m)$. For $n=\Theta(m)$ and $k=\Theta(m^\kappa)$, the exponents of the upper and lower bounds then differ by up to $2/15$, at $\kappa=2/5$.
+In pattern matching with edits, we are given a pattern $P$ of length $m$, a text $T$ of length $n\ge m$ and a threshold $k$, and we ask for the starting positions of all fragments of $T$ at edit distance at most $k$ from $P$. The algorithm of Kociumaka ([arXiv 2026](https://arxiv.org/abs/2611.37493)) runs in time $\tilde O(n+k^3\cdot n/m)$, which is near-linear for $k\le m^{1/3}$. The companion paper above gives an algorithm with running time $\tilde O(nk^{4/3}/m^{1/3})$, which is faster for $k>m^{2/5}$.
 
-In this addendum, we give a deterministic algorithm for $m^{1/3}\le k\le\sqrt m$ that reports, at every starting position, the minimum edit distance to a fragment of $T$ starting there, capped at $k+1$. For every fixed $0<\eta\le1/10$, it runs in time
+In this addendum, we give a deterministic algorithm that runs in time
 
-$$\tilde O_\eta\Bigl(n+\frac nm\min\bigl(k^3/R,\ k^2(m/k)^{2/3}\bigr)\Bigr),\qquad\text{where } R=\min\bigl(k^{1/(10+\eta)},(k^3/m)^{1/4}\bigr).$$
+$$\tilde O\bigl(n+(n/m)\cdot k^{11/4}\bigr).$$
 
-For $n=\Theta(m)$, this improves upon both earlier algorithms whenever $k=\Theta(m^\kappa)$ with $1/3<\kappa<202/475$ and $\eta=1/10$, and it reduces the largest difference between the exponents of the upper and lower bounds to $142/1425<1/10$, at $\kappa=202/475$.
+For every starting position, it reports the minimum edit distance from $P$ to a fragment of $T$ starting there, capped at $k+1$. The running time is near-linear for $k\le m^{4/11}$, beyond $m^{1/3}$, and it improves polynomially on both earlier algorithms for $k=\Theta(m^\kappa)$ with $1/3<\kappa<8/17$. For $3/8<\kappa\le1/2$, the companion paper proves a lower bound of $(n/m)\cdot k^{8/3-o(1)}$ under the four-list Orthogonal Vectors Hypothesis, so $11/4$ cannot be improved below $8/3$.
+
+Like the algorithm of Kociumaka, ours splits the text into $O(n/m)$ windows of length $O(m)$. We reduce the time per window from $\tilde O(m+k^3)$ to $\tilde O(m+k^{11/4})$. In each window, one of two cases applies. In the first case, all fragments within distance $k$ of $P$ start in $O(k)$ short intervals. Checking them separately would take $\tilde O(k^2)$ time per interval, so we share work between them. If $P$ has few distinct short substrings, the same comparisons recur in many intervals, and we precompute them. Otherwise, some short substring of $P$ can serve as an anchor for many intervals: every optimal alignment starting there matches the occurrences of this substring exactly, and only the gaps between them remain to be compared.
+
+In the second case, $P$ and the relevant part of the window are both close to the same periodic string, and we need to compare them under many different shifts. If a block of this periodic string resembles only few of its own shifted copies, then optimal alignments have little freedom, and the distances have short descriptions that are cheap to process. Otherwise, the block is nearly a repetition of a much shorter string. Nearby shifts then lead to nearly the same comparison, so we update the distances from one shift to the next and recompute them only at regular intervals, chosen to balance the cost of the updates and the recomputations.
 
 ### How This Work Was Produced
 
-The result and its proof were obtained by OpenAI GPT 6.3 Astra using a local Codex harness, on 20 December 2026, building on the algorithm of the companion paper above. The text was written with Claude Opus 5.5. As for the companion paper, its human authors take no credit for the ideas behind the proofs and welcome feedback, improvements and collaboration.
+The result and its proof were obtained between 23 and 27 December 2026 by Codex agents running GPT 6.3 Astra and GPT 6.2 Sol. Two groups of agents, one directed by Tomasz Kociumaka and the other by Jakob Nogler, built on the algorithm of the companion paper above and shared their progress through a private Git repository. The text was written with Claude Opus 5.5 and 5.6, which asked the GPT agents for clarification through the same repository. The human contributors take no credit for the ideas behind the proofs. As explained for the companion paper, they welcome feedback, improvements and collaboration.
 
 ## Addendum: Pattern Matching with Edits: Binary Lower Bounds for Long Texts and Real Exponents
 
@@ -76,7 +82,7 @@ cd main && latexmk -pdf large-thresholds.tex
 ```
 
 ```bash
-cd addendum && latexmk -pdf intermediate-addendum.tex
+cd addendum && latexmk -pdf near-linear-addendum.tex
 ```
 
 ```bash

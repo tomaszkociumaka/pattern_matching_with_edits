@@ -1,0 +1,302 @@
+\section{Tools for Exact Scores}
+\label{sec:tools}
+
+This section restates the edit-grid operations of~\cite[Section~4]{KN26} that we use as black boxes. These are Monge boundary searches (\cref{pre:monge}), static hierarchical comparisons and their window products (\cref{pre:hierarchy,pre:product}), and the local structure theorem (\cref{pre:structure}), which splits every window into a sparse case and a periodic case. Two statements are new or extended. \Cref{lem:prefix} lets us discard a cut entry whenever it reaches a \(1\)-Lipschitz cap. The last paragraph of \cref{pre:bracket} gives an exact cone formula inside a guarded pure period. Most later sections use \cref{pre:monge}. \Cref{pre:bracket} underlies the sampled envelopes of \cref{sec:periodic,sec:condensed}.
+
+\begin{definition}[Alignment graphs; {\cite[Definition~4.1]{KN26}}]
+\label{pre:graphs}
+For two string fragments \(X,Y\), their \emph{alignment graph} is the
+grid whose vertices \((x,y)\) are pairs of positions between letters,
+including the ends of the fragments, in their underlying strings.
+The first coordinate increases down the page and the second increases
+to the right. Edges advancing one coordinate cost one. An edge
+advancing both coordinates costs zero if the two letters agree, and
+one otherwise. An \emph{alignment} is a path using these forward edges.
+Its \emph{inverse} is the alignment obtained by exchanging the two axes.
+The \emph{augmented alignment graph} also has the reverse of each
+single-coordinate edge, at cost one. Its \emph{boundary distances}
+run from vertices on the top or left side to vertices on the bottom
+or right side of the rectangle.
+\end{definition}
+
+The cost of an alignment is its number of nonzero-cost edges. We refer
+to each such edge as an edit. A maximal run of zero-cost diagonal edges
+is an \emph{exact run}.
+
+Reverse edges make every boundary entry finite. The next lemma lets us
+use a forward-distance oracle even though the row algorithm uses these
+reverse edges.
+
+\begin{lemma}[Distances and minima on rectangle sides; {\cite[Lemma~4.2]{KN26}}]
+\label{pre:monge}
+In the augmented alignment graph, the distance between two vertices
+with both coordinates nondecreasing is their forward distance. If
+either coordinate decreases, the distance is the sum of the absolute
+coordinate differences.
+
+For any input side and any output side of a rectangle, the boundary
+distance matrix is Monge when both sides are ordered from southwest to
+northeast along the boundary. Precisely, if \(i<i'\) are input indices
+and \(j<j'\) are output indices, its entries satisfy
+\(D_{ij}+D_{i'j'}\le D_{ij'}+D_{i'j}\).
+For lists of \(p\) input vertices with weights and \(q\) output vertices,
+all minima of input weight plus boundary distance can be computed
+using \(\softO(p+q)\) entry queries and additional time.
+Finite weights are integers represented in \(O(1)\) words. A weight
+of \(+\infty\) omits its vertex, and the minimum of an empty list
+is \(+\infty\).
+\end{lemma}
+
+
+We will also need forward distances when the starts form an interval
+and only small edit costs matter. Longest common extension queries, denoted
+\(\lce\), return the length of the common prefix of two suffixes
+with specified starts, truncated to the fragments being compared.
+Suffix sorting and range minima on adjacent longest common prefix
+lengths give such queries after \(\softO(N)\) deterministic
+preprocessing of strings of total length \(N\). For example, suffixes
+can be ranked by doubling the length of their compared prefixes, with
+each doubling implemented by sorting pairs of ranks.
+
+\begin{lemma}[An interval of starts; {\cite[Lemma~4.3]{KN26}}]
+\label{prelim:interval}
+After longest common extension preprocessing, given strings \(X,Y\),
+an interval of starts \(\fragmentcc{0}{a}\subseteq\fragmentcc{0}{|Y|}\),
+and a positive integer \(d\), one can report every endpoint whose
+minimum distance from \(X\) to a fragment with an allowed start
+is at most \(d\), together with that distance, in \(\softO((1+a+d)d)\)
+time. This takes \(\softO(d^2)\) time for a single start.
+\end{lemma}
+
+
+For the construction of the rectangles, we need to restrict an
+alignment to a given interval.
+A fixed choice of vertex at a cut makes consecutive restrictions
+use each edit at most once.
+
+\begin{definition}[Restrictions and images; {\cite[Definition~4.4]{KN26}}]
+\label{pre:restrict}
+Given an alignment and a cut on either axis, its \emph{lift} is the
+earliest vertex of the alignment with that coordinate. The
+restriction to an interval on that axis is the subpath between the two
+lifts. Its \emph{image} is the fragment on the other axis between
+their coordinates.
+\end{definition}
+
+A path stored by its edits and the exact runs between them supports
+searches and edit counts at such cuts in logarithmic time. In
+particular, the two axis coordinates and the number of preceding
+edits can be recorded at each stored vertex.
+
+\subsection{Representing Distances}
+
+A \emph{boundary matrix} will be used in two ways. A persistent
+structure for a pair of words allows arbitrary new cuts at a cost
+proportional to the total word length, up to logarithms. A table
+of matrices at selected cuts avoids this cost when the cuts are known
+in advance. We distinguish these objects because a matrix alone
+does not support the first operation.
+
+\begin{lemma}[Static comparisons; {\cite[Lemma~4.5]{KN26}}]\label{pre:hierarchy}
+For two words of total length \(H\), an exact hierarchical alignment
+structure can be built in \(\softO(H^2)\) time.
+An edit of one letter, removal of an interval, or copying of a
+fragment within its word yields a new structure in \(\softO(H)\)
+time, using the larger total length before and after the operation.
+All old versions remain available. The structure gives a boundary
+matrix with polylogarithmic entry queries. Two boundary matrices for
+rectangles sharing a full side can be joined in time
+\(\softO(H)\) for \(H\) the sum of dimensions of their union.
+
+Given the structure for a pair of words of length \(O(k)\) each
+and integer pitch \(1\le R\le k\), one can prepare, in
+\(\softO(k^2/R)\) time, all pairs of canonical intervals of two
+balanced interval trees on grids of pitch \(\Theta(R)\).
+The grids can include \(O(k/R)\) additional prescribed cuts per axis.
+A rectangle between grid cuts is a union of polylogarithmically many
+stored rectangles. The boundary matrix of an arbitrary rectangle
+of dimensions \(O(h)\), \(h\ge R\), can be obtained in \(\softO(h)\)
+time.
+\end{lemma}
+
+
+We sometimes prescribe just a window of consecutive positions on a
+cut. Products through these windows use a second matrix operation.
+For matrices \(A,B\) with matching inner dimensions put
+\((A\otimes B)_{ij}=\min_s(A_{is}+B_{sj})\).
+
+\begin{lemma}[Products on windows; {\cite[Lemma~4.6]{KN26}}]\label{pre:product}
+Suppose two integer Monge matrices have polylogarithmic entry queries,
+dimensions \(O(h)\), and horizontally and vertically adjacent entries
+differing by \(O(1)\). A structure for their min-plus product with
+polylogarithmic entry queries can be built in \(\softO(h)\) time.
+The product is Monge and inherits the bounds on the outer differences.
+\end{lemma}
+
+
+
+\subsection{Scores on a Cut}\label{sec:cuts}
+At origin $s$ the diagonal of $(x,y)$ is $v=y-x-s$.
+When the origin is fixed a potential $\sigma v$, $\sigma=\pm1$,
+subtracts $\sigma(v'-v)$ from a step of diagonal change $v'-v$.
+Every resulting edge length is nonnegative. A site at $v$ with
+raw weight $f$ extends to the cone $f+|z-v|$ on its row.
+Each cone is realized by horizontal moves in the augmented graph.
+\begin{lemma}[Strict prefixes]\label{lem:prefix}
+Let $C$ be a $1$-Lipschitz upper cap on diagonal coordinates, common
+to a sequence of cuts. A minimum path ending at $z$ with cost strictly
+below $C(z)$ has prefix cost strictly below $C(v)$ at every intervening
+diagonal $v$.
+\end{lemma}
+\begin{proof}
+The suffix costs at least $|z-v|\ge C(z)-C(v)$. Subtract this
+inequality from the strict terminal bound.
+\end{proof}
+
+This applies to a constant cap and to either affine cap of slope
+$1$ or $-1$. When a child has its own cap, discard ties to that cap
+before returning its estimates. A strictly cheaper feasible prefix
+at the designated cut would improve the whole path. This observation
+justifies replacing one attaining prefix by another and explains
+why the minimum over all contributions is taken before a score is
+read. A restricted interval at a cut needs extra space inside the
+next comparison. On a band of width $w$ with input minimum $f_0$
+and maximum cap $f_0+O(w)$, a winning path travels only $O(w)$
+diagonals, so we keep a further margin of that order on each side.
+\subsection{Periodic Guides}
+
+\begin{definition}[Periodic guides; {\cite[Definition~4.9]{KN26}}]\label{pre:guide}
+A nonempty word \(Q\) is \emph{primitive} if it is not a power of
+a shorter word. Write \(q=|Q|\) and \(Q^\infty[i]=Q[i\bmod q]\)
+on the integer line. A \emph{guide} for \(X\) is an alignment from
+\(X\) to a fragment of \(Q^\infty\). The latter coordinate is the
+\emph{reference coordinate}, with phase given by its residue
+modulo \(q\). Write \(d_Q(X)\) for the minimum guide cost. A
+\emph{mark} records a guide edit with both its coordinates, including
+an edit that advances only one axis. A portion of a guide
+without edits is \emph{pure}.
+\end{definition}
+
+Two equal length-\(q\) fragments of a primitive periodic word start
+in the same phase, since a nontrivial cyclic symmetry gives a shorter
+root. We will also use the following consequence of periodicity.
+If two periodic words with primitive roots of lengths \(p,q\) agree
+over \(p+q\) consecutive letters, then their roots agree up to rotation.
+Indeed, a length-\(p\) piece in the overlap agrees with its shift
+by \(q\), so \(p\) divides \(q\). Interchanging the roles gives equality.
+
+\subsection{Scores Across a Period}
+
+A periodic guard lets us describe raw scores inside a period using
+the two endpoint scores and a number of breaks controlled by the
+guide edits.
+
+\begin{lemma}[Scores within a periodic bracket; extending {\cite[Lemma~4.10]{KN26}}]\label{pre:bracket}
+Let \(Q\) be primitive of length \(q\). In an edit rectangle of
+height \(L\), the \emph{bracket} runs from \((L,a)\) to \((L,a+q)\)
+along one pure period. Suppose the fixed word and the moving prefix
+before the bracket have guides of total cost \(e\) to fragments
+of \(Q^\infty\) ending in the phase of the bracket start. When \(e<q\),
+assume also that both images have length at least \(q^2\).
+
+Let \(F(y)\) be the raw weighted minimum at \((L,y)\) from a
+nonempty list of sites with finite weights on the top and left,
+using augmented distances. For \(h\in\fragmentcc{0}{q}\) let
+\(C(h)=\min(F(a)+h,F(a+q)+q-h)\). Then
+\(0\le C(h)-F(a+h)\le 2e\).
+The bracket profile consists of \(O(1+e)\) integer-affine runs of
+slope \(+1\) or \(-1\) and singleton sites. A value oracle for
+\(F\) recovers them with \(\softO(1+e)\) queries and additional time.
+
+For \(e=0\), nonnegative weights and an integer \(B\ge1\), lengths
+\(D=q\min(q,B)\) in place of \(q^2\) suffice for the equality
+\(F(a+h)=C(h)\) whenever \(F(a+h)<B\).
+\end{lemma}
+
+\begin{proof}
+Lipschitz continuity gives \(0\le C(h)-F(a+h)\le
+\min(2h,2(q-h))\le q\), settling the estimate for \(e\ge q\).
+For \(e<q\), replace both words before the bracket by their
+guide images. Move each source to its guide lift, keeping its
+weight. Restricting the guides at these lifts changes an ordered
+distance by at most \(e\). An incomparable source is on the
+top within the unchanged bracket. Its Manhattan distance
+changes only with the fixed length, by at most \(e\).
+The profile and its smaller cone each change by at most \(e\).
+
+In the pure rectangle, consider a single source. At a row with
+\(l\) fixed letters remaining the matching diagonals to the
+bracket ends have columns \(a-l\) and \(a+q-l\). For ordered
+endpoints, take an attaining forward path. If it meets either
+diagonal, follow it to the bracket end and correct along the
+bottom. The length-difference bound pays for the correction.
+
+A path to an interior target that misses both diagonals stays
+between them. Write \(D=q^2\) in the original claim. From the
+top the path has at least \(D\) fixed advances. From the left its
+column is at most \(a-D\), so being between the diagonals also gives
+at least \(D\) fixed advances. The last \(D\) advances cost at least
+\(D/q\).
+Each group of \(q\) advances must contain an edit among or
+between them, since \(q\) matches would equate distinct rotations.
+In the shorter pure guard case \(B<q\), this rules out a strict
+winner below \(B\). Otherwise \(D=q^2\).
+If its offset above the lower diagonal at the start of this
+suffix is \(j\), delete \(j\) fixed letters to reach the lower
+diagonal, or insert \(q-j\) moving letters to reach the upper
+one. Match to the corresponding end and correct along the
+bottom. The costs \(j+h\) and \(2q-j-h\) have minimum at
+most \(q\). An incomparable source at column \(a+j\) on the top
+has \(j>h\). Delete \(L-(q-j)\) fixed letters, match \(q-j\) to
+the upper end and correct by \(q-h\). This costs \(L+j-h\),
+the augmented distance, using only \(L\ge q\).
+Thus the endpoint route is optimal in the pure rectangle at
+every required value, also after minimizing over sources.
+The perturbation bound proves the original estimate.
+
+On either side of the cone peak, the integer deficit \(C-F\)
+is monotone by Lipschitz continuity. A step differing from the
+cone slope changes the deficit by at least one, apart from a
+possible edge across the peak. Split at these steps. To recover
+the pieces, bisect until the endpoints force unit slope or the
+interval has length one. Each continuing interval contains one
+of the splits or exceptional edges. Thus each of the
+\(O(\log(q+1))\) depths needs \(O(1+e)\) queries.
+\end{proof}
+
+\subsection{Locating Short Alignments}
+
+We will often ask where a long word can occur with a small number
+of edits. Many nearby occurrences give useful periodic structure.
+We recall precisely what we need from the algorithms of
+Charalampopoulos, Kociumaka and Wellnitz~\cite{CKW20}; the proof, including the marking argument for the
+required time bound and the explicit constants, is in~\cite[Section~4]{KN26}.
+
+\begin{lemma}[Local alternatives; {\cite[Lemma~4.11 and its proof]{KN26}}]\label{pre:structure}
+Let \(X\) have length \(u\), let \(Y\) have length \(O(u)\), and let
+\(1\le t\le u\). After \(\softO(m)\) preprocessing of a window of
+total length \(O(m)\), the following calculation on fragments of the
+window takes \(\softO(t^2)\) time. It covers the possible starts by
+constantly many overlapping windows of \(Y\) and gives one of two
+outcomes.
+\begin{enumerate}
+\item It lists \(O(t)\) intervals of length \(O(t)\) containing all
+starts of fragments of \(Y\) at distance at most \(t\) from \(X\).
+\item It finds a primitive word \(Q\) of length \(q\le u/(128t)\)
+depending only on \(X,t\), and a guide for \(X\) of cost below \(8t\).
+For each window it gives a text fragment, called a \emph{crop},
+with a guide of cost at most \(26t\), and \(O(t)\) consecutive residues
+modulo \(q\) containing all possible starts in crop coordinates.
+Every fragment witnessing a match of cost at most \(t\) is contained
+in at least one such crop.
+\end{enumerate}
+The guides are represented by endpoints and lists of edits. The word
+\(Q\) can be returned as a fragment without writing all its letters.
+\end{lemma}
+
+
+A \emph{bin} is an interval of $O(k)$ successive positions.
+At threshold $k$ use the explicit constants $8k$ and $26k$ for
+the two guide costs in the periodic outcome. At a smaller threshold
+the same construction applies to the actual fragments supplied
+to the call, including the $2t$ right extension at the free end.

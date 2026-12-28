@@ -1,0 +1,276 @@
+\subsection{Static Products and One Interval Restriction}
+\label{pack:static}
+
+For a fixed version of a packet this subsection builds the virtual matrix \eqref{pack:staticvp}. It answers queries restricted to one physical interval, and tilted queries along the power axis, in polylogarithmic time after \(\softO(k+p^2(1+E))\) preparation. The entering weights are handled by persistent owner intervals. As a result, only the owners deleted at a step cost time (\cref{pack:owners}). \Cref{pack:local,pack:block} and \cref{motion:versions} use both indices.
+
+For a fixed version of a separated packet choose protected column
+gates \(v,v'\), beyond its entrance window and before its exit
+window, respectively. Each is \(O(k)\) letters from its window.
+The separation and the good turns give a search interval of
+length \(\Omega(k)\) at each end. The \(O(R)\) enlarged guide marks
+each exclude \(O(p^2)\) positions. Choose both gates inside the real
+word, with disjoint collars. The virtual matrix is
+\begin{equation}
+ \min_{h,i\geq0}\bigl\{K_{Y\fragmentco{s}{v}}(h)
+ + C(X,Y\fragmentco{v}{v'};h+i)
+ + K_{Y\fragmentco{v'}{t}}(i)\bigr\}.
+ \label{pack:staticvp}
+\end{equation}
+For each terminal index truncate once its length exceeds the maximum
+terminal-fragment length plus \((2e+2)p\), where \(e\) bounds the
+terminal guide errors. The corresponding kernel then has slope \(p\)
+by \cite[Section~11.2]{KN26}, and the middle term is \(p\)-Lipschitz. Both
+retained power lengths are \(O(k)\). Use the orders \(s,-h,i,t\).
+The terminal matrices are boundary matrices against powers and the
+middle matrix is Monge by convexity.
+
+Here are the kernel representations used in this section and below.
+For each guarded dirty piece of length \(\ell\) and guide cost \(d\)
+build its comparison against one period by splitting at its guide
+edits, initializing the fragments of length at most \(p\), using
+doubling on its pure runs, and joining in balanced order. Double the
+power axis up to a dyadic multiple of \(p\) above
+\(\ell+(2d+2)p\), including intervening dyadic lengths.
+By \cref{pre:hierarchy} and the long-distance formula of~\cite[Section~11.2]{KN26}, the cost is
+\(\softO(\ell+p^2(1+d))\). A suffix of the piece against a shorter
+power is a boundary entry using the first periods. A prefix uses the
+last periods. Larger powers use the affine formula. The two
+terminal comparisons of \eqref{pack:staticvp} can also be formed
+directly by joins from one period and doubling to the retained
+power length, in \(\softO(k+p^2(1+e))\) time. Store counts of slopes
+of each integer value in a complete piece by binary search on its
+convex kernel. A range index by piece and slope returns cumulative
+counts and sums of slopes. A pure power contributes its number
+of periods at slope \(-p\), then slope \(p\). This handles long
+pure lengths by arithmetic, even at turn pitch larger than \(k\).
+Each incomplete endpoint piece contributes one kernel accessed by
+convex search. Reflected kernels are queried by convex search on the
+allocations, bounded by the cost of choosing one allocation zero
+and the length lower bound. Thus entry time is polylogarithmic.
+For complete turns repeated histograms are multiplied by their
+number of uses. The terminal matrices, middle kernel and their
+product take \(\softO(k+p^2(1+E))\) preparation, where \(E\) bounds
+the secondary marks of the version's compared hulls.
+The geometry ensures \(p^2(1+E)=\softO(k)\). The construction
+depends on the physical terminal words and the multiset of
+guarded moving turns, by the addition of their slope counts.
+
+\paragraph{One restricted physical list.}
+Suppose \(A(x,s)\) is a fixed virtual prefix from a restart and
+\(D(s,y)\) its next fixed factor. We also use \(D(s,h)=K_{Y\fragmentco{s}{v}}(h)\)
+for a terminal power projection, in decreasing \(h\) order.
+All axes have \(O(k)\) ranks, and the sum of the allowed adjacent
+difference magnitudes on each axis is \(O(k)\) using the physical
+step length, which is \(p\) on the power axis.
+
+For each dyadic rank interval \(I\) of the physical list form
+\(P_I=A[:,I]\otimes D[I,:]\). In either factor record the nonzero
+mixed differences of adjacent rows and columns, called its core.
+Monge makes their signs uniform. Their absolute sum telescopes
+and is \(O(k)\) by the outer difference bound. Find them by bisecting
+the jumps of each adjacent row difference across columns.
+A restriction to consecutive ranks selects a sublist of these
+positions. In \(A[:,I]\) retain only the first row of each consecutive
+class of rows differing by constants. In \(D[I,:]\) do the same for
+columns. The surviving core positions give all class boundaries.
+Read the first row and column of either compressed restriction
+from the original entries. The interior rank lists have total
+length \(O(k)\) at each depth. So do the compressed exterior rank
+lists since a class boundary requires a core position internal to
+\(I\). Each original core position is assigned to at most one \(I\)
+per depth. Store the compressed products by the condensed Monge
+multiplication of \cite[Theorem~1.2]{GGK25} in \(\softO(k)\) for all
+depths. Row and column offsets are restored by comparing to their
+representatives at any one rank in \(I\). This recovers every entry.
+For an arbitrary interval take a dyadic cover and minimize.
+Descending its first attaining dyadic piece, retaining the first
+child that attains, gives the least intermediate physical witness.
+
+For a power output also store minima of \(P_I(x,h)+\mu h\) over
+arbitrary intervals in \(h\), for integer \(\mu\in[-p,p]\).
+Use a persistent balanced tree on power counts. At each node the
+two child minima with tilt \(\mu\) switch once as \(\mu\) varies,
+since their supports are disjoint ordered intervals. Binary search
+finds this switch from child queries. A range addition copies
+logarithmically many nodes and rebuilds only their switches.
+A whole-node query descends by the switches and an arbitrary
+interval uses a dyadic cover. Start with one such tree for the
+first row of \(D\) and form all other rows by range additions at
+changes of adjacent row differences. The work is \(\softO(k)\) by
+the core bound. To form the first representative product row take
+the tree of any row of \(D\) in \(I\) and add the difference on each
+of its translating column classes, constant there. For each
+successive representative product row use additions on the constant
+intervals of its difference from the preceding row. The total core
+mass of \(P_I\) is at most that of \(D[I,:]\). Indeed, for the first
+and last output columns \(l,r\) and a fixed input row \(x\), the
+difference \(P_I(x,r)-P_I(x,l)\) lies between the smallest and
+largest \(D(s,r)-D(s,l)\) over \(s\in I\), by reusing the minimizer
+at either end. By Monge the spread of these differences is the
+telescoping core mass in each matrix.
+Constants for omitted input rows are restored as before. This
+proves \(\softO(k)\) aggregate preparation including tilted
+queries. A version starts with fixed matrices and can answer
+intervals and tilts specified later.
+
+\subsection{The Entering Weights}
+\label{pack:owners}
+
+Within one block let \(P_i\) be the fixed virtual prefix from the
+block entrance to the complete list \(C_i\) at step \(i\).
+The next factor \(D_i\) is either the packet's virtual matrix or a
+fixed actual link. The window construction gives
+\(P_i\otimes D_i=P_{i+1}\) on these lists. At the block entrance use
+unit distance from the finite weighted sites. Call their weights
+\(f(\lambda)\) and order these source labels by physical rank,
+keeping the first label at a tie. Write \(g_i=f\otimes P_i\).
+We need minima of \(g_i\) plus the next comparison restricted to
+any interval of \(C_i\). The static restricted index applies to
+one source label at a time.
+
+\paragraph{Persistent owners.}
+An owner is the first source label attaining \(g_i\) at a site.
+The owners are nondecreasing by Monge. They can be maintained
+without writing every owner's interval at every step. For neighboring
+live labels find by bisection the first target where the right
+one wins strictly. A label's interval against its two neighbors
+lies between its two adjacent cutoffs, with sentinels at the ends.
+If it is empty, the label is pointwise dominated by those neighbors
+with priority. This dominance persists under a common continuation. Take an attaining crossing for the dominated offer and use the
+preferred neighbor there. Thus for each fixed neighbor triple
+find the first empty step by bisection on the common prefix products.
+A priority queue processes those deletions, retesting changed triples
+and exhausting simultaneous deletions before keeping that step's
+version. A label is deleted at most once. When all remaining
+neighbor intervals are nonempty their cutoffs partition the list
+in label order, and bisection returns the global first owner.
+Store the live list persistently, with versions only at deletions.
+This costs \(\softO(1+\#\text{labels}+\#\text{steps})\) and gives an
+owner interval on demand by bisection. The viability tests use
+complete lists, including unqueried columns.
+
+At step \(i\) let \(I_\lambda\) be a live label's owner interval
+on \(C_i\). For all sources in \(I_\lambda\) the field is the single
+row \(f(\lambda)+P_i(\lambda,\cdot)\).
+For a requested restriction \(I\) peel the first and last owner
+intervals intersecting \(I\), by their exact intersections and the
+static index. The wholly included owners' rows restricted to their
+own intervals and continued through \(D_i\) form a Monge family
+by switching tails from disjoint ordered supports. Every owner
+surviving on \(C_{i+1}\) keeps its witness after restriction to its
+whole \(I_\lambda\). Otherwise another earlier or cheaper label
+at the crossing could follow the same continuation. These surviving
+labels form an ordered persistent sublist. Every row still wins
+somewhere after removing other rows, so adjacent comparisons locate
+the winning row in this included surviving sublist by binary search.
+
+The other fully included labels are deleted at this one step.
+Make a balanced tree over the deleted labels. At each node form
+the envelope of its consecutive restricted rows on \(C_{i+1}\).
+Inserting rows in order adds a suffix to the envelope by Monge,
+and each change is found by bisection with static row queries.
+Thus all deletion trees together cost nearly linear time in the
+original number of labels. A requested consecutive sublist of
+deleted labels uses its dyadic cover in this tree. Minimize their
+answers, the survivor answer and the two partial intervals.
+A least attaining physical site follows from the static witnesses
+and the order of the disjoint supports. This costs polylogarithmic
+time per ordinary interval query.
+
+\paragraph{Projection to a power count.}
+By moving the first exposed gate \(v\) earlier within the first good
+turn if needed, reserve it before all middle probe groups. Take
+\(v'\) after all the middle probes in the last good turn. Let \(x_*\)
+be the moving cut at the entrance of the last good turn.
+Put \(E(s,h)=K_{Y\fragmentco{s}{v}}(h)\) with \(h\) in the
+finite range of \eqref{pack:staticvp}, and
+\(\Gamma_*(z)=C(X\fragmentco{0}{x_*},Y\fragmentco{v}{v'};z)\).
+Prescribing these cuts gives the full exit comparison as
+\begin{equation}
+ \min_{h,t}\{E(s,h)+\Gamma_*(h+t)
+       +C(X\fragmentco{x_*}{|X|},Y\fragmentco{v'}{y};-t)\}.
+ \label{pack:signedrank}
+\end{equation}
+Here \(t\) is a signed difference of counts. To verify the signs,
+the difference of the two middle counts is \(h+t\), leaving the
+difference \(-t\) for the suffixes. The signed index ranges over
+the integers. The entrance index truncates by its affine tail
+even with \(t\) fixed. A minimizing physical pair admits a bounded
+whole count by the empty-power comparison. Prescribe all the cuts
+on its alignments. To recover the counts numerically, choose a
+common minimizing whole count by convex search, then distribute
+the count amongst the prescribed pieces using their cumulative
+slope counts. Equivalently minimize the two kernels at supporting
+slopes of opposite signs, choose a count in the intersection of
+their minimizing intervals, and distribute the equal-slope
+multiplicity across pieces in order. Clip the entrance count if
+necessary, holding \(t\) fixed. All these operations use
+polylogarithmically many probes, including a binary search in the
+piece index for the requested allocation.
+
+For a restricted physical owner write \(W_\lambda(h)\) for its
+prefix through its own interval and \(E\). This is an ordinary
+static row with one physical restriction. Each owner surviving
+the packet has an ordinary exit witness whose attaining physical
+entrance is in that interval. Recover just this one entrance and
+optimal counts \((h_\lambda,t_\lambda)\) as needed. Its label wins,
+with the family priority, both at \(h_\lambda\) on the power
+axis and at \(t_\lambda\) after \(\Gamma_*\). Otherwise a preferred
+offer could append the same suffix and contradict the exit
+witness. Monge in the orders of \eqref{pack:signedrank} gives
+strictly increasing \(-h_\lambda\) and \(t_\lambda\) in surviving
+label order. Equality at a coordinate would force the same owner.
+No scan of the survivors is required.
+
+A tilt \((H,\mu)\), for a consecutive interval \(H\) of \(h\)
+ranks, is admissible if \(\Gamma_*\) has at least \(|H|-1\) steps of
+slope \(\mu\). Choose a signed \(t\) for which \(\Gamma_*(h+t)\)
+equals a constant plus \(\mu h\) throughout \(H\). The signed
+index used for this test need not be an exit witness. Locate the
+segment by binary search on differences. All nonextreme slopes
+lie in a polynomially bounded range by the whole-power affine
+cutoffs, and either extreme tail can supply a segment of length
+\(|H|-1\) immediately beyond that range. In a consecutive
+sublist of wholly included surviving labels we need at most four
+candidates for the restricted tilted minimum. Of those with
+\(-h_\lambda\) before the interval in power order, keep the last. It beats every preceding row on the interval by Monge and its
+witness. Symmetrically keep the first following row. The others
+have their own entrance count inside \(H\) and still win at
+\(t_\lambda\) after restricting through \(H\). This restricted
+product is Monge. Keep the two neighbors of \(t\) in their
+ordered witness list, since each beats the more distant rows on
+its side by Monge. Bisection finds all candidates.
+At a peeled physical interval use the exact static tilted query.
+
+For a deleted sublist prepare the envelope of its restricted rows
+\(W_\lambda\) on the power axis. As with ordinary rows, merging two
+ordered subfamilies splices their envelopes once. Equip the envelope
+with a persistent balanced tree on power counts, as in the static
+tilted index, now storing the child crossover over the admissible
+slopes of the node's interval. A slope admissible on a node is
+admissible on either child. These lists depend only on the lengths
+of the balanced intervals, of which there are logarithmically many
+distinct sizes. Compute them once in \(\softO(p)\) per packet from
+the slope counts of \(\Gamma_*\). A complete subtree can refer implicitly
+to one physical restricted-row oracle on its domain. Splitting such
+a subtree passes the smaller interval to that oracle without
+expanding its values. Descending a subtree follows stored crossovers,
+then invokes its row oracle. When merging, share unaffected subtrees
+and rebuild the paths through the splice. Thus preparation and
+queries cost polylogarithmic time per operation, with just one static
+physical restriction at a leaf. Using the canonical nodes of the
+deleted-label tree charges the construction only to the owners
+deleting at this step, up to logarithmic multiplicity.
+
+In use \(F_i=g_i+\delta_i\) is the true field on \(C_i\), and we
+have the constant intervals \(I\) of \(\delta_i\) with their shifts.
+For each such interval, its projected row \((g_i|_I)\otimes E\)
+uses the two partial intervals, survivor search and deletion tree
+just described. Ordered disjoint \(I\)'s give another Monge family
+on the power axis. Splice their shifted rows into an envelope using
+the same implicit tilted tree. Its leaves call the previous
+restricted projection. Their recursion has fixed depth. This gives
+a tilted oracle for \(W=F_i\otimes E\) at polylogarithmic setup per
+correction run and per deleted owner, plus \(\softO(p)\) per packet.
+Even the implicit envelope for the whole entrance never enumerates
+all the power ranks. Empty sublists are omitted.

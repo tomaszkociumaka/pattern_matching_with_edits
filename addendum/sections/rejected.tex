@@ -1,0 +1,647 @@
+\section{Translations Set Aside by the Contact Test}
+\label{sec:rejected}
+
+\Cref{cube:contacts} sets aside the \(O(k^2/q)\) shifts with a large incidence count. For them the rail structure cannot be imposed at every unlabelled cut. This section computes them in \(\softO(m+k^3/R)\) time (\cref{cube:rejected}). For \(q\ge k\) the bins go to \cref{thm:markers}. Otherwise the history exit is priced at every cut. In the compact case only selected clean cuts are kept, and a gap between neighboring rails is opened only when its two scores differ by almost \(q\). The number of such steep gaps sums to \(\softO(kw)\) over shifts, by \eqref{rej:variation}. \Cref{rej:high} is also used by \cref{hist:dense}.
+
+\begin{proposition}[Rejected translations]\label{cube:rejected}
+In a comparable crop with $k^2\le m\le k^3$, $h=k/R<q$ and
+$k\ge C R^4\log^{16}(2k)$ at the chosen scales,
+the translations set aside by \cref{cube:contacts} take
+$\softO(m+k^3/R)$ time in total. The calculation submits only
+sound scores below $k+1$ and attains each assigned minimum
+of cost at most $k$ at its real terminal.
+\end{proposition}
+
+There are $O(k^2/q)$ such translations. If $q\ge k$, apply
+\cref{thm:markers} once to their $O(k)$ bins of original starts.
+Indeed the fixed lifts within $4K$ of a shift project into
+a physical interval of length at most $8K+E_0$. This costs
+$\softO(m+k^{11/4})$ within the stated bound. Literal boundary
+exceptions have already been handled in \cref{cube:contacts}.
+
+Henceforth put $w=k/q$, so $1<w<R$, and let $N=O(kw)$ be the
+number of remaining translations. Work after reversal with pattern
+$X$, text $Y$ and reflected shift $s$. Use the cheapest
+primary guides, their total cost $E_0$, the margin $K=k+E_0$ and
+the real end conventions of \cref{cube:contacts}. Use physical
+offsets $I=[-10K,10K]\cap\mathbb Z$ about the lifted text centers,
+including on the real initial row. All its sites in $I$ are
+free and have weight zero. Use all prescribed real terminals
+with fixed lifts within $4K$ of $s+L_0$. These sites lie in the
+last physical window by drift of at most $E_0$. Use full lists
+at the two actual ends. Use endpoint comparisons of
+\cref{sec:dense}, also at the neighbors of the two ends when a
+full read is needed. Their cost is $\softO(m+k^2+kN)$, since the
+opposite end halos have bounded overlap over shifts of pitch
+$b\ge k$. Take the fixed constant in $\tau=Cb=\Theta(k)$ large
+enough that consecutive windows are ordered, merging either
+short outer shape with its neighbor if necessary.
+
+We prove the proposition in two cases of the common tests.
+If ordinary score histories suffice, the main issue is their
+price at borders far from edits. In the compact case we keep all
+in-phase sites at selected clean cuts. Between neighboring such
+sites we need additional scores only when the two weights differ
+by almost $q$. We bound the maximum number of these steep gaps
+separately on each translation, then sum the maxima.
+
+\subsection{High Densities and Displacements}
+
+We record a full-window calculation also used on regular
+translations. Here an ordinary comparison uses the physical pattern
+on rows. The last tile ending at a full cut takes its input on a
+preceding row, possibly through a restricted list.
+
+\begin{lemma}[Full cuts at high density]\label{rej:high}
+Let $p\le R$ and $R^4=O(k)$. Suppose the last $4p^2$ pattern
+letters before a full output window are pure with terminal phase
+zero for a primitive word of length $p$. Suppose the text on the
+window has a guide of cost $O(R)$ to that repetition. The last
+tile has at least $4p^2$ rows, has ordered input and output
+windows and uses no restriction in its interior. For any finite
+weighted input list the raw output has $O(k/p)$ unit-slope
+pieces and singletons. Given the guide, a fixed list of $O(k/p)$
+probes recovers them. If both tile words, including the text hull,
+have guides of cost $O(R)$ to this repetition, the transfer from
+$r$ records takes $\softO(r+k/p)$ time.
+\end{lemma}
+\begin{proof}
+In each pure text run expose up to its first $4p^2$ letters and the end
+fragments needed to leave complete phase-zero brackets. Include
+all dirty letters and expose the clips in the same way. Read every
+exposed site and every bracket endpoint. The count from the edit
+lists and the complete periods is
+$O(p^2(1+R)+k/p)=O(k/p)$.
+For a bracket use the last $4p^2$ rows and the text from $p^2$
+letters before the bracket up to its right end. An attaining
+forward path enters through the top or left, since its original
+source is to the left of the output window. Conversely any such
+prefix and continuation give an augmented walk for the same
+comparison. Thus \cref{pre:bracket} in the pure case applies with
+the actual entering weights. The two endpoint cones give every
+interior value. An empty input is handled separately.
+For the transfer use \cref{cube:short-batch}. The additional work
+$\softO(pR^2+p^2R)$ is $\softO(k/p)$.
+\end{proof}
+
+Use the common dyadic test of \cref{hist:first-success}.
+Let $M$ be the pristine matrix in the phase used for the ordinary
+tiles, $g(x)=M(x,x)$, and $g_0$ its diagonal before any common
+rotation. It has period $q$. Recall that $g_0\le 2g$. For the first
+success $L\le R$ we have
+\[
+  |\{x\in I^+: g_0(x)\le 2t\}|=O(th)
+                 \qquad(1\le t<L,\ t\text{ dyadic}).
+\]
+With no success this holds through $R$. At success use the common
+phase of the whole-turn guide of cost $O(L)$ with primitive length
+$p\le R$. Use the common phase-zero seam of
+\cref{sec:history}. All but $O(p^2)$ ordinary pattern seams have
+at least $20p^2$ pure physical letters on either side.
+Use $J=\lceil20\log_2(2k)\rceil$ as there.
+
+Here is a common count for both cases. Orient displacements in
+one interval of nonrail offsets in either direction. A complete
+pristine step from $x$ to $y$ of cost $e$ has $e\ge |x-y|$ and
+$g(z)\le 2e$ at every intervening offset $z$, by changing the two
+substring ends. This holds also for a particular comparison with
+cost above the minimum. The number of steps attaining
+their positive oriented displacement can be counted by charging
+the distinct unit intervals traversed and then the repetitions.
+
+\begin{enumerate}
+\item In a single gap of width $q$ at success there are $O(Jq/L)$ such steps
+apart from repeated units. Costs at least $L/8$ use at least
+$L/8$ units each. For $0<e<L/8$ let $t$ be its dyadic ceiling.
+Each unit's lower endpoint satisfies $g_0\le4t$ with $2t<L$.
+The test interval contains $\Omega(k/q)$ disjoint periods.
+Hence at most $O(tq/R)$ different units are available in the
+gap at this scale. Each step uses at least $t/2$ units.
+\item In the history exit of \cref{hist:no-success}, across
+disjoint nonrail gaps of $I$ the corresponding bound is
+$O(Jh)$ apart from repetitions. Use $O(th)$ distinct units
+at each of the preceding small scales. When all tests fail
+one can use this estimate for $t\le R/2$ and charge larger
+costs by length. Otherwise the absence of a safe edge puts
+the displacements of these steps of cost in $[L/8,R]$
+in the enlarged exceptional set of \eqref{hist:exceptions}. Its size is
+$O((L+1)^2(p^2+R))=O(L^2R^2)$, so these steps use
+$O(LR^2)=O(h)$ charges by length. There are $O(h)$ steps
+of cost above $R$ apart from repetitions.
+\end{enumerate}
+More explicitly, a dyadic class with ceiling $t$ uses at least
+$\max(1,t/2)$ units per step. Divide the number of distinct
+eligible units plus repeated traversals in that class by this
+quantity. A traversal after the first in its class is a repeat
+in the entire walk, and belongs to just one class. For classes
+charged by a single length threshold use that threshold instead.
+Thus in both counts a repeated unit costs at most a constant extra.
+For one walk the number of forward passages beyond the first
+on all unit intervals is at most its total backward displacement,
+by subtracting crossings in the two directions.
+
+\subsection{Ordinary Histories Without Compulsory Cuts}
+
+Consider the history exit. Use the full physical window at every
+ordinary cut, including inside the products below. Count primary
+edits on each tile with its fixed closed halos, including the
+windows and possible drift. On each separate grid estimate the
+backward density at each cut by the maximum of the two incident
+tile charges and the mass on any preceding $\ell$ tiles divided
+by $\ell+1$. Add a bonus $K$ on the first pattern tile for this
+estimate. Keep fractional values. For efficient upper estimates,
+at every dyadic length include the mass of the block containing
+the cut and two preceding blocks divided by that length.
+Rounding $\ell$ down to a power of two proves domination.
+Bounded overlap gives sums $\softO(k)$ on each grid and work
+$\softO(m+k)$. Write $\alpha_i,\gamma_j$ for these estimates
+on the two grids and $u=\max(\alpha_i,\gamma_j)$ at an aligned cut.
+By \eqref{cube:perturb}, any suffix of $\ell$ ordinary transfers
+there has total entrywise error $O(u(\ell+1))$ against $M$.
+Including the true first shape costs $O(k)$ more, covered by the
+bonus, as in \cref{hist:profiles}.
+
+\paragraph{Fractional densities.}
+Fix a sufficiently small absolute $u_0>0$ and let $u\le u_0$.
+Start the history just after the first actual tile, whose raw scores
+come from the real free row. The number $t$ of subsequent steps
+satisfies $u(t+2)\ge K$ by the bonus. Every minimum costs $O(k)$
+by following the nominal rail and correcting the last endpoint.
+A minimum ending at $r$ in a maximal nonrail interval $D$ of $I$
+cannot have stayed wholly in $D$. Indeed each pristine step
+there costs at least one, since only multiples of $q$ have
+zero diagonal by primitivity. Total perturbation is $O(k)$
+by bounded overlap, so $t-O(k)$ would exceed the stated bound.
+
+Let $x\to y$ be the last entry into $D$ of this minimum, crossing
+a bordering rail $a$, and let $T$ count the subsequent steps.
+In $M$ a step to or from $a$ costs its displacement in absolute
+value, by the zero diagonal and Lipschitz continuity. For $T\ge1$
+go instead from $x$ to $a$, wait there and move to $r$ on the
+last step. Its pristine cost is
+\[
+ |x-a|+|r-a|=|x-r|\le |x-y|+|r-y|.
+\]
+The entry itself originally costs at least $|x-y|$ in $M$.
+Thus the internal pristine cost exceeds $|r-y|$ by at most
+$O(u(T+2))$, by optimality and the suffix estimate. Orient toward
+$r$ from $y$, choosing either sign at equality. The sum of cost
+minus signed displacement has this same bound. It pays for
+every step with positive excess by integrality and for twice the
+backward displacement. The remaining steps attain their positive
+oriented displacement, since the zero diagonal is unavailable.
+
+Choose one such history of maximum $T=T_D$ per gap. The common
+count over disjoint gaps therefore gives
+\[
+ \sum_D T_D \le O(Jh)+O\left(u\sum_D(T_D+2)\right),
+\]
+whence $\sum_D T_D=O(Jh)$ after absorption, as there are $O(1+w)$ gaps. Let $F$ be the
+raw profile at the cut. Replacing the entry by $x\to a$ and
+waiting to the cut costs $|x-a|$ in $M$, whereas the old pristine
+route costs at least $|x-r|$. This also works for $T=0$. Hence
+\[
+  0\le \min_{a'\in\partial D}(F(a')+|r-a'|)-F(r)
+       \le O(u(T_D+2)),
+\]
+using just the available bordering rails, also at the extreme
+gaps. The integral deficit is monotone on either flank of the
+smaller cone by Lipschitz continuity. Thus the number of unit-slope
+pieces and singleton exceptions over the whole window is
+$\softO(1+w+hu)$.
+
+\paragraph{Larger densities.}
+Above $u_0$ the lower cutoff of one in the history estimates
+costs only a constant factor. Use \cref{hist:no-success} in its
+low range, including the true first shape. If a guide is available
+and $u>R/p$, use \cref{rej:high} at protected nondense cuts.
+Here $k/p=hR/p$, and the incident charges are $O(R)$.
+The text guide on the physical window is obtained by composing
+the primary guide with the repeated whole-turn guide, restricting
+in guide order at the actual endpoints. A fixed number of copies
+covers the halo. With no guide the low range extends to the dense
+cutoff. Round a cutoff down dyadically if needed, changing these
+prices only by constant factors.
+
+Use dense reads beyond the cutoffs of \cref{hist:dense}, namely
+$R/(16A(J+1))$ when all tests fail and $R$ after a failed compact
+search. Also use them at both neighbors of the real ends.
+For each exceptional pattern seam increase $\alpha_i$ by $R$
+for pricing only, so a dense read is affordable there too.
+These extra charges total $O(p^2R)=O(k)$. Hence the price at any
+ordinary internal cut, other than the separately paid end reads,
+is
+\begin{equation}\label{rej:price}
+                  \softO(1+w+h(\alpha_i+\gamma_j)).
+\end{equation}
+All these arguments refer to the same full history from the
+true input, even when earlier transfers used a different method.
+
+\paragraph{Choosing the splits.}
+Mark a tile on its own grid if its halo charge is positive.
+Set aside the two actual end comparisons. On each literal grid
+prepare the one-sided products for every power-of-two length and
+every feasible starting tile, using the pristine opposite word.
+Start from \cref{sec:dense} and double through the full $I$ by
+\cref{pre:product}. There are $\softO(1+m/k)$ starts and lengths
+together per grid, so this costs $\softO(m+k^2)$ including all
+edited base tiles. All products use pattern rows. Shifts in a
+residue preserve phases, and edits outside the halo only translate
+origins.
+
+Use a shifted dyadic partition of the pattern tiles. Cover the
+ordinary range by its maximal full nodes, with $O(\log m)$ roots.
+Split a nonsingleton node only if it contains a marked tile on
+each grid. Otherwise it uses one stored product, or is a joint
+leaf. Range counts implement the traversal with $\softO(k)$
+visits per translation, since split nodes are disjoint at one
+scale. Enter and leave roots densely. A one-sided product takes
+time nearly linear in its two descriptions. Replace each input
+run by its cheaper endpoint by source Lipschitz continuity, then
+use \cref{pre:monge} and batched bisection. Equal absolute change
+and interval length certify a unit slope, and every continuing
+interval contains a change of slope or a singleton. This argument
+also recovers low-density output from a higher-density input.
+
+For a split of size $d\ge2$ the midpoint $i$ has a marked tile within
+$d$ on each grid. At fixed $i$ and fixed marked text tile there
+are $O(d)$ possible shifts in the residue. Choose the pattern
+phase to minimize
+\[
+              \sum_{d\ge2\text{ dyadic}} d
+              \sum_{i\text{ a midpoint at size }d}\alpha_i ,
+\]
+using all possible pattern cuts, irrespective of which nodes split.
+Over the phases modulo a power of two covering the pattern grid
+the average is $\softO(k)$, since each scale selects one residue
+modulo $d$. Include that largest scale in the partition, with
+no larger nodes. Sorting the estimates by residue and summing
+one lookup per scale per phase takes $\softO(1+m/k)$ time.
+The total pattern estimate over actual splits is $\softO(k^2)$.
+For fixed text cut $j$, scale $d$ and marked pattern tile, only
+$O(1)$ midpoints are within $d$ of that tile. Each such $i$
+and $j$ determine the shift. Thus the text estimates too sum
+to $\softO(k^2)$. Each split list is used once on each side.
+The total from \eqref{rej:price}, including root and traversal
+overheads, is
+\[
+        \softO(kN(1+w)+k^2h)=\softO(k^3/R),
+\]
+since $w^2\le R^2\le h$.
+
+\paragraph{Joint leaves.}
+Use the larger density of the two ends of the tile. Distinguish
+tiles incident on their own grid to a dense estimate or a spoiled
+guard. Their $\softO(k/R)$ positions use \cref{sec:dense} against
+the opposite marked list. In the low range the history cover and
+rounded signed transfer of \cref{hist:rounded} give, for primary
+charges $a,c$ and separate incident maxima $\alpha,\gamma$,
+\[
+ \softO\big((1+\min(a,c))h\max(\alpha,\gamma)+(1+a)(1+c)R\big).
+\]
+Here $a,c\ge1$, so there is no fractional rounding loss. The first
+term is at most $\softO(h((1+c)\alpha+(1+a)\gamma))$.
+Every opposing pair occurs at most once per residue, and both
+charge sums and both density sums are $\softO(k)$. Thus this
+costs $\softO(k^2h)$ in all, in addition to the common preparation.
+In the high range one estimate exceeds $U=R/p$ up to a constant
+factor. There are $\softO(k/U)$ such positions on either grid,
+hence $\softO(k^2/U)$ high joints. Both entering and leaving
+descriptions have size $\softO(k/p)$, also if one end is in the
+low range. Both actual words have secondary guide costs $O(R)$.
+Apply \cref{rej:high} at cost $\softO(k/p)$, coalescing any low
+output into maximal runs, for another $\softO(k^2h)$.
+Dense separators between roots need only the separately charged
+extra reads. All ordinary windows retain the assigned witness, and
+all returned scores are exact for the product through these windows.
+
+\subsection{Clean Cuts for the Compact Case}
+
+We are left with the compact case. The last conclusion of
+\cref{hist:compact} gives
+\begin{equation}\label{rej:pitch}
+                 wp=\softO(R).
+\end{equation}
+Use the original whole-turn guide of cost $O(L)$ with this same
+period for all numerical comparisons. In particular we need no
+separate guide on a single copy of $Q$.
+
+\paragraph{Schedule.}
+Fix a sufficiently small constant $\varepsilon>0$ and put
+$\rho=\varepsilon L/(RJ)$. On the extended aligned grids of a
+translation count the primary marks on both axes with their
+closed halos. Include marks of the actual text beyond the nominal
+pattern interval and add bonuses of a sufficiently large constant
+times $K$ at both pattern ends. Use the original length-$\tau$
+cells also at a truncated or merged end. Cells outside the
+reference domains carry no additional mass. The total is $O(k)$.
+For every dyadic length $l$ through the next power of two covering
+the span, partition the grid into $l$-cell blocks. If a block has
+mass greater than $\rho l/128$, forbid the cuts of that block and
+both adjacent blocks, including the boundaries.
+
+Every interval of $d\ge1$ tiles touching a nonforbidden cut has
+mass at most $\rho d/16$. Take the dyadic ceiling of $d$ and
+use the at most two blocks met, trimming the zero exterior if
+necessary. Thus for each radius $v\ge0$ the two references about
+the cut and its nominal translate each contain at most
+\begin{equation}\label{rej:density}
+                          \rho(1+v/\tau)
+\end{equation}
+marks within that radius. In particular both are clean through
+distance $\tau$. The bonuses put the cut farther than
+$q(K+1)+2\tau$ from both pattern ends, since the allowance at that
+distance is $O(\rho K)$. At any scale there are $O(k)$ heavy blocks
+of total length $O(k/\rho)$. Grouping the nonzero cells by block
+and merging intervals takes $\softO(k)$ per shift and leaves
+$\softO(k)$ forbidden runs of total length $\softO(kR/L)$.
+
+Use actual comparisons across the forbidden runs, including their
+incident turns up to the nearest permitted cuts, or the real ends
+if necessary. Every remaining stretch is pristine on both axes,
+since the length-one test excludes the ends of every marked
+tile. Select just the permitted boundaries of the actual chains.
+The selected cuts have \eqref{rej:density}. Other ordinary cuts,
+also those inside a pristine product, keep all of $I$.
+
+\paragraph{Duration of a rail change.}
+Follow an assigned optimum of cost at most $k$. A contact has
+reference offset $s+r$ on a rail $r\in q\mathbb Z$. Fix a portion
+between consecutive contacts on distinct rails. Let $\ell$ be
+its actual cost and $d$ the primary edits passed. The two
+references start in phase and have lengths differing by $q$.
+Composing the guides with their common prefix and correcting
+the length gives
+\[
+ q-d\le\ell\le q+d .
+\]
+The lower bound follows from projection and the upper bound
+from unrestricted optimality. Orient the change of offset positively.
+The projected cost is at most $q+2d$, so the sum of cost minus
+oriented displacement is at most $2d$ on the whole portion.
+In particular its backward displacement is at most $d$.
+
+Split at the ordinary turn boundaries of the first reference.
+Assign steps along a boundary consistently to one side.
+Ignore both incomplete ends and the first and last complete turns
+in this count. All remaining endpoints lie strictly between the
+rails. These turns compare the pristine references, since we
+are counting steps on the projection. Their first phase is
+fixed and the shift and both rails are multiples of $q$.
+At most $2d$ turns have positive excess, and a zero-cost turn
+is impossible off the rails. The single-gap displacement count
+therefore bounds the number of turns, including the omitted
+ones, by $O(Jq/L+d)$. The second reference advances by at most
+$q$ more than the first.
+
+\paragraph{Choosing gaps.}
+At a selected cut of reference position $t$ let $F_t$ denote
+the raw score from the permitted free sources through all earlier
+selected sets, before restricting the current cut. For analysis
+omit all the other windows. Retain every inner rail
+$r\in[-8K,8K]\cap q\mathbb Z$. Following it from the real free
+row costs at most $E_0$ and respects all earlier selected sets.
+The physical source reached there is within $|r|+E_0\le9K$
+of the initial center by drift, so it is allowed. A shortest prefix
+to this rail already fits every omitted window. Its physical
+diagonal changes by at most $E_0$ and the nominal diagonal drifts
+by at most $E_0$, giving radius at most $8K+2E_0\le10K$.
+Thus the numerical rail scores equal $F_t$.
+Keep the entire gap of consecutive inner rails $a,b'$ if
+\begin{equation}\label{rej:test}
+                    |F_t(a)-F_t(b')|\ge q-q/(8R).
+\end{equation}
+Drop the two tails outside the inner rails.
+
+To see that an assigned winner survives, suppose its crossings at
+earlier selected rows have been retained. It has a contact on each
+side of this cut by the end distances and \cref{cube:contacts}.
+A contact on the cut is retained. Otherwise use the consecutive
+contacts enclosing its crossing, on rails $a,b'$ in path order.
+Both are inner by the $5K$ displacement bound. Use $\ell,d$ as
+above. If $a=b'$, same-rail replacement gives $\ell\le d$.
+Both advances are then at most $q(2d+1)$ by the contact bound.
+By \eqref{rej:density} at radius $q(2d+1)+5K$, this forces
+$d=0$, since $q\le k$, $\tau=\Theta(k)$ and $\varepsilon$ is
+small. Then $\ell=0$ too, excluding an off-phase vertex.
+For different rails the duration estimate puts both reference
+pieces within radii $O(\tau(Jq/L+d+1)+K)$ of the nominal sites.
+Consequently
+\[
+         d\le O(\rho(Jq/L+d+1))=O(\varepsilon q/R+\varepsilon d).
+\]
+Choose $\varepsilon$ so that $3d\le q/(8R)$ after absorption.
+
+If $P$ is the prefix cost at the first contact, follow $a$ from
+there to the cut to obtain $F_t(a)\le P+d$. This crosses any
+intervening selected cuts on a retained rail. Conversely follow
+$b'$ from its minimum at the cut to the second contact and append
+the winning suffix, giving $F_t(b')+d\ge P+\ell$. Each extension
+is ordered on its own rail. A text overhang past the opposite
+contact is of length at most $q$ next to the cut, in the clean
+neighborhood, so it adds no edits. The second comparison only
+needs unrestricted optimality at the real terminal. It follows
+that $F_t(b')-F_t(a)\ge q-3d$. This opens the gap containing the
+crossing and proves retention inductively.
+
+\subsection{How Many Gaps Can Be Steep at Once?}
+
+Let $z_s$ be the maximum number of gaps passing \eqref{rej:test}
+at any selected cut for shift $s$, zero when there is no such
+cut. We show
+\begin{equation}\label{rej:variation}
+                        \sum_s z_s=\softO(kw).
+\end{equation}
+We track running maxima of the savings over a rail route.
+Approaching a higher value on a neighboring rail does not increase
+total variation. Only the excess beyond it needs a charge.
+
+\paragraph{Free sources.}
+Write $A(i),B(j)$ for the primary edit counts up to guide indices
+$i,j$. Let $c_s$ be the least $B$ among all lifts of allowed
+free sites. At any such lift $0\le B-c_s\le\Delta_s$, where
+$\Delta_s$ counts text marks within $12K$ of $s$. Indeed even
+an alternative lift lies within $11K$. Pitch gives
+$\sum_s\Delta_s=O(k)$. Shifts with $\Delta_s>q/16$ contribute
+$O(w^2)$ to \eqref{rej:variation} by the trivial $O(w)$ bound
+per shift.
+
+At a contact of a lifted prefix define its profit to be
+$A(i)+B(j)-c_s$ minus the physical prefix cost. It cannot
+decrease on following a rail. Between contacts its increase
+for guide counts $f,g$ and physical cost $\ell$ is $f+g-\ell$,
+at most $2\min(f,g)$ by the two replacements in \cref{cube:contacts}.
+Before the first contact the pattern replacement still gives
+$f\le\ell+g$ by freedom of the initial phase. For the other
+replacement adjust the image of the preceding text prefix
+to end at the initial pattern phase. Append or remove at most
+$\lfloor q/2\rfloor$ reference letters at that end, choosing
+a nearest phase. The preceding image has sufficient length by
+the crop margin and removal costs at most the length removed
+by the triangle inequality. Use the comparison and pattern
+guide up to the contact, translating the remaining text guide
+by whole periods. Minimality gives
+$g\le\ell+f+\lfloor q/2\rfloor$. Thus profit at the first
+contact exceeds the common floor
+$H_s=\Delta_s+\lfloor q/2\rfloor$ by at most $2\min(f,g)$.
+Any strict excess requires $\ell<f+g$.
+
+\paragraph{Running maxima.}
+For the analysis use rails $|r|\le50K$ and genuine prefixes
+through the selected sets with all contacts in this range.
+Omit ordinary windows as before. On each selected row use an
+incoming and an outgoing copy with horizontal moves on each.
+Only retained sites permit the zero-cost transition between
+copies. Process contact states in lexicographic order of the
+pattern guide index, then the copy number and then the text
+guide index. Each step of a lifted prefix advances some index
+or the copy number. Allow all synchronizations as in
+\cref{cube:contacts}, keeping reference-only steps separate.
+At each contact state raise the running maximum $M_r$ on its
+rail, initially $H_s$, to the best profit there if larger.
+
+Immediately after the incoming copy at a selected cut,
+for each inner rail
+\[
+          M_r=\max\{H_s,A(i_t)+B(j_t)-c_s-F_t(r)\},
+\]
+where $i_t,j_t$ are the nominal cut indices. The text count is
+constant throughout this clean window. A shortest prefix to an
+inner rail costs at most $E_0$ and has projected drift at most
+$2E_0$, so all its contacts are represented. Conversely any
+earlier contact on the same rail can follow the guides up to this
+cut without losing profit. Its indices precede the current ones
+by equality of the offset and cleanliness at the cut. At earlier
+selected rows the rail itself is retained. This comparison does
+not require two earlier dirty contacts to be ordered on both
+guides. The unfloored expression is nonnegative by following the
+rail from the free row. On the remaining shifts $H_s\le9q/16$,
+so flooring a difference of at least $7q/8$ leaves at least
+$q/4$. Each opened gap therefore contributes at least $q/4$ to
+the variation $\sum_r|M_{r+q}-M_r|$ within the analysis range.
+
+\paragraph{Charging increases.}
+When $M_r$ rises from $m_0$ to $v$, take an attaining prefix.
+If its previous contact is on rail $a\in\{r-q,r,r+q\}$, let
+$U$ be the current $M_a$ just before the rise. Otherwise use an
+initial tag and $U=H_s$. Put $\delta=(v-\max(m_0,U))_+$.
+Variation rises by at most $2\delta$. For a neighboring predecessor
+the approach to $U$ reduces the difference on that edge by the
+amount raised, paying for the other edge, if present. For the
+same rail or an initial tag the whole rise is charged.
+
+A positive $\delta$ requires $\ell<f+g$ on the last piece,
+with $f,g>0$, and $\delta\le2\min(f,g)$ by the profit bounds.
+Distribute it equally to the $fg$ opposing pairs of guide edits
+passed on that piece. Fix such a pair and dyadic ranges
+$F\le f<2F$, $G\le g<2G$.
+
+First fix also the shift, destination rail and predecessor rail
+or initial tag. In the predecessor case let $U_*$ be the maximum
+on the predecessor rail just after processing all states through
+the pattern index at the tail of the fixed pattern edit.
+Every contributing previous contact has then been seen and
+every contributing destination comes strictly later, even for
+zero reference advance. Thus $U\ge U_*$ and
+$v\le U_*+4\min(F,G)$ for each rise under consideration.
+For an initial tag use $U_*=H_s$ with the same conclusion.
+The paid intervals $(\max(m_0,U),v]$ are disjoint parts of
+successive rises of the destination maximum. The fixed pair
+receives in total at most $4\min(F,G)/(FG)=4/\max(F,G)$.
+
+For reference tails $x_*,y_*$ of the fixed edits the contact-free
+advance bound now gives
+\[
+               |s+r-(y_*-x_*)|=O(q\max(F,G)).
+\]
+Indeed both edits occur after the predecessor or free source
+and through the destination, and $\ell<f+g$. There are
+$O(\max(F,G))$ possible multiples $s+r$ of $q$. Each permits
+$O(1)$ shifts by $|r|\le50K$ and $b\ge k$, with only the four
+predecessor choices. This pays a constant per pair per dyadic
+choice. Thus the sum of all positive variation increments over
+all shifts is $\softO(k^2)$. Each variation starts at zero.
+Dividing by $q/4$ bounds even the sum of the separate maxima
+as in \eqref{rej:variation}. The density used to select the
+cuts enters this proof only through cleanliness, retention of
+every inner rail and the threshold $7q/8$.
+
+\subsection{Numerical Transfers Between Selected Cuts}
+
+Cache every length of a pristine run by extending one copy of
+$M$ at a time through the full list $I$ using \cref{pre:product}.
+There are $O(1+m/k)$ possible lengths. Lifts outside a pristine
+stretch only translate the origins. Thus $\softO(m+k^2)$
+preparation suffices, including $M$. Use \cref{pre:monge} to
+apply the cached product to explicit records at any requested
+probes.
+
+For an actual chain take the full rectangle of each turn and the
+hull of its two physical text windows. For primary charges $a_i,c_i$
+with the closed halos, the two guides to the same secondary
+repetition have costs $O(L+a_i),O(L+c_i)$. Indeed restrict the
+repeated template to the lifted endpoints and compose with the
+primary guides. The reference span includes only a constant number
+of turns. Splitting at guide edits and intersecting the intervening
+exact runs constructs the lists within these bounds up to logarithms.
+Cut both text window ends before the pure subdivisions, using the
+identical subdivision of a shared window on its two occurrences.
+At spoiled pattern seams restart with all $O(k)$ exact values,
+costing $\softO(kNp^2)$ in total. Keep the two end comparisons
+separate. At every other intermediate seam the phase-zero guards
+permit the chain of \cref{cube:short-batch}. It carries the
+whole window, with explicit partial brackets and live samples,
+and uses the endpoint cones outside. No other reads are needed
+there.
+
+At the entrance of either type of transfer retain just the cheaper
+endpoint of each unit-slope run and the singleton sites. Source
+Lipschitz continuity makes the minimum exact. Extending only
+these weights by cones creates no new free source in a discarded
+gap. At the selected output first request all inner rails. For a
+gap passing \eqref{rej:test} write $F$ for the computed full-window
+product profile before the new restriction, including any earlier
+restrictions and hidden windows. It is integral and $1$-Lipschitz.
+It agrees with $F_t$ on the rails. With $\sigma$ the sign of the
+endpoint increase,
+\[
+ \sum_{j=a}^{a+q-1}(1-\sigma(F(j+1)-F(j)))
+       =q-|F(a+q)-F(a)|\le q/(8R).
+\]
+Every edge differing from slope $\sigma$ costs at least one.
+Batched bisection recovers these gaps in
+$\softO(w+z_s q/R)$ probes and records per selected cut. Replay
+the transfer from its explicit entrance once per depth for all
+gaps together, rebuilding the live envelopes. This charges all
+repeated work, including the input, only logarithmically often.
+Over $\softO(k)$ selected cuts per shift \eqref{rej:variation}
+bounds the lists by
+\[
+           \softO(kNw+k(q/R)kw)=\softO(k^2w^2+k^3/R).
+\]
+
+There are $\softO(k^2wR/L)$ actual turns across shifts,
+$\sum_i(a_i+c_i)=O(kN)$ and $\sum_i a_ic_i=O(k^2)$.
+The last count holds because a fixed pattern mark meets only
+constantly many turns, and each opposing text mark then fixes
+the shift to within $O(k)$ by the closed halos and $\tau=\Theta(k)$.
+The pitch is at least $k$. The remaining cost of
+\cref{cube:short-batch} is therefore
+\[
+\begin{aligned}
+ &\softO\left(\sum_i \big(p(L+a_i)(L+c_i)+p^2(2L+a_i+c_i)\big)\right)\\
+ &\quad\subseteq
+ \softO\big(k^2 wR\,p(L+p)+k^2w(pL+p^2)+pk^2\big)
+ \subseteq \softO(k^2 R^3)
+\end{aligned}
+\]
+by \eqref{rej:pitch} and $L,p\le R$. This and the dense restarts
+fit $\softO(k^3/R)$ by $k\ge CR^4$. No per-shift scan of the
+unmarked stretches is needed.
+
+In both cases each reported value comes from an allowed real source
+through the specified lists. Ordered exterior columns and augmented
+cancellation give a genuine alignment. Every assigned optimum
+through cost $k$ fits all full windows and survives the selected
+sets when used. Minimize at the prescribed real terminals and
+cap at $k+1$ only there. This proves \cref{cube:rejected}.

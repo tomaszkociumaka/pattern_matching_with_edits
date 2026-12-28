@@ -1,0 +1,83 @@
+\section{Ordered Convex Envelopes}\label{sec:envelopes}
+
+A sampled score vector on a long periodic interval need not be convex, but it is the pointwise minimum of an ordered list of convex rows whose breakpoints are monotone across the rows. This section recalls that representation, the ordered convex envelope of~\cite[Section~10]{KN26}. It supports convolution with a convex kernel, point queries, splits and joins, each in \(\softO(B)\) time for \(B\) slopes (\cref{lem:envelope}). The guarded short-period chains of \cref{cube:short-batch} use these envelopes to pass phase-zero samples from one slab to the next without listing every site.
+
+A sampled score vector on a long periodic interval can be far from
+convex. We represent it as a minimum of convex rows and convolve
+all rows by the same kernel at once.
+Fix an integer slope interval $\mathcal S=\fragmentcc{\alpha}{\beta}$
+and write $B=\beta-\alpha+1$. Every array has a finite integer domain.
+The slopes of an array are its successive differences. It is
+\emph{discrete convex} if those differences are nondecreasing. All
+values and slopes in this section are integers.
+
+For a convex row $f$ on $\fragmentcc{a}{b}$ with slopes in
+$\mathcal S$, define the intercept $I_f(s)$ and the breakpoint
+$p_f(s)$ by
+\begin{align*}
+ I_f(s)&=\min_{x\in\fragmentcc{a}{b}}(f(x)-sx)
+       &&\text{for }s\in\mathcal S,\\
+ p_f(s)&=I_f(s-1)-I_f(s)
+       &&\text{for }s\in\fragmentcc{\alpha+1}{\beta}.
+\end{align*}
+The first minimum is attained at the position just after all
+the differences strictly smaller than $s$. That position also
+minimizes the expression with slope $s-1$, by integrality.
+Thus $p_f(s)$ is $a$ plus the number of differences strictly
+smaller than $s$. These breakpoints are ordered in $s$. For
+$x\in\fragmentcc{a}{b}$,
+\begin{equation}
+ f(x)=\max_{s\in\mathcal S}(sx+I_f(s)).
+ \label{dur:row}
+\end{equation}
+At an internal position a slope between the adjacent differences
+gives equality. At an endpoint use the extreme slope on that
+side. The same formula extends the row by the rays of slopes
+$\alpha$ on the left and $\beta$ on the right.
+
+The representation exploits a second order, across the rows.
+That order allows point queries and avoids enumerating the
+slopes of each row during a bulk read.
+
+\begin{definition}[Ordered convex envelope; {\cite[Definition~10.1]{KN26}}]
+\label{dur:envelope}
+An ordered convex envelope on an interval is the pointwise minimum
+of an ordered list of convex rows on that interval with slopes in
+$\mathcal S$. For each $s\in\fragmentcc{\alpha+1}{\beta}$
+the breakpoints $p_{f_j}(s)$ are nondecreasing with the row
+index $j$. A row can carry a label.
+\end{definition}
+
+The largest maximizing slope in \cref{dur:row} is at least $s$
+exactly when $p_{f_j}(s)\le x$. At an integer $x$ before the
+right endpoint the largest maximizing slope equals the forward
+difference. Indeed all breakpoints are integral. Consequently
+the forward differences are nonincreasing down the rows. The
+matrix of values $f_j(x)$ is Monge in increasing row and
+column order, by summing these difference inequalities. The
+smallest minimizing row index is nondecreasing with $x$.
+
+\begin{lemma}[Envelope operations; {\cite[Lemma~10.2]{KN26}}]
+\label{lem:envelope}
+An ordered convex envelope supports point queries with a
+minimizing row, full convolution with a convex kernel having
+slopes in $\mathcal S$, translation of positions and values,
+reflection, clipping, splitting, and joining in $\softO(B)$
+time per operation. A join requires adjacent domains and that
+the joined array have slopes in $\mathcal S$. Reflection changes
+the slope interval to $\fragmentcc{-\beta}{-\alpha}$. A single
+row entry is available in polylogarithmic time.
+
+A consecutive list of $l$ explicit samples of an array with
+slopes in $\mathcal S$ can be installed in $\softO(B+l)$ time.
+An affine interval can be installed in $\softO(B)$ time.
+A supplied ordered list of $l$ convex rows with polylogarithmic
+entry queries can be installed in $\softO(B+l)$ time as well.
+Bulk reading or replacing $l$ consecutive values takes
+$\softO(B+l)$ amortized time over a destructive sequence of
+operations. A bulk read may also return the label of an
+attaining row at each position. The representation can keep
+read-only versions for row retrieval.
+\end{lemma}
+
+The proof of \cref{lem:envelope} is in~\cite[Section~10.1]{KN26}.

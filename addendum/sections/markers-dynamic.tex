@@ -1,0 +1,266 @@
+\subsection{Dynamic Comparisons at Real Boundaries}
+
+We require one fixed word and one edited word, together with
+numerical distances at their real boundary windows. The
+argument uses the hierarchical alignment structures of
+Gorbachev and Kociumaka~\cite{GK25}. At unit cost a single
+maintained text prefix suffices for each moving gate.
+
+\begin{lemma}[Dynamic boundary windows]\label{lem:marker-dynamic}
+Fix an integer $B\ge1$ and a word $X$. Start with an
+arbitrary word $Y$ and make $D$ one-letter insertions,
+deletions or substitutions in $Y$. The initial words are supplied
+in the persistent representation below. All lengths and the
+number of operations are polynomial in the window length.
+Initially and after each update one can query
+\[
+ \min\{\ed(X,Y[i\mathinner{.\,.}j)),B+1\}
+ \quad
+ \bigl(0\le i\le\min(B,|Y|),\
+       \max(0,|Y|-B)\le j\le |Y|,\ i\le j\bigr).
+\]
+After shared deterministic string preprocessing,
+initialization and edits cost $\softO(B^2+BD)$ total.
+An entry query costs polylogarithmic time. In particular
+the full-word entry is available throughout.
+\end{lemma}
+
+\paragraph{Exact persistent strings.}
+Use the deterministic sequence structure of Mehlhorn, Sundar
+and Uhrig \cite[Table~1 and Lemmas~12--13]{MSU97}. It creates
+singletons, tests exact equality, and splits and concatenates
+strings while preserving their inputs. The lengths and the
+operation count here are polynomial in $m$, so every operation
+takes polylogarithmic time. Build the original pattern, comparable
+text and their reversals by concatenation in $\softO(m)$ time.
+Store lengths and keep the empty string separately. A balanced
+persistent tree of letters alongside each string supports letter
+access and the same splits and joins in logarithmic time.
+
+Two splits extract a fragment. A one-letter edit takes constantly
+many splits and joins. Mirror these operations on the reversals.
+Binary search with prefix equality gives exact longest common
+extension. These operations provide the reduced PILLAR interface
+of \cite{GK25}, so initializing a comparison on a long fragment
+requires no scan of its letters.
+
+\begin{proof}[Proof of \cref{lem:marker-dynamic}]
+Write $\operatorname{selfed}(X)$ for the minimum cost of an
+alignment of $X$ to itself using no main-diagonal character
+pair. The empty string has value zero and a one-letter
+string has value two. We use monotonicity on fragments,
+subadditivity under concatenation, and continuity of
+nonempty prefixes under one-letter extension
+(\cite[Lemma~6.2]{GK25}). Prefixes or suffixes maximal
+under a self-edit budget $L$ are found in $\softO(L^2)$
+time (\cite[Fact~6.4]{GK25}).
+
+\paragraph{Small self-edit distance.}
+First consider one phase of $O(B)$ updates when
+$\operatorname{selfed}(X)=O(B)$ and the initial full-word
+distance is $O(B)$. Suppose the required sources and
+targets are consecutive intervals $S,Q$ on the text
+axis, within $O(B)$ of $0$ and $|X|$, respectively.
+They may change after each edit. We maintain a matrix
+on these sites that agrees with all forward distances
+through cap $B+1$.
+
+Use the product tree of the small-self-edit construction
+in the proof of \cite[Lemma~8.5]{GK25}. Its threshold is
+$L=C_4 B$, with a large enough fixed constant to
+dominate the initial distance, the self-edit bound, the
+number of updates, and the prescribed windows. In the
+long-string case its fixed pattern pieces have length
+between $3L$ and $6L$, and an initial piece
+$[x_r,x_{r+1}]$ is compared with the text interval
+\[
+  [\max(0,x_r-3L),\ \min(|Y|,x_{r+1}+9L)].
+\]
+The text cuts are transported by the edits, keeping
+physical boundary cuts at the corresponding current
+boundary. Consecutive rectangles overlap on their
+shared pattern line. The construction shares equal
+subtrees and builds only $\softO(B)$ initial product
+tree records. Each edit affects constantly many leaves
+and $O(\log(2+m))$ ancestor records. We use the aggregate
+construction of the uncropped leaf hierarchies in
+\cite[Lemmas~7.1, 7.2 and the proof of Lemma~8.5]{GK25}.
+It costs $\softO(B^2)$ over all distinct initial leaves and
+$\softO(B)$ per edit. In particular we never initialize each
+distinct leaf separately in quadratic time. Store coordinates
+relative to each rectangle, so a translation of a later leaf
+requires no change. Our modification uses private copies of
+the two exterior occurrence paths in this shared tree.
+
+Replace the singleton first and last separators by
+$S$ and $Q$. An endpoint interval is contained in its
+respective outer rectangle when $C_4$ is sufficiently
+large. Indeed, cuts move by at most the number of
+edits, with clipping at the two real ends. More
+generally a forward path of cost at most $B$ from
+$(0,i)$ with $i\in S$ satisfies $|y-x|\le i+B$
+at every vertex $(x,y)$. This entire clipped corridor
+on each pattern piece fits in its rectangle by the
+two margins, and on a shared line it fits in both
+rectangles. Thus every such path splits across all
+the retained separators, including when a requested
+endpoint sits at an edge of its window.
+
+Inside this tree use the boundary convention of
+\cite[Lemma~5.2 and Observation~5.7]{GK25}, adding a reverse
+edge of weight two for every forward edge, including a diagonal.
+Only ordered forward distances pass to the caller, on which
+this convention agrees with \cref{pre:monge}.
+Order both row intervals by increasing text coordinate,
+reversing both native orders together. The resulting leaf
+matrices are Monge with bounded adjacent differences
+\cite[Fact~3.7 and Observation~5.7]{GK25}. Each product term embeds
+as a walk in the full augmented grid, so cannot
+underestimate a required forward distance. Every
+forward path of cost at most $B$ splits in the
+chosen rectangles, giving equality at all such entries.
+This proves capped correctness without capping matrices
+before composition. The augmented matrix also permits
+overlapping intervals, with only ordered endpoints
+queried.
+
+Represent each Monge matrix by its first row and column
+and the nonzero adjacent
+second differences. Every matrix has $O(B)$ rows and
+columns, and the first differences are bounded by two.
+Min-plus products preserve Monge and preserve the
+first-difference bound, the latter by evaluating at
+a common minimizing intermediate index. Summing the
+nonnegative integer second differences telescopes
+and bounds their number by $O(B)$. Contiguous
+submatrices and products take $\softO(B)$ time and
+entry access takes polylogarithmic time
+(\cite[Lemmas~4.4, 4.6, and~4.7]{GK25}).
+Widening the two outer separators changes only the
+two leaves and their ancestor paths, so the resulting
+cost is $\softO(B^2)$ to initialize and
+$\softO(B)$ per update. Updating the intervals alone
+costs the same. In the short-string case use the
+full dynamic augmented boundary matrix from
+\cite[Theorem~5.10]{GK25}, with both dimensions
+$O(B)$, and extract the requested submatrix. An empty
+word gives a one-dimensional insertion or deletion
+matrix. If an edited word becomes nonempty from
+empty, it has length one, so its hierarchical matrices
+against the other word can be built in
+$\softO(B)$ by composing one-character rectangles
+in a balanced tree. If $X$ is empty, the answer
+is simply $\min(B+1,j-i)$.
+
+\paragraph{Choosing an epoch.}
+Divide time into epochs of at most $B$ updates.
+At the start of each epoch run a fixed-end search
+at cap $4B$ using \cref{prelim:interval} with one start. If the full distance exceeds $4B$,
+it stays above $3B$ during the epoch. Every
+requested subcap substring path would extend to
+a full path by at most $2B$ insertions, so every
+answer is $B+1$ in this case. Otherwise maintain
+an optimal full-word guide with the dynamic scalar
+distance structure in \cite[Lemma~8.9]{GK25}.
+The full distance stays at most $K=5B$ in this
+epoch. Initialization and edits of the guide
+cost $\softO(B^2)$ and $\softO(B)$, respectively,
+and it is reported as $O(B)$ edits and exact runs.
+
+Let $u$ be the longest prefix length of $X$ with
+self-edit distance at most $8K$, and let $v$ be the
+first coordinate of the longest suffix with that
+bound. If $v-u\le K$, subadditivity, monotonicity
+and the bound $2(v-u)$ for the self-edit distance
+of a nonnegative-length middle fragment give
+$\operatorname{selfed}(X)\le18K$ (in the overlapping
+case the two end fragments alone bound it by
+$16K$). Use the small-self-edit construction directly
+with $S=[0,\min(B,|Y|)]$ and $Q=[\max(0,|Y|-B),|Y|]$.
+Its target interval is within $K+B$ of $|X|$ by
+the full distance. This settles the short-gap case.
+
+\paragraph{A long gap between the cuts.}
+If $v-u>K$, both cuts are interior, and the two
+outer fragments have self-edit distance exactly $8K$
+by maximality and continuity. In particular both
+have length at least $4K$ since deleting and reinserting a word
+costs twice its length. Hence $|Y|\ge |X|-K>u+4K$ and
+$|Y|>|X|-v+4K$ throughout this epoch.
+
+For two paths between consecutive common vertices
+with pattern span at least two, compose their two
+partial exact matchings through the common text
+interval. A self-pair would come from a shared
+exact edge whose two ends were common vertices.
+These cannot both be the two specified vertices
+when the pattern span is at least two. The resulting
+strictly ordered matching of equal characters has no
+self-pair. If the two path costs are $c_1,c_2$,
+at most $c_1+c_2$ positions on either copy of the
+pattern are unmatched. To count them, omit the letters not exactly
+matched by its path, then omit the exact images
+that the other path did not exactly match. Deleting
+and inserting the unmatched positions gives a
+self-alignment of cost at most $2(c_1+c_2)$.
+
+Fix any optimum from $X$ to $Y[i\mathinner{.\,.}j)$
+of cost at most $B$ and pad its ends by insertions
+to a full alignment of cost at most $3B\le K$.
+The genuine portion intersects the full guide, since
+otherwise the two successive contacts on the
+padding segments would span all of $X$, giving
+self-edit distance at most $4K$ by the preceding
+argument. The first genuine contact has pattern
+coordinate at most $u$. If it lay after $u$, the
+last contact of the preceding padding would start
+a detour with pattern projection a prefix containing
+$X[0\mathinner{.\,.}u)$ and self-edit distance at
+most $4K$, a contradiction. Reversing proves the
+last genuine contact has pattern coordinate at
+least $v$. Each of these applications has pattern
+span at least two.
+
+The two paths are shortest between those genuine
+contacts, so splice the guide between them. The
+result passes through the last guide vertex
+$(u,\alpha)$ on row $u$ and the first guide vertex
+$(v,\beta)$ on row $v$. It follows that the query
+through cap $B+1$ is the capped sum of the distance
+to $(u,\alpha)$ from the requested source, the
+guide cost between the gates, and the distance
+from $(v,\beta)$ to the requested target.
+Indeed $\alpha,|Y|-\beta\ge 3K$ by the guide cost, so
+both queried comparisons have ordered endpoints. Any subcap sum is
+attainable by concatenation. This proves both
+directions of the factorization.
+
+Maintain the left comparison on
+$X[0\mathinner{.\,.}u)$ and the text prefix of fixed length
+$u+K$, available throughout the epoch. The guide's terminal
+$\alpha$ always lies in $[u-K,u+K]$. The guide to $\alpha$ costs at
+most $K$, and padding to the end of the compared
+prefix adds at most $2K$. Thus the initialization
+distance is at most $3K$ and the small-self-edit
+structure applies, with sources within $B$ of
+zero and targets in $[u-K,u+K]$. Each text edit induces at most
+two edits in that prefix, including the letter
+that may enter or leave at its right edge.
+Thus the side structure sees at most $2B$ edits
+per epoch, allowed in the choice of $C_4$. Keep updating it and
+the full guide even after an individual query exceeds its cap.
+Use the same construction from the right by reversal, with text
+length $|X|-v+K$ for the pattern suffix beginning at $v$. Scan the guide breaks to obtain the two
+moving terminals and middle cost in $\softO(B)$
+time. Each side is read at the corresponding
+terminal in its single maintained structure.
+The reported scalar middle cost and one column
+on each side suffice for all queries.
+
+An epoch has $\softO(B^2)$ initialization
+cost and $\softO(B)$ cost per edit. There are
+at most $1+\lfloor D/B\rfloor$ epochs.
+All queries in each case use a constant number
+of matrix entries, so the claimed total and
+entry bounds follow.
+\end{proof}

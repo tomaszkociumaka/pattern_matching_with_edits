@@ -1,82 +1,269 @@
-Pattern matching with edits~\cite{Sel80} asks, given a pattern \(P\) of length \(m\), a text \(T\) of length
-\(n\ge m\) and a threshold \(k\), for the starting positions of the fragments of \(T\) at edit distance at most
-\(k\) from \(P\), where the edit distance counts unit-cost insertions, deletions and substitutions. The
-classical algorithm of Landau and Vishkin~\cite{LV89} runs in \(O(nk)\) time. For small thresholds, a line of
-work~\cite{CH02,CKW22} culminating in the algorithm of Kociumaka~\cite{K26} achieves time
-\(\softO(n+k^3\cdot n/m)\), which is faster than \(O(nk)\) for \(k\ll\sqrt m\).
-
-\paragraph{The companion paper.}
-In the companion paper~\cite{KN26}, we gave a deterministic algorithm running in time
-\(\softO(nk^{4/3}/m^{1/3})\) for \(m^{2/5}\le k\le m\)~\cite[Theorem~1.1]{KN26}. Under the four-list Orthogonal
-Vectors Hypothesis~\cite{Wil18}, no randomized algorithm decides whether a binary text of length \(n=2m\)
-contains a \(k\)-edit occurrence in time \(O(m^{b(\kappa)-\eps})\) for \(k=\Theta(m^\kappa)\) with rational
-\(3/8<\kappa<1\), where \(b(\kappa)=\min(8\kappa/3,(2+4\kappa)/3)\)~\cite[Theorem~1.3]{KN26}. For
-\(n=\Theta(m)\) and \(k=\Theta(m^\kappa)\), these results determine the exponent \((2+4\kappa)/3\) of \(m\) for
-rational \(1/2\le\kappa<1\). For \(1/3<\kappa<1/2\), the best upper bound was \(3\kappa\) for
-\(\kappa\le2/5\)~\cite{K26} and \((2+4\kappa)/3\) for \(\kappa\ge2/5\)~\cite{KN26}, while the lower bound is
-\(\max(1,8\kappa/3)\). The difference between the two is largest at \(\kappa=2/5\), where it is \(2/15\).
-
-\paragraph{Our result.}
-This addendum improves the upper bound between the cube root and the square root. As in the companion paper,
-the algorithm works on the word RAM with words of \(\Theta(\lg n)\) bits, and the letters of \(P\) and \(T\)
-are integers that fit in a machine word. For every starting position \(s\), it reports the capped score
-\[
-  \min\Bigl(k+1,\;\min_{e\in\fragmentcc{s}{n}}\ed\bigl(P,T\fragmentco{s}{e}\bigr)\Bigr),
-\]
-so the starts with score at most \(k\) are those of the \(k\)-edit occurrences.
-
-\begin{restatable}{theorem}{rsthmintermediate}\label{thm:intermediate}
-Let \(n\ge m\) and \(k^2\le m\le k^3\), and fix \(0<\eta\le1/10\). Put
-\[
-  c=10+\eta,\qquad R=\min\bigl(k^{1/c},(k^3/m)^{1/4}\bigr),\qquad D=(m/k)^{1/3}.
-\]
-The capped scores can be computed deterministically in time
-\[
-  \softO_\eta\Bigl(n+\frac nm\min\bigl(k^3/R,\;k^2D^2\bigr)\Bigr).
-\]
-\end{restatable}
-Here \(\softO\) and \(\softO_\eta\) suppress powers of \(\log(m+2)\), and in \(\softO_\eta\) the power and the
-constant factor may depend on \(\eta\).
-
-The term \(k^2D^2\) is the bound of the companion paper, and the term \(k^3/R\) is new. The constant \(\eta\)
-bounds the depth of a recursive subdivision in the new algorithm.
-
-\paragraph{Exponents.}
-For \(n=\Theta(m)\) and \(k=\Theta(m^\kappa)\) with \(1/3\le\kappa\le1/2\), \cref{thm:intermediate} gives the
-exponent
-\[
-  U_c(\kappa)=\min\Bigl(\max\Bigl(\frac{9\kappa+1}{4},\,\Bigl(3-\frac1c\Bigr)\kappa\Bigr),\,\frac{2+4\kappa}{3}\Bigr)
-\]
-of \(m\). The two terms of the maximum switch at \(a=c/(3c-4)\), and the minimum switches to the bound of the
-companion paper at \(b=2c/(5c-3)\); for \(10<c\le101/10\), we have \(1/3<3/8<a<2/5<b<1/2\). Hence
-\cref{thm:intermediate} improves upon~\cite{K26} for all \(1/3<\kappa\le2/5\) and upon the companion paper
-for \(2/5\le\kappa<b\). Compared with the lower bound \(\max(1,8\kappa/3)\), the difference increases to
-\(3/32\) at \(\kappa=3/8\), decreases up to \(a\), increases again up to \(b\), and then decreases to zero at
-\(\kappa=1/2\). At \(b\), it equals \(2(c-3)/(3(5c-3))\). For \(\eta=1/10\), this gives \(b=202/475\) and the
-largest difference \(142/1425<1/10\), compared with \(2/15\) before; as \(\eta\) tends to zero, the largest
-difference tends to \(14/141\), and its position tends to \(20/47\). \Cref{fig:addendum} shows these bounds.
+In pattern matching with edits, we are given a pattern \(P\) of length \(m\ge1\), a text \(T\) of length \(n\ge
+m\) and an integer threshold \(k\ge0\). The edit distance \(\ed(X,Y)\) is the minimum number of insertions,
+deletions and substitutions of single letters that transform \(X\) into \(Y\). A \emph{\(k\)-edit occurrence} of
+\(P\) in \(T\) is a fragment \(T\fragmentco{s}{e}\) with \(\ed(P,T\fragmentco{s}{e})\le k\), and \(\Occ_k(P,T)\)
+denotes the set of starting positions \(s\) of the \(k\)-edit occurrences. The \emph{reporting} version of the problem
+asks for this set. We compute more, namely the \emph{capped score}
+\(\min\bigl(k+1,\min_{e}\ed(P,T\fragmentco{s}{e})\bigr)\) of every starting position \(s\in\fragmentcc{0}{n}\), where
+\(e\) ranges over \(\fragmentcc{s}{n}\). This addendum to~\cite{KN26} improves the reporting algorithms for
+thresholds \(k\) between about \(m^{1/3}\) and \(m^{8/17}\).
 
 \input{figures/exponents}
 
-\paragraph{Technique.}
-As in the companion paper, the algorithm processes \(O(n/m)\) windows of length \(O(m)\), and in each window
-the structural dichotomy of Charalampopoulos, Kociumaka and Wellnitz~\cite{CKW20} either confines all starts
-with score at most \(k\) to \(O(k)\) bins of \(O(k)\) consecutive positions or yields a primitive word \(Q\)
-of length \(q\le m/(128k)\) and guides of cost \(O(k)\) from the pattern and from constantly many text crops
-to a repetition of \(Q\). The algorithm chooses one of two calculations from \(m\) and \(k\). Close to the
-square root, it runs the algorithm of the companion paper, which restricts which intermediate scores are
-computed. Close to the cube root, it compares many placements of the periodic word and charges the changes in
-the scores to the edits on either side. In the sparse case, one deterministic batch of scattered bins suffices,
-with weighted anchor choices and dense verification rows. In the periodic case, short periods are handled by
-a one-batch variant of the short-period transfer of the companion paper. For longer periods, a sparse set of
-compulsory contacts, places that every cheap alignment must meet, splits the comparisons between periodic
-translations; each piece either has a short description of its scores or reduces to weighted operations on
-rows, computed by recursive transfers on clipped rows, and the variation of one-sided scores bounds the size of
-the score profiles that are kept.
+We work on the word RAM with words of \(\Theta(\lg n)\) bits, where \(\lg x\coloneqq\log_2\max(2,x)\), and with integer
+letters that fit in a word. The notation \(\softO(\cdot)\) hides factors polylogarithmic in \(n\).
 
-\paragraph{Organization.}
-\Cref{sec:theorem} fixes the windows and the rule for combining local offers, \cref{sec:split} recalls the
-dichotomy, \cref{sec:batch} handles the sparse outcome and \cref{signed:section} the recursive transfers on
-clipped rows. \Cref{sec:cube} proves the bound near the cube root, \cref{sec:wide} the bound near the square
-root, and \cref{sec:curve} combines them. \Cref{sec:wide} rests on the main theorem of the companion
-paper~\cite[Theorem~1.1]{KN26}.
+\suppressfloats[t]% the table goes to the top of page 2
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Time & Exponent \(\gamma\) for \(k=\Theta(m^\kappa)\)\\
+\midrule
+Landau and Vishkin~\cite{LV89} & \(O(nk)\) & \(1+\kappa\)\\
+Kociumaka~\cite{K26} & \(\softO(n+k^3\cdot n/m)\) & \(\max(1,3\kappa)\)\\
+\cite[Theorem~1.1]{KN26}, \(k\ge m^{2/5}\) & \(\softO(nk^{4/3}/m^{1/3})\) & \((2+4\kappa)/3\)\\
+\Cref{thm:near-linear} & \(\softO(n+k^{11/4}\cdot n/m)\) & \(\max(1,11\kappa/4)\)\\
+\midrule
+\cite{KN26,Add26}, lower bound & under the \(4\)-OV Hypothesis & \(\max(1,8\kappa/3)\)\\
+\bottomrule
+\end{tabular}
+\caption{Bounds for reporting with \(k\le\sqrt m\). The running times are \((n/m)\cdot m^{\gamma}\) up to subpolynomial
+factors. The lower bound holds already for deciding whether a binary text contains an occurrence.}
+\label{tab:bounds}
+\end{table}
+
+\begin{restatable}{theorem}{rsthmnearlinear}\label{thm:near-linear}
+Given a pattern \(P\) of length \(m\), a text \(T\) of length \(n\ge m\) and a threshold \(k\ge0\),
+one can compute \(\Occ_k(P,T)\) and, for every \(s\in\Occ_k(P,T)\), the minimum edit distance
+between \(P\) and a fragment of \(T\) starting at \(s\), deterministically in time
+\[
+  \softO\bigl(n+(n/m)\cdot k^{11/4}\bigr).
+\]
+\end{restatable}
+
+In particular, the running time is \(\softO(n)\) for \(k\le m^{4/11}\), since \(k^{11/4}\le m\) in this range.
+Previously, near-linear time was known only for \(k\le m^{1/3}\)~\cite{K26}. Under the four-list Orthogonal Vectors
+(\(4\)-OV) Hypothesis, it is impossible for \(k=\Theta(m^\kappa)\) with \(3/8<\kappa<1\)~\cite{KN26,Add26}. For
+\(k\) between \(m^{4/11}\) and \(m^{3/8}\), it remains open whether a near-linear-time algorithm exists.
+
+\paragraph{Comparison with earlier bounds.}
+For \(k=\Theta(m^\kappa)\), all bounds in \Cref{tab:bounds} and \Cref{fig:exponents} have the form
+\((n/m)\cdot m^{\gamma}\) up to subpolynomial factors, where the exponent \(\gamma\) depends only on \(\kappa\). Our
+algorithm is the fastest for \(1/3<\kappa<8/17\), and the algorithm of~\cite{KN26} is the fastest for
+\(8/17<\kappa<1\). The conditional lower bound is due to~\cite[Theorem~1.3]{KN26}, and~\cite[Theorem~1.2]{Add26}
+extends it to texts of length \(n=\Theta(m^\nu)\) for every fixed \(\nu\ge1\). The largest gap between the upper and
+lower bounds on \(\gamma\) was \(2/15\approx0.133\), at \(\kappa=2/5\), and it is now \(2/51\approx0.039\), at
+\(\kappa=8/17\). The bounds meet at \(\kappa=1/2\), and those of~\cite{KN26} match for all
+\(1/2\le\kappa<1\). Hence, the exponent remains open only for \(4/11<\kappa<1/2\).
+
+\subsection{Technical Overview}\label{sec:overview}
+
+We describe the algorithm for one \emph{window}, that is, for a text of length \(O(m)\), in the main range
+\(k^2\le m\le k^3\) (\cref{sec:windows}). The target is \(\softO(m+k^{11/4})\) time. We ignore logarithmic factors in
+all parameters.
+
+\paragraph{Where the cubic bound comes from.}
+An alignment advances through the pattern and the text at the same time. Its \emph{offset} is the current position in
+the text minus the current position in the pattern. Every insertion or deletion changes the offset by one, so an
+alignment of cost at most \(k\) visits only offsets within \(k\) of its starting position. For a position in the
+pattern, the \emph{score} of an offset is the minimum cost of reaching it there. The method of Landau and Vishkin
+computes, for each offset and each cost up to \(k\), how far in the pattern an alignment can get, and it jumps over
+each run of matching letters in one step. For \(O(k)\) neighboring starting positions, there are \(O(k)\) offsets and
+\(O(k)\) costs, so the time is \(\softO(k^2)\).
+
+The local structure theorem of Charalampopoulos, Kociumaka and Wellnitz~\cite{CKW20}, in the form
+of~\cite[Lemma~4.11]{KN26}, leaves two cases.
+\begin{itemize}
+\item In the \emph{scattered} case, all starting positions with score at most \(k\) lie in \(O(k)\) \emph{bins}, which
+are intervals of width \(O(k)\). Verifying each bin separately takes \(\softO(k^3)\) time in total.
+\item In the \emph{periodic} case, the pattern and the relevant part of the window are both within \(O(k)\) edits of a
+common periodic string. There can be many more candidate positions, but the repetitive structure lets us restrict the
+work to \(O(k^2)\) places, as explained below. At each of them, we update \(O(k)\) scores, which again takes
+\(\softO(k^3)\) time in total.
+\end{itemize}
+In both cases, we save a factor \(R\approx k^{1/4}\) by sharing work: between bins in the first case, and between
+places in the second.
+
+\paragraph{Scattered bins.}
+Let \(g\approx k^{1/4}\). A filter spends \(\softO(k^2/g)\) time per bin. It either discards the bin or finds a rough
+alignment of the pattern to the text there, of cost \(O(kg)\) instead of \(k\) (\cref{outer:filter}). What we do next
+depends on how many distinct factors of each length \(\ell\le g\) the pattern has.
+
+\emph{Many distinct factors.} One edit affects at most \(\ell\) factors of length \(\ell\). Using the rough alignment,
+we find a set of \(\softO(kg\ell)\) distinct factors that contains all factors affected by an edit, in the pattern or
+in the text, in any optimal alignment of cost at most \(k\) for the bin. If the pattern has more distinct factors of
+some length \(\ell\), then one of them is never affected on either side. We call this factor a \emph{marker}. Every such
+alignment matches its occurrences in the pattern exactly to consecutive occurrences in the text, so only the gaps
+between them remain to be compared. A logarithmic number of markers suffices for all bins, and the bins with
+the same marker share these comparisons, which take \(\softO(m+k^2)\) time (\cref{sec:markers}).
+
+\emph{Few distinct factors.} If the pattern has only \(\softO(kg\ell)\) distinct factors of every length \(\ell\le g\),
+then \(\softO(kg)\) well-chosen factors of length \(\ell\) contain all its factors of length \(\ell/2\), because a
+typical factor of length \(\ell\) contains many of them. We can thus assemble the pattern from \(\softO(kg)\) distinct
+short words, building longer words from shorter ones. We compute the distances between all pairs of these
+words once, in \(\softO((kg)^2\cdot g)=\softO(k^2g^3)\) time, and all bins use the same tables. Together with
+the work of \(\softO(k^2/g)\) per bin, this gives \(\softO(k^3/g+k^2g^3)\) time (\cref{sec:rows,sec:anchors}).
+
+\paragraph{The periodic case: where the work is.}
+The common periodic string repeats a string \(Q\) of some length \(q\). If \(q\le k/R\), a direct
+calculation takes \(\softO(m+qk^2)\) time, which is within our bound, so let \(q>k/R\). We call an alignment of the
+pattern or the text with the periodic string its \emph{guide}. We cut the periodic string into \emph{tiles}, which are
+blocks of whole periods of length \(\Theta(\max(k,q))\), and the guides transfer these tiles to the pattern and the text.
+A \emph{translation} places the tiles of the pattern against tiles of the text (\cref{fig:tiles}), and every alignment
+of cost at most \(k\) stays close to one translation.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=8.2mm,y=1mm,font=\small]
+\foreach \c in {0,...,11} \draw[black!55] (\c,0) rectangle ++(1,5);
+\foreach \c in {2,3,8} {\fill[black!12] (\c,0) rectangle ++(1,5); \draw[black!55] (\c,0) rectangle ++(1,5);
+  \node at (\c+.5,2.5) {\(\times\)};}
+\node[anchor=east] at (-.2,2.5) {text};
+\foreach \s/\y/\u/\v/\w in {1/-9/2/6/2,2/-16/3/7/3,3/-23/4/8/8} {
+  \foreach \i in {0,...,7} \draw[black!55] (\i+\s,\y) rectangle ++(1,5);
+  \foreach \c in {\u,\v} {\fill[black!12] (\c,\y) rectangle ++(1,5); \draw[black!55] (\c,\y) rectangle ++(1,5);}
+  \fill[crecall!45] (\w,\y) rectangle ++(1,5); \draw[crecall!85!black,thick] (\w,\y) rectangle ++(1,5);
+  \foreach \c in {\u,\v} \node at (\c+.5,\y+2.5) {\(\times\)};
+  \node[anchor=east] at (-.2,\y+2.5) {pattern, translation \s};}
+\end{tikzpicture}
+\caption{The periodic case. Boxes are tiles, and crosses are edits of the guides. A tile without a cross is an exact
+copy of a block of the periodic string. The next translation shifts the pattern by one tile. Only the coloured tiles,
+where both strings have edits, need separate work in each translation.}
+\label{fig:tiles}
+\end{figure}
+
+If at most one of the two strings has edits in a tile, then the table of distances for crossing this tile does not
+depend on the translation, so we compute it once and reuse it for all incoming scores. The expensive tiles are those where both strings have edits. Each string has edits in
+\(O(k)\) tiles, and any two such tiles meet in \(O(1)\) translations, so there are \(O(k^2)\) meetings. Passing all
+\(O(k)\) scores through one meeting takes \(\softO(k)\) time, which gives the bound \(\softO(k^3)\).
+
+Between the meetings, few scores matter. The periodic string matches itself at every offset that is a multiple of
+\(q\), counted from the translation. In most translations, some optimal alignment visits only such offsets at the
+borders of tiles away from all edits (\cref{cube:contacts}), and there are only \(O(1+k/q)=O(R)\) of them. The
+exceptions are \(O(k^2/q)\) \emph{rejected} translations, in which too many edits are close to one another. We treat them separately
+(\cref{sec:rejected}). It remains to pass the scores through the meetings faster.
+
+\paragraph{A test on one tile.}
+We consider a tile without edits and define the \emph{cost of an offset} as the edit distance between the tile and
+the fragment of the periodic string shifted by this offset. Up to the edits of the guides, this is what an alignment
+pays for crossing one tile at this offset. The multiples of \(q\) cost nothing. For \(L=1,2,4,\dots,R\), we test
+whether more than about \(L\cdot k/R\) of the \(O(k)\) offsets have cost \(O(L)\).
+
+Suppose that the test fails for every \(L\). Then cheap offsets are rare, and an optimal alignment cannot stay long at
+expensive ones. The scores at the expensive offsets are therefore mostly determined by the cheap offsets nearby: the
+score increases by one with every step away from a cheap offset. Hence, the list of all \(O(k)\) scores splits into
+only \(\softO(u\cdot k/R)\) pieces of slope \(1\) or \(-1\), where \(u\ge1\) measures how dense the edits are nearby. We
+pass these pieces through a meeting instead of the individual scores. The densities sum up to \(\softO(k^2)\) over all
+meetings, so the total time is \(\softO(k^3/R)\) (\cref{sec:history}).
+
+\paragraph{A second period.}
+Suppose now that the test succeeds, and let \(L\) be the first successful value. Then the tile is similar to so many
+shifted copies of itself that it must have a much shorter approximate period: it is within \(O(L)\) edits of a power of
+a string \(Z\) of length \(p<R\) (\cref{cube:two}). We use this second period to share work between translations. We
+process \(R\) consecutive translations together, so that one string stays fixed and the other one moves by one tile at
+a time. The next translation then differs from the previous one only in the positions of a few edited blocks.
+
+To compare a piece \(U\) of the moving string with a piece \(W\) of the fixed string, we first use a simpler
+comparison, which goes through a power of \(Z\) and costs \(\min_{n}\bigl(\ed(U,Z^n)+\ed(Z^n,W)\bigr)\). It needs only
+one convex function of \(n\) for each piece, and these functions are easy to combine and update. For suitably cut
+pieces, it is exact if \(W\) has no edits with respect to \(Z\) (\cref{motion:collars}). Otherwise, it can be too expensive,
+because \(U\) and \(W\) may contain the same edits. We therefore also store the difference between the actual scores
+and the simpler ones, as a list of intervals of offsets on which it is constant (\cref{sec:packets,sec:motion}). Two
+ideas keep this list short:
+\begin{itemize}
+\item \emph{Two guide costs.} The difference changes only where edits of both pieces with respect to \(Z\) interact. We
+use two alignments of the tile with powers of \(Z\). For the moving string, we use one of cost \(O(R)\) whose edits lie
+in few short intervals, so that few blocks move. For the fixed string, we use one of cost only \(O(L)\). On average,
+one tile then creates \(\softO(RL)\) changes. Each of the \(O(k^2)\) meetings involves \(O(R)\) tiles, because we process \(R\)
+translations together, so there are \(\softO(k^2R^2L)\) changes in total.
+\item \emph{Restarts.} We carry each change forward only for a limited time. After every \(B\approx R/L\) groups of
+\(R\) tiles, we compute a new description of the actual scores and continue from it with an empty list. The tests
+below \(L\) failed, so by the argument above, such a description has only \(\softO(u\cdot k/L)\) pieces at
+density \(u\). There are \(\softO(k^2/B)\) restarts, and we place them where the edits are not too dense, so that their
+densities also sum up to \(\softO(k^2/B)\).
+\end{itemize}
+The changes cost \(\softO(B\cdot k^2R^2L)=\softO(k^2R^3)\) time, and the restarts cost
+\(\softO((k^2/B)\cdot(k/L))=\softO(k^3/R)\) time. For small \(L\), a restart is expensive but the changes are few, and
+the choice of \(B\) makes the two effects cancel. This describes the case \(L\ge p\). Otherwise, we take
+\(B\approx R/p\), and a restart costs about \(k/p\) on average, so the total is again \(\softO(k^3/R)\). If the alignment of cost \(O(R)\) with edits in few intervals does not exist, then the scores
+have short descriptions as in the case of failing tests (\cref{hist:compact}).
+
+\paragraph{Balancing.}
+The dominant costs have the same form in all cases, with \(g\approx R\). The costs per meeting and per restart are
+averages, and the last row is for \(L\ge p\):
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Case & Term \(k^3/R\) & Term \(k^2R^3\)\\
+\midrule
+Scattered, few distinct factors & \(k\) bins, \(k^2/g\) each & tables for \((kg)^2\) pairs of words, \(g\) each\\
+Periodic, all tests fail & \(k^2\) meetings, \(k/R\) each & --\\
+Periodic, second period & \(k^2/B\) restarts, \(k/L\) each & \(k^2R^2L\) changes, each carried for \(B\) steps\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two terms are equal for \(R=k^{1/4}\), where both are \(k^{11/4}\). The proofs need logarithmic factors of slack,
+so we take \(R=\Theta(k^{1/4}/\lg^4 k)\) (\cref{eq:scales}), which costs only polylogarithmic factors.
+
+\paragraph{The algorithm.}
+In summary, we proceed as follows for one window (\cref{fig:plan}).
+\begin{enumerate}
+\item Apply the local structure theorem (\cref{pre:structure}).
+\item In the scattered case, verify the \(O(k)\) bins with markers or with tables for short words (\cref{thm:markers}).
+\item In the periodic case, compute the guides. If \(q\le k/R\), a single application of \cref{cube:short-batch}
+suffices (\cref{sec:primary}).
+\item Otherwise, find the \(O(k^2/q)\) rejected translations (\cref{cube:contacts}) and handle them separately
+(\cref{sec:rejected}).
+\item For the remaining, \emph{regular} translations, run the test on one tile. Use short descriptions of the scores
+(\cref{sec:history}) or, if there is a suitable second period, carry score differences between restarts
+(\cref{sec:condensed,sec:packets,sec:motion}).
+\item At each starting position, take the minimum of \(k+1\) and all values computed there
+(\cref{sec:conclusion}).
+\end{enumerate}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,
+ tile/.style={draw=crecall!85!black,rounded corners=2pt,align=center,text width=38mm,minimum height=11mm,
+   inner sep=3pt},
+ arr/.style={-{Stealth[length=2mm]},draw=crecall!85!black,thick}]
+\node[tile] (s) at (0,0) {Candidate starts\\in one window};
+\node[tile] (a) at (-4.65,-1.7) {Scattered bins\\\cref{sec:markers}};
+\node[tile] (b) at (1.7,-1.7) {Periodic case\\\cref{sec:primary}};
+\node[tile] (c) at (-4.65,-3.45) {Rejected translations\\\cref{sec:rejected}};
+\node[tile] (d) at (0,-3.45) {Score histories\\\cref{sec:history}};
+\node[tile] (e) at (4.65,-3.45) {Compact template\\\cref{sec:packets,sec:motion}};
+\draw[arr] (s) -- (a);
+\draw[arr] (s) -- (b);
+\draw[arr] (b.south) -- ++(0,-.25) -| (c.north);
+\draw[arr] (b.south) -- ++(0,-.25) -| (d.north);
+\draw[arr] (b.south) -- ++(0,-.25) -| (e.north);
+\end{tikzpicture}
+\caption{The main calculations for one window. The bottom row applies to periods \(q>k/R\). Every translation is
+either rejected (\cref{cube:contacts}) or regular, and the last two boxes are the alternatives for the
+regular translations.}
+\label{fig:plan}
+\end{figure}
+
+\paragraph{What is borrowed and what is new.}
+Most tools of \cref{sec:tools,sec:envelopes,sec:periodic} come from the companion paper~\cite{KN26} and are
+restated without proofs. We prove the statements that we need in a stronger form, such as
+\cref{cube:short-batch}. The deterministic markers of \cref{sec:markers}, the test and the history calculation of \cref{sec:history}, the treatment of rejected translations in
+\cref{sec:rejected}, and the comparisons through powers in \cref{sec:condensed,sec:packets,sec:motion} are new.
+
+\subsection{How to Read This Paper}
+
+\Cref{sec:windows} fixes the windows, the scales and the notation. \Cref{sec:tools,sec:envelopes,sec:periodic}
+collect the tools for exact scores with arbitrary incoming weights; a reader familiar with~\cite{KN26} can
+skip them and return when a tool is used. \Cref{sec:rows,sec:anchors,sec:markers} treat scattered bins and, given
+these tools, form a self-contained path. \Cref{sec:primary,sec:catalogue,sec:joint} set up the periodic alternative, and
+\cref{sec:history} handles the regular translations without a short second period. \Cref{sec:rejected} treats the
+translations set aside by the contact test. \Cref{sec:condensed,sec:packets,sec:motion} contain the most technical
+part, the case of a short second period, and can be skipped on a first reading. \Cref{sec:conclusion} combines the
+calculations and proves \cref{thm:near-linear}.
+
+We use the notation of~\cite[Section~3]{KN26}. Statements of~\cite{KN26} are cited by their numbers and restated
+where we use them.

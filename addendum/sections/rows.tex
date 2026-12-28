@@ -1,0 +1,689 @@
+\section{Full Rows from Two Static Comparisons}\label{sec:rows}
+
+This section computes all capped terminal scores of \(N=O(k)\) bins on a diagonal interval \(I\) of width \(O(k)\). The input is two presentations of the pattern–text comparison as exact runs of a static word with \(O(k)\) explicit packets of length at most \(g\). Under the packet-incidence bound \eqref{eq:local-counts}, \cref{lem:rows} takes \(\softO(m+k^3/g+k^2g^3)\) time. The scores are kept in the coordinates \(F\mp v\), cut into cells of \(g\) levels on a tree of leaves. Each request inside one cell therefore needs only a raw distance below \(g\), with the canonical rectangles of \cref{batch:thin} and the transfers of \cref{batch:signed}. \Cref{sec:anchors} supplies the presentations, and \cref{int:static} reuses the checkpoint products of \cref{sec:presentations}.
+
+For a sparse list of bins we use a common grid in the two coordinates
+obtained by adding and subtracting the diagonal from a score.
+We keep crossing information on a tree of subintervals. A request
+inside a single cell then needs only a small raw distance, even
+when the incoming scores are large.
+
+\subsection{Canonical Subrectangles}
+
+We use \cref{pre:monge,pre:product} on matrices in the augmented
+distance convention. The short-side construction below allows us to
+cut a clean interval at arbitrary positions without preparing a new
+matrix for every cut.
+\begin{lemma}[Canonical rectangles]\label{batch:thin}
+Two words of lengths $O(k)$ can be stored in persistent balanced
+binary trees on their letters. For every pair of nodes, one per tree,
+the augmented boundary distances on their rectangle have
+polylogarithmic entry queries. Initialization takes $\softO(k^2)$
+time and each letter insertion, deletion or substitution takes
+$\softO(k)$ time.
+\end{lemma}
+
+\begin{proof}
+Store one record per node pair. For dimensions $a\ge b>0$ split the
+first node at its child boundary, say row $e$, and transpose if $a<b$.
+A pair of leaves needs constant time. A query within one half descends
+to that half, by the forward and Manhattan descriptions. Backward
+crossings use the Manhattan formula. For a forward crossing store
+the min-plus product $A\otimes B$ from the upper inputs to row $e$ and
+from there to the lower outputs. A shortest walk monotone in the row
+coordinate exists and crosses this row, so the product is exact.
+
+Index the common row by columns $0,\ldots,b$. Subtract $A(i,0)$
+from row $i$ and $B(b,j)$ from column $j$. For an input $(x,y)$ and
+output $(x',y')$ these constants are $e-x+y$ and $x'-e+b-y'$.
+The integer $A(i,b)-A(i,0)$ is monotone in $i$, belongs to $[-b,b]$
+and changes by at most two between neighbors. By Monge the difference
+of any two normalized rows is monotone along the row, starting at
+zero. Thus equal end differences give identical normalized rows.
+Keep one representative of each constant run, found by binary searches
+in the child oracles. Adjacent representative rows differ by at most
+two at every column. Use $B(0,j)-B(b,j)$ in the same way for columns.
+The reduced product therefore takes $\softO(b)$ time. An entry uses
+only its representative indices and the two subtracted constants.
+A query descends only to its first separating split.
+
+For a fixed node on one axis the smaller dimensions sum to $O(k)$
+per depth of the opposite tree. Building the records in order of
+increasing sum of subtree heights therefore takes $\softO(k^2)$.
+Persistent balancing creates only logarithmically many nodes per
+letter change. Pair each new node with all nodes of the other tree,
+sharing the old records by immutable node identifiers.
+\end{proof}
+
+A strip of width $O(w)$ keeps an interval of $O(w)$ diagonals.
+A dense transfer retains every score on its interfaces. A signed
+transfer uses the adjusted score obtained by subtracting $\sigma v$
+at diagonal $v$, for $\sigma\in\{-1,1\}$. With lower bound $a$ on
+the adjusted inputs and allowance $r\ge0$, it must retain winners
+through adjusted score $a+r$.
+
+\subsection{Passing Scores Through Packets}
+
+A \emph{presentation} describes an actual word by exact runs in
+a static word and intervening explicit portions of an alignment,
+called \emph{packets}. Each packet has at most $g$ alignment columns.
+A packet counts even if its projection on the actual word is a point.
+We use two presentations. In the first, the pattern image is compared
+with the actual text. In the second, the actual pattern is compared
+with the text image. A pattern packet and a text packet are
+\emph{opposing} in a strip if the strip, with its working margins,
+meets their product. We count incidences on closed intervals.
+
+For a clean pattern run we use canonical row intervals against the
+whole opposite root. For a long run we can also use products through
+checkpoint windows. We require each run to take only
+polylogarithmically many such factors. Each factor has a Monge
+matrix with polylogarithmic entry queries and unit adjacent differences.
+Its entries are upper bounds for the augmented distances and preserve
+the required forward paths between retained endpoints. For a short
+comparison either presentation supplies all pairs of canonical
+intervals as in \cref{batch:thin}. We give the construction for
+the bins below.
+
+\begin{lemma}[Transfers through packets]\label{batch:signed}
+Consider a strip of width $O(w)$ with $w\gtrsim g$, containing
+the required forward paths. Suppose the pattern has $V-1$ packets
+and there are $c$ opposing incidences. With the matrices just
+described a dense transfer takes $\softO(Vw+g^2c)$ time.
+A signed transfer with allowance $r$ takes
+$\softO(V(1+r)+g^2c)$ time besides reading the sources and
+answering the probes. All finite offers are feasible augmented
+estimates from the supplied sources. The signed transfer preserves
+the required forward paths of adjusted final score at most $a+r$
+when all source scores after adjustment are at least $a$.
+\end{lemma}
+
+\begin{proof}
+Use the two incoming sides of each rectangle to compute the
+minimum on its outgoing sides. Process rectangles in forward order.
+Split any required forward path at the boundaries it traverses.
+Retaining its scores there or improving them by other feasible
+walks suffices. For dense scores use the boundary searches directly.
+
+For the signed calculation clip at adjusted level $a+r+1$.
+All adjusted edges are nonnegative by displacement. A clipped
+entry can never give a strict improvement over the cap later,
+by \cref{lem:prefix}. Discard it before returning estimates.
+On a side, close the scores by unit cones. The adjusted scores
+are nonincreasing in the direction of increasing $\sigma v$.
+After restricting to the part of the side used in the next matrix,
+keep the first vertex of each constant run in this direction.
+It suffices since the move to any later vertex of the run has
+adjusted cost zero. At an output side binary search in parallel
+for the first vertex attaining at most each permitted adjusted level.
+At every search step use the sorted input representatives and
+the probes for that step in the boundary searches, minimizing over
+both inputs before testing a level. The unit differences of the
+matrix imply the same monotonicity on the output. For a side
+assembled from several outputs, take minima at common endpoints
+and close by unit cones again. This costs linear time up to logarithms
+in the descriptions and the number of levels. Indeed, each run
+contributes one cone and a point query uses prefix and suffix
+minima of its two affine branches. Thus a clean factor takes
+$\softO(1+r)$, with the retained horizontal interfaces in the strip.
+
+At a pattern packet of height $H\le g$, take a column interval of
+length $O(w)$ covering all strip positions throughout these rows.
+Its only external scores are on top. If the opposite interval is
+clean, use the canonical row cover of the literal packet against
+the whole root of the text image. Restrict queried endpoints to
+the translated interval. As with clean pattern factors, this
+costs $\softO(1+r)$ for signed scores. An entry using extra static
+columns is safe because the true augmented distance between the
+retained endpoints depends only on the letters between them.
+
+If the interval meets $c'>0$ text packets, split at their boundaries
+and cover each intervening clean interval by canonical columns.
+Process the intervals from left to right, passing the vertical sides
+densely. Within each clean interval use the canonical rows of the
+literal pattern packet from top to bottom. Two explicit packets
+take $O(g^2)$ time by the edit recurrence. Point projections still
+split the runs but need no letters. For dense scores the horizontal
+lengths sum to $O(w)$ before the logarithmic subdivisions.
+The additional work is $\softO(g^2c')$.
+
+For signed scores, let $U(y)$ be the raw top score at column $y$
+after closure and clipping across the entire packet. Write
+$F(y)=U(y)-\sigma v(y)$ with $v(y)$ the top diagonal. At any
+horizontal interface in the packet, the clipped raw score in
+column $y$ lies between $U(y)-H$ and $U(y)+H$. Indeed, deletion
+from the same top column gives the upper bound. A walk from top
+column $z$ pays at least $|z-y|-H$, giving the lower bound by
+the Lipschitz property of $U$. These bounds apply also to the
+ordered subrectangles. The vertical paths remain available, every
+left-side contribution descends from the packet top or a cap,
+and the cap at $y$ changes by at most $H$ between these rows.
+Closing any intervening side preserves the lower bound by the
+same walk argument. Thus adjusted scores differ from $F(y)$
+by at most $2H$. On a clean column interval $D'$ only
+\[
+  \max_{D'} F-\min_{D'} F+O(1+H)
+\]
+levels need be searched at each horizontal interface. The variations
+sum to at most $r+1$ by monotonicity. Restrict the input runs by a
+single sweep and include the dense vertical sides. This gives
+$\softO(1+r+g^2c')$ time through the packet. With no opposing
+packet the earlier clean case avoids the additive $H$.
+Summing gives the claimed costs.
+\end{proof}
+
+\subsection{Absolute Checkpoints}\label{sec:presentations}
+
+In each application a fixed static comparison consists of two words
+of length $O(m)$ and a diagonal. At every position along this diagonal
+suppose we have access to a pair of enlarged neighborhoods of length
+$O(k)$ with the records of \cref{batch:thin}. Here and below a fixed
+enlargement is chosen to include all the needed $O(k)$ drift, windows
+and displacement margins. We only need neighborhoods at pitch
+$\Theta(k)$, with the same enlargement.
+
+Put checkpoints on the first axis at pitch $\Theta(k)$. Retain on
+each the interval of radius $Ck$ about the diagonal, clipped to real
+columns. The matrix from one checkpoint to the next uses the
+canonical cover of the intervening row interval against the column
+root of one enclosing neighborhood. At internal joins use its entire
+column side and then restrict to the checkpoint windows. There are
+only logarithmically many canonical factors. Store products of these
+matrices in a balanced tree by \cref{pre:product}. Each checkpoint
+and each join costs $\softO(k)$, hence $\softO(m)$ in all.
+A clean run uses the products on its interior and canonical covers
+at its two ends. Keep these factors separate, with polylogarithmic
+entry queries even for an end that was not known at preparation time.
+At an internal end portion one may restrict a whole root side to
+any desired list of columns. For the other orientation interchange
+the axes.
+
+Every product entry is a cost of an augmented walk. For an exact run
+in the presentation, the comparison on the image word has identical
+distances between the actual queried endpoints, since only letters
+between them matter by \cref{pre:monge}. Thus the products are safe
+even if a static rectangle extends past the run. A forward witness
+of cost $O(k)$ stays within the retained windows by its displacement
+bound, given a sufficiently large $C$. It passes the checkpoints in
+order. We can further restrict the interfaces to any strip that
+contains the required witness. A whole product need not enforce
+that strip internally.
+
+\subsection{Scattered Origins and Their Physical Trees}
+\label{grid:matrices}
+
+\begin{lemma}[Full rows]\label{lem:rows}
+Suppose $N=O(k)$ origins have two presentations as above on each
+half of the pattern, with a constant number of static comparisons.
+Let $g=\Theta(k^{1/4})$. Each presentation has drift $O(k)$ and
+$O(k)$ packets of length at most $g$. Divide each half into elementary
+slabs of height $\Theta(k)$. Let $a_{s,i},b_{s,i}$ bound the packet
+counts on slab $i$ and its translate at origin $s$, enlarged by a
+sufficiently large fixed multiple of $k$ on both axes. Assume
+\begin{equation}\label{eq:local-counts}
+ \sum_{s,i}(a_{s,i}+b_{s,i})=O(k^2),\qquad
+ \sum_{s,i}a_{s,i}b_{s,i}=O(k^2).
+\end{equation}
+Use physical diagonals relative to $s$ and suppose all columns
+in $I=[-3k,4k]\cap\mathbb Z$ are real throughout. With zero sources
+on $[-k,2k]$, all terminal scores on $I$ capped at $k+1$ take
+$\softO(m+k^3/g+k^2g^3)$ time after preparing the presentations.
+\end{lemma}
+
+\begin{proof}
+Put $G=g$ and $K=k+1$ in this proof. Initialize $I$ by the minimum
+of $K$ and the unit cones of the sources. The two extremes are
+capped. Pass the whole vector at the midpoint. On each half split
+at the pattern packets. Each clean run gives polylogarithmically
+many leaves, one per canonical row factor or checkpoint product
+of the first presentation. For a positive-height pattern packet
+take the canonical row cover of its literal letters in the second
+presentation, one leaf per node. A point packet breaks the run
+without creating a row. Balance by leaf count. There are
+$L=\softO(k^2)$ leaves in total. Near slab $i$ a length-$O(k)$
+interval meets $\softO(1+a_{s,i})$ leaves, since between successive
+packets it meets at most one clean run. We first specify the list
+operations on this tree and then implement the two kinds of
+weighted searches they require.
+
+\paragraph{Adjusted coordinates.}
+Let \(F_i\) be the
+conceptual vector at a cut \(i\) after exact capped updates over
+all preceding leaves. The length bound and the unit-cone
+inequality give \(1\)-Lipschitz continuity and pointwise increase
+along the cuts. Indeed a source at $z$ pays at least $|v-z|$ to
+reach diagonal $v$, and horizontal moves give the cone bound. A candidate from a site \((v,w)\) with
+\(w\ge F_i(v)\) that hits an extreme of \(I\) has already
+paid at least \(K\), by the cone bound to that extreme.
+Thus a subcap winner for one update over a whole node stays
+inside \(I\) at all intermediate leaf cuts. For the converse,
+concatenate the leaf offers. For any ordered pair the exact
+augmented distance has a forward optimum, and an incomparable
+source can move on the top to the target column by input
+Lipschitz continuity and then delete the row word. Thus a
+complete update and the consecutive capped updates agree.
+Weighted sites above the exact input still give upper bounds.
+
+Use the coordinates
+\[
+  A_i(v)=F_i(v)-v,\qquad B_i(v)=F_i(v)+v.
+\]
+Partition a fixed integer range \([-Ck,Ck]\) covering both
+coordinates into cells of \(G\) consecutive levels.
+A mark is the last level of a cell other than the final one.
+For an \(A\)-mark \(L_0\) keep
+\[
+  \beta_i(L_0)=\min\{B_i(v): A_i(v)\le L_0\},
+\]
+and for a \(B\)-mark keep its reflection \(\alpha_i\).
+Use a sentinel above the range for an empty minimum.
+The cap is included in these tables. As \(v\) increases,
+\(A_i(v)\) is nonincreasing and \(B_i(v)\) nondecreasing.
+As the cut advances both coordinates are nondecreasing.
+Each frontier thus has total advance \(O(k)\). This includes the
+midpoint transition since both halves use the same physical
+diagonals. The extremes stay capped. The sum of advances over all marks
+is \(O(k^2/G)\) per origin, also when counted over disjoint
+tree intervals at a fixed depth.
+
+A site \((v,w)\) covers a true vertex if its two coordinates
+\(w-v,w+v\) are no larger than those of the vertex. Its unit
+cone then attains the true score, since the cone is a sound
+offer. To restore a site to \(B=b'\) in an \(A\)-cell
+\(\fragmentcc{a_0}{a_1}\), require its old \(B\le b'\).
+Set \(a\) to the least integer congruent to \(b'\) modulo two
+that is at least \(\max(A_{\rm old},a_0,b'-2\max I)\).
+Skip it if \(a>\min(a_1,b'-2\min I)\). The new site has
+diagonal \((b'-a)/2\) and weight \((a+b')/2\).
+Both coordinates increase weakly, so it remains sound.
+Every covered vertex of level \(b'\) in this cell satisfies
+the same bounds on \(a\), so the new site covers it. Omit
+sites of weight at least \(K\). Reflect the rule for an
+\(A\)-level.
+
+\paragraph{The local operation.}
+A local call has sites in one pair of cells and an interval
+\(J\) of requested \(B\)-levels in its \(B\)-cell, including
+the supplied levels. For \(b'\in J\) search only the diagonals
+\[
+   I\cap\{z:a_0\le b'-2z\le a_1\}.
+\]
+Test \(W(z)+z\le b'\), where \(W\) is the raw minimum from
+the given sites. At a success, displacement makes both
+coordinate increases nonnegative, and the cell test bounds
+each by \(G-1\). Their average is the raw cost. It is
+therefore enough to obtain feasible offers attaining all
+needed winners of raw cost below \(G\). On the search
+interval successes form a prefix by the unit-cone inequality.
+At each probe take the minimum over all eligible real crops
+before advancing the binary search. The prefix property is for
+the combined predicate on the entire search interval.
+Use parallel binary searches and store the rightmost success
+\(z\) with weight \(b'-z\) if it is subcap. This site covers
+every desired subcap arrival at that level in the cell.
+The predicate is raw. The global artificial cap plays no
+role in the success test. Reflection handles the other sign.
+
+\paragraph{Crossings and joins.}
+Along a path with exact prefix scores, each coordinate is
+nondecreasing by displacement. If its last \(A\)-crossing in
+\([i,j]\) is at \(L_0\), its arrival is in the cell immediately
+above \(L_0\), and its entire \(B\)-range is in
+\(\fragmentcc{\beta_i(L_0)}{\beta_j(L_0)}\).
+The input gives the lower bound. At the output each point
+with \(A\le L_0\) lies to the right of the arrival and has
+at least its \(B\). Store at most one crossing record per eligible level in this
+range, keeping the best restored \(A\). Use both orientations.
+The volume is bounded by the advances plus one per mark.
+The invariant concerns their union. Every strict arrival
+whose chosen optimal path crosses at least one mark is
+covered by one record in its actual final pair of cells.
+If the path crosses both signs, a record of either sign in
+that pair suffices.
+
+At a node join copy the right child's lists. If the path
+crosses either sign there, the induction hypothesis for
+that child supplies a covering record. Otherwise a crossing
+occurred in the left child. Pick a covering left record of
+either sign, which is already in the arrival's final pair
+of cells since the suffix has no crossing. Its cone realizes
+the needed entrance to the right child. Run the local
+operation through that child on the left records of the
+pair and sign, with the level interval enlarged to the
+parent frontier range intersected with this cell. The range
+contains both the inputs and the terminal level. Indeed for an
+\(A\)-key \(L_0\) the record has \(B\ge\beta_i(L_0)\), and a
+covered arrival with \(A>L_0\) has \(B\le\beta_j(L_0)\), even if
+the chosen path crossed only the other sign. Merge by
+key to preserve the union invariant. At the root also
+transfer the occupied pairs from the explicit initial row
+to account for paths with no crossing. These paths stay
+in one pair throughout. Recover the dense terminal vector
+by a single scan to take the lower envelope of the output
+cones and \(K\), after gathering sites.
+
+\paragraph{Full-width leaf updates.}
+At a leaf \([i,j]\) try lengths \(1,2,4,\ldots\) for the
+prefix starting at each unfinished mark's incoming frontier.
+Read the implicit inputs as described next. Use the union of
+the submitted sites in both signs and take their exact
+weighted minimum \(\bar W\) clipped at \(K\) by the leaf
+matrices. Each site dominates \(F_i\), and hence
+\(\bar W\ge F_j\). For each tested level \(b'\) find the
+rightmost \(z\) on the whole \(I\) with
+\(\bar W(z)+z\le b'\). By Lipschitz continuity it minimizes
+the other coordinate on the successful prefix. The first
+level satisfying the mark's bound on the other coordinate
+is the new frontier. A true capped point is reproduced
+exactly by clipping and soundness. A true subcap frontier
+point is reproduced when its entering level is in the
+requested prefix, since its \(B\) does not decrease and
+its entering \(A\) is at most the mark. Thus each final
+length is at most twice one plus the advance, including
+exhaustion. In the last batch for each \(A\)-mark \(L_0\),
+freeze its crossing list through \(\beta_j(L_0)\), omitting
+the empty sentinel. At each tested \(B=b'\) restore the
+rightmost success into the \(A\)-cell immediately above
+\(L_0\), even if the successful probe itself belongs to
+a different cell. Use the reflected rule for a \(B\)-mark.
+For a required last crossing of \(L_0\) the batch covers
+both the arrival level and its entering site. The rightmost
+success is at least as far right as the arrival and has
+no larger opposite coordinate. The restoration rule thus
+gives a subcap site covering that arrival in its own pair
+of cells.
+The full-width searches use the cap itself, including
+when the weighted site list is empty.
+
+\paragraph{Implicit reads.}
+A request at the split \(c\) of \([i_0,i_1]\) asks for a site
+covering every true subcap position at the specified
+level \(B=b'\). The rightmost such position suffices by
+monotonicity of \(A\). At a level with no true subcap
+position the read may return any sound site or no site.
+Requests are prefixes from frontiers at internal marks.
+Assign \(b'\) to the first mark \(M\) with
+\(\beta_c(M)\le b'\). Its assigned interval is
+\(\fragmentcc{\beta_c(M)}{\beta_c(M^-)-1}\), using
+the empty sentinel for the predecessor of the first mark.
+The rightmost occurrence of a realized strict level has
+its \(A\) in this mark's cell. The crossing list on
+\([i_0,c]\) is complete and gives candidates by a prefix
+minimum of \(A\) over \(B\) levels, including both signs.
+A no-crossing prefix starts in the same pair of cells
+with \(B\) between \(\beta_{i_0}(M)\) and \(b'\). Read
+these earlier sites, restore them in the appropriate
+cell pair and use the local transfer. The earlier cut
+is explicit or a split at smaller depth. Index the root
+input once by its rightmost realized levels.
+
+For a request of mark \(L_0\), send only the endpoint
+of the prefix starting at \(\beta_c(L_0)\).
+A level assigned to \(M\) lies in the possible range
+of that prefix exactly when \(L_0\ge M\).
+Thus the union within the assigned interval of \(M\)
+is its intersection with the prefix through the largest
+endpoint sent for any \(L_0\ge M\). One suffix-maximum
+scan over the marks merges these requests. Cache one
+prefix per assigned interval and skip empty intersections.
+If an endpoint \(x\) requires a rebuild, use
+\[
+  y=\min\left(\beta_c(M^-)-1,\,
+       x+\left\lfloor\frac{x+1-\beta_c(M)}{h_{\mathrm{tree}}}\right\rfloor\right)
+\]
+for the padded endpoint, where \(h_{\mathrm{tree}}\ge1\) is the
+physical-tree height, using one for a single leaf.
+Send just the endpoint \(y\) for mark \(M\) to \(i_0\),
+representing \(\fragmentcc{\beta_{i_0}(M)}{y}\).
+If the requested length was \(s=x+1-\beta_c(M)\),
+the next rebuild requires length larger than
+\((1+1/h_{\mathrm{tree}})s\), unless clipping to the end
+precludes another rebuild. Each mark thus has
+\(O(h_{\mathrm{tree}}\log k)\) builds.
+At a rebuild visit only \(B\)-cells meeting the assigned
+output prefix. Intersect the input prefix with each such cell
+and run one local operation on that intersection. Combine its output with
+the crossing-list candidate and restore the specified level.
+
+For the volume bound fix \(c\) and its predecessor \(i_0\).
+A request reaching \(c\) originates in the right subtree
+of this split. Indeed a forwarded request goes to the left
+endpoint of a node, and every node beginning at \(c\) is
+contained in that subtree. Trace a direct request of mark \(L_0\) in a leaf
+\([i,j]\subseteq[c,i_1]\) with start \(s_0=\beta_{i_0}(L_0)\).
+Its endpoint \(x\) satisfies
+\[
+ x+1-s_0\le 3(1+\beta_{i_1}(L_0)-s_0),
+\]
+since the leaf asks for at most twice one plus its
+frontier advance starting at \(\beta_i(L_0)\).
+Follow this request backwards towards \(c\), retaining
+its original mark. At a merge retain the original mark
+of the largest endpoint before clipping. An assigned mark
+\(M\) is at most \(L_0\), and the visit's frontier start
+is at least \(\beta_{i_0}(L_0)\) since all cuts on the chain down
+to \(c\) and its predecessor lie at or after \(i_0\).
+Thus each extension satisfies
+\(y+1-s_0\le(1+1/h_{\mathrm{tree}})(x+1-s_0)\) and the forwarded
+prefix starts at or above \(s_0\). There are at most
+\(h_{\mathrm{tree}}\) extensions, including the build at \(c\),
+with total factor less than three. The disjoint final cached
+prefixes at \(c\) are covered by the intervals starting at
+each \(s_0\) of length \(9(1+\beta_{i_1}(L_0)-s_0)\).
+Each rebuild reads only its output length plus at most
+\(\beta_c(M)-\beta_{i_0}(M)\) additional input levels.
+Consequently the read, site, and probe volume at \(c\)
+is bounded, up to logarithms, by the sum of mark advances
+over \([i_0,i_1]\) and one per mark. The nodes at a depth
+have disjoint interiors, so the advances telescope.
+The reflected read uses the same bound.
+
+\paragraph{Two bounds on repetition.}
+Process the leaves in order. Within a doubling trial send
+the requests backwards down the predecessor chain and
+rebuild in forward order. Complete newly closed nodes
+children first. Batch the probes of each parallel binary
+search by depth. The chains and tree heights are
+logarithmic. A left child can receive new weights until
+its right sibling finishes, so this comparison has at most
+\(\softO(1+\#\text{ sibling leaves})\) stages. A right child
+propagates left records at completion. A root has one
+terminal phase. There is no synchronization requirement
+between origins.
+
+For the other repetition bound, the \(B\)-level intervals
+assigned to ordered \(A\)-cells decrease. At propagation a
+record in \((L_0,M]\) has \(B\) between \(\beta(M)\) and
+\(\beta(L_0)\) at the input cut, by soundness and its key.
+Thus the occupied pairs have distinct index differences
+\(j_B-j_A\) in either sign. Only constantly many of their
+projections meet any \(O(G)\) interval. Rebuilds can request
+more levels within a pair but have the same spacing and
+only polylogarithmically many builds per mark. The explicit
+root has the spacing by monotonicity of its two coordinates.
+Therefore the total over all stages of calls that visit one
+physical \(O(G)\) window of a comparison is polylogarithmic,
+even if fresh weights arrive in many sibling stages.
+
+Including the explicit root scans, the combined grid volume
+on both halves is
+\[
+ \softO\bigl(Nk^2/G+Lk/G+Nk\bigr).
+\]
+Here the advances bound pays for crossing lists and implicit
+reads. The term \(Lk/G\) pays for scans of the marks per
+leaf trial and for one per mark on the tree nodes. This is $\softO(k^3/G)$ in total.
+
+\paragraph{Implementing the full-width searches.}
+On a clean leaf use \cref{pre:monge} on its static matrix, with
+one batch per search depth. The checkpoint products retain every
+ordered winner below $K$ by the choice of windows. For a packet
+leaf of height $u\le G$ split the opposite interval at its packets.
+Sweep the resulting columns in order. On a clean part use the canonical
+columns of the second presentation against the literal leaf, passing
+the left and right sides densely. A pair of packets uses the edit
+recurrence in $O(G^2)$ time. Query just the requested bottom sites.
+Point breaks split clean runs as before. In both cases also take
+the minimum with
+\[
+ u-z+\min_{(y,w):\, y>z}(w+y)
+\]
+for bottom \emph{column} $z$ and top columns $y$, by a suffix scan.
+This is the incomparable contribution by \cref{pre:monge}. Thus
+no incomparable source has to travel backwards through a cut.
+Each full-width search is exact up to $K$ on the submitted sites.
+There are polylogarithmically many batches per leaf. Beyond lists,
+a packet leaf near slab $i$ costs $\softO(G^2(1+b_{s,i}))$.
+Charge it to its original packet. By \eqref{eq:local-counts} all
+these costs sum to $\softO(k^2G^2)$.
+
+\paragraph{Local comparisons.}
+A local search needs winners only at raw cost below $G$.
+For a node of height $u\ge k$ use the whole text interval of length
+$u+O(k)$ containing the endpoints. For a shorter node group requests
+by the center of their projected source window, at pitch
+$\max(u,G)$ on the text axis. Enlarge each group by a fixed multiple
+of this pitch to contain the comparisons and displacement guards.
+Clip to the text. The windows are known from the cells and have
+width $O(G)$. Indexing the groups uses $O(1+k/G)$ entries per node.
+
+For a short group with no text packet, the text interval translates
+to one clean interval in the second presentation. Cover the literal
+pattern by canonical rows against the entire opposite root and
+restrict to the translated columns. Use the signed calculation
+of \cref{batch:signed} through the largest requested adjusted level,
+with the least level of $J$ as lower bound. Thus the extra cost is
+$\softO(1+|J|)$ per request, paid by the grid volume. For any
+incomparable sources include the preceding suffix scan.
+
+Let $l$ be the leaf count of the node and $V$ one plus the number
+of pattern packets in its interval. Over long nodes and short groups
+meeting a text packet we have
+\[
+                  \sum(l+V)=\softO(k^2).
+\]
+Indeed on long nodes sum at each depth, using disjoint interiors.
+Count a point interruption at both incident boundaries if needed.
+For short nodes starting in slab $i$ the sum of $l+V$ per depth
+before grouping is $\softO(1+a_{s,i})$ by the enlarged slab
+property. Each node has $O(b_{s,i})$ nonclean groups by bounded
+overlap. Apply \eqref{eq:local-counts}. A sibling has $O(l)$ leaves,
+so this pays also for the number of stages of new weights. For
+$u=O(G)$ a nonclean group can use the direct rectangle in $O(G^2)$
+time, with only polylogarithmically many visits by physical spacing.
+
+For all remaining comparisons $u$ exceeds a sufficiently large
+multiple of $G$. Within a request all pairs are ordered. Classify
+once by \cref{pre:structure} with threshold $G$, at cost
+$\softO(G^2)$ per comparison. Use the following implementations.
+
+\begin{itemize}
+\item In the sparse case round the $O(G)$ eligible intervals to
+a common pitch $G$ and deduplicate. Use dense strips of width
+$O(G)$ including displacement guards.
+\item In a periodic crop with local period $p>G^2$, the eligible
+residue interval gives $O(1+k/p)$ such strips, since the incoming
+window has length $O(k)$.
+\item For $p\le C_0G$, with $C_0$ a sufficiently large constant,
+group by stage, crop and sign. Color the requests so like colors
+are separated by more than $3G$ in diagonal, using the full
+projected source and destination intervals. Physical spacing gives
+polylogarithmically many colors. Restrict each list to real sites
+in the crop and subtract its least remaining weight, skipping
+empty lists. Its spread is at most $G$ by the two coordinate
+bounds. Apply \cref{cube:short-batch} to the union of each color.
+A required normalized cost is at most $2G$, and a source from
+another request cannot attain that value by displacement. Discard
+larger answers and restore the minimum. The extra cost is
+$\softO(G^3)$ per stage, paid by $l$.
+\item For $C_0G<p\le G^2$ we show below how to use $O(G^2)$
+dense strips and $\softO(G^3)$ setup per comparison besides
+lists and probes.
+\end{itemize}
+
+In a dense strip use \cref{batch:signed}. By the second repetition
+bound each strip receives only polylogarithmically many requests
+in all stages combined. Use an ordered index to visit just the
+relevant strips. Their base cost per comparison is at most
+\[
+   \softO\big((G^3+G+k/G)V\big).
+\]
+A pattern packet and any opposite packet meeting the strip are
+in corresponding enlarged elementary slabs. The text packet list
+is searched at the translated position of each pattern packet
+in each visited strip. At a fixed depth a positive packet meets
+only polylogarithmically many nodes since it has that many leaves.
+A point break meets at most two nodes. At each such node a pair
+of packets meets constantly many enlarged groups and strips per
+crop, by their widths and spacing. Thus the opposing fee is
+$\softO(G^2)$ per pair, or $\softO(k^2G^2)$ in total.
+
+\paragraph{Intermediate local periods.}
+In one crop of the last case let $E\le34G$ be the guide cost
+and $K'=G+E$. Take $C_0$ so $p>4K'$. Rotate the reference to
+start the pattern at zero, with reference length $D$.
+A required path of cost below $G$ projects through the two guides
+to a path of cost at most $K'$ between repetitions. Indeed,
+synchronize steps at each physical letter, taking outstanding
+reference-only steps separately. Each projected edit uses a
+physical or guide edit. Use fixed lifts at text endpoints and
+the true pattern guide ends. A run of $p$ matches forces equality
+of phases by primitivity. As $p\le u/(128G)$ and $D\ge u-8G$,
+we have $D>p(K'+1)$, so there is a vertex of offset $s\in p\mathbb Z$.
+Call this offset a rail. It is unique by displacement. The source
+and destination lifts are within $K'$ of $s$ and $s+D$, respectively.
+
+On each reference mark every guide edit at its tail with multiplicity.
+For each consecutive list of $a\ge1$ marks of span at most $8pa$
+take its hull enlarged by $8pa$ on each side. Include also a pattern
+reserve of length $p(K'+3)$ at each end. The unions have $O(G)$
+components and total length $O(pG)$. To see this, select disjoint
+enlarged hulls in decreasing length order. Their triples cover
+all hulls, and they use disjoint lists. Enumeration takes
+$\softO(G^2)$ time. Clip the pattern union to $[0,D]$.
+Use a dense strip for a rail at which opposite components intersect
+after translation, or $s$ or $s+D$ is within $2K'$ of a real crop
+boundary. Discard rails farther outside. Components of lengths
+$a,b$ meet at $O(1+(a+b)/p)$ translations, giving $O(G^2)$ strips
+in all. Their possible physical sources have width $O(G)$
+including drift, so the enlarged strips have bounded overlap.
+If the two end reserves belong to one component, $D=O(pG)$ and
+the entire comparable crop has $O(G)$ possible rails, all handled
+densely.
+
+For another rail consider an optimal path for a required pair.
+Between consecutive visits to the rail let $a$ be the larger number
+of guide edits passed on either side. The path costs at most $2a$
+by following the two guides via the rail. If it leaves the rail,
+$a\ge1$. Its projection has at most $4a$ edits and no off-phase
+matching run of length $p$, so both advances are at most $5pa$.
+The whole excursion thus lies strictly inside the enlarged hull
+on the more edited axis, with room for the displacement on the
+other axis. The first and last parts outside the rail have advances
+at most $p(K'+1)$ and fit in the end reserves, allowing the $K'$
+endpoint corrections. It follows that every interior component
+boundary must be visited on the rail, with clean fixed lifts.
+Between components use the zero-cost matches. In a component only
+one side has guide edits, including the end components where the
+opposite word is pure throughout the endpoint allowance.
+
+Precompute each component against its pure opposite, using the real
+pattern ends. At the ends compute the whole array over the $K'$
+allowance from the fixed inner cut, reversing the prefix comparison.
+The budget is $O(G)$ by the guides and the endpoint corrections.
+By \cref{prelim:interval} and the total length, these tables take
+$\softO(pG+G^3)$ time. They apply at every nonexceptional rail
+by translation through whole periods. Sum the interior text costs
+by prefix sums and the interior pattern costs once. Each source
+or probe identifies at most one rail. Within one request aggregate
+the minimum of weight plus prefix cost on each encountered rail
+and use the interior and suffix costs at its probes. This uses
+only the submitted lists. Each offer concatenates, and splitting
+a required optimum at the forced cuts attains its value.
+
+Minimize all contributions before each level test. This implements
+the local predicate even when different crops win at consecutive
+probes. Combining the grid volume, the sum of $l+V$, and both
+opposing fees gives the stated time. The root recovery and the
+midpoint transition give the exact capped vector on $I$.
+\end{proof}

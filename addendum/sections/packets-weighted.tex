@@ -1,0 +1,138 @@
+\subsection{Raw Boundary Scores and Restart Queries}
+\label{pack:block}
+
+This subsection combines the previous four. In each block it maintains \(\delta_i=F_i-g_i\) by constant runs, using \(\operatorname{TV}(\delta_{i+1})\le\operatorname{TV}(\delta_i)+J_i\). A block with \(s\) steps then costs \(\softO(1+\#\text{entering sites}+s+s\sum_iJ_i)\), which totals \(\softO(k^2R^3)\). It also provides the exact raw point oracle that \cref{motion:pricing} needs at a reset.
+
+In a block with \(s\) packet and link steps let \(F_i\) be the
+raw actual field on its \(i\)th complete physical list, \(g_i\)
+the virtual prefix field from the same restart, and
+\(\delta_i=F_i-g_i\). Initially \(\delta_0=0\). Maintain its
+constant-run decomposition. For each run \(I\) with value \(b_I\)
+use the row
+\[
+          W_I(y)=\min_{z\in I}\{g_i(z)+D_i(z,y)\}.
+\]
+It supports ordinary point queries and attaining physical sites
+by \cref{pack:owners}. Since the supports are disjoint and ordered
+these rows form a Monge family, including after adding \(b_I\).
+Build two envelopes on the same supports, one with the shifts and
+one without. The latter is exactly \(g_{i+1}\). The former gives
+the virtual action on \(F_i\). Ordered suffix splices find both
+envelopes in nearly linear time in the number of runs.
+
+For an actual link the shifted envelope is already \(F_{i+1}\).
+For \(p\geq\sqrt R\) use the whole-packet identities of
+\cref{motion:masks}. Read the input mask by the stored point values
+of \(F_i\), compute its restricted actual comparison at the
+output mask by \cref{motion:direct}, and insert the exact output
+values as unit cones. The identities apply on the complete list,
+using the bracket interpolation of \cref{motion:samples}.
+If the block input has just been capped by the two shifted unit
+cones of a diagonal cap, include every site of any entrance
+bracket containing either cap apex in its interior in the source mask. In every
+other omitted bracket the cap is the minimum of affine functions
+of slope \(1\) or \(-1\), so capping commutes with the smaller
+endpoint cones. This adds \(O(p)\) source sites at that restart.
+The real clips and explicit dirty remnants are retained by the
+same masks. The high-period calculation does not use a tilted
+query on its entering field.
+
+For \(p<\sqrt R\) apply \cref{pack:local,pack:chronology}.
+Keep the shifted envelope as the initial full-packet offer and
+insert the true weighted sites recovered along the packet in
+chronological order. Continue each earlier source to the exit
+by its unsplit virtual comparison. Each interior inserted row
+is separated from the exit by the last good turn. At an
+insertion's row, an attaining old offer, including one from a
+restricted initial run, splits at a physical crossing by gate
+prescription. For an initial run first recover its own attaining
+entrance rank, then use the power crossing oracle. All necessary
+crossings lie in a common enlarged physical band by the
+displacement inequality of \cref{pack:local}. The suffix from this
+entire crossing band to the exit has a common protected column
+separator in the last good turn, so is Monge. The directional
+bisection of \cref{pack:chronology} finds the strict winning
+interval for the new source. At the exit row itself use a unit
+cone. The two Lipschitz flanks about its apex give the same
+splice. The induction from \eqref{pack:localid}, using exact
+actual output values, proves that this final envelope is
+\(F_{i+1}\) on the complete exit list. The insertion weights are
+known before their exit splice, irrespective of how their
+internal reads were grouped.
+
+Overlay the two exit maps on their common physical list. Where
+both labels come from initial runs, the difference of the two
+rows is monotone, by disjoint ordered supports, or constant
+when the support is the same. Where the shifted map has an
+injected label, compare it with the fixed initial run supplying
+the unshifted row. The same directional test applies to this
+single old run and its attaining crossing, so their difference
+has two monotone flanks. For an exit cone these follow directly
+from the slope and the old row's Lipschitz bound.
+Find the flanks on the overlap by bisection and enumerate the
+constant runs there by bisection, with one search per change
+and one at its end. At an artificial map boundary adjacent equal
+records are merged. The work is nearly linear in the old run
+count, the number of injections, and the number of new constant
+runs. For large \(p\) an exit cone versus an ordinary run uses
+the same direct Lipschitz test, with no power oracle. The baseline
+owner map and the correction map give the raw \(F_{i+1}\) by
+point access in polylogarithmic time at any physical column,
+including a nongate in a clipped interval. At a paid dummy cut
+coinciding with an existing boundary use the same point oracle,
+or repeat the boundary with unit distance. At a newly selected
+reset the cut is a packet boundary, and its incoming oracle is
+used before installing the new entering field. In particular
+one can query the exact incoming score and then take its minimum
+with the supplied cap at each probe of the reset reconstruction.
+No sampled conversion or enumeration of all \(k/p\) gates is
+required for these probes.
+
+By \eqref{pack:contract}, the virtual transition and the
+same-input variation estimate yield
+\[
+ \operatorname{TV}(\delta_{i+1})
+   \leq \operatorname{TV}(\delta_i)+J_i.
+\]
+Indeed subtract the virtual action on \(F_i\) and use the
+triangle inequality for variation. Integer constant-run counts
+are at most one plus variation. Consequently all weighted
+operations of a block beyond the actual sparse calls, internal
+site probes and static versions cost
+\[
+        \softO\bigl(1+\#\text{entering sites}+s+s\sum_i J_i\bigr).
+\]
+The persistent deletion trees are charged only once to their
+owners. The power slope enumeration in the small-period case
+is confined to the grouped direct reads and their kernel tables.
+
+Sum over individual turns \(t\) of the actual light packets.
+The schedule below gives, by \eqref{motion:turns},
+\[
+ \sum_t(1+a_t)=\softO(k^2R),\qquad
+ \sum_t c_t(1+a_t)=\softO(k^2).
+\]
+Here \(a_t,c_t\) count stationary and moving primary edits in
+the two enlarged turns. An opposing pair enters the product only
+when both edits occur at this same turn of the actual translation.
+These bounds give \(\sum_i J_i=\softO(k^2R^2L)\), since \(p\leq R\)
+and \(1\leq L\leq R\). With \(s=O(1+R/\max(p,L))\) this costs
+\(\softO(k^2R^3)\) across the blocks. For the small-period calls,
+\(\sum p^2T_XT_Y=\softO(k^2R^3)\). The grouped direct reads
+are within this bound including their probes. The good-end
+masks of \cref{motion:good-turn} on \(\softO(k^2)\) packets cost
+\[
+  \softO\big(pR((1+R/p)^2 k^2+(1+R/p)k^2R+k^2)\big)
+             =\softO(k^2R^3).
+\]
+The \(\softO(p^2R^2+p^4)\) kernel preparation per packet is also
+within it for \(p<\sqrt R\). The high-period masks and actual
+calls have the bound
+\(\softO(k^2(R^4/p^2+p^2R+R^3))=\softO(k^2R^3)\).
+For links \(J_i=0\) and their fixed actual products involve no
+internal probes. These bounds are beyond the separately counted
+block entrances, real-end treatments and \(\softO(k)\) per
+fixed static version. All query and construction costs here
+have fixed powers of logarithms, independent of \(p,R\) and of
+block length.
+\par

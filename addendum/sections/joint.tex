@@ -1,0 +1,103 @@
+\section{The Physical Mesh for Joint Tiles}\label{sec:joint}
+\label{cube:thin}
+
+A joint tile has \(O(R)\) primary edits on each axis. This section prepares the matrices that pass a selected set of score levels through such a tile. The less edited axis is cut into cells of length \(\Theta(l)\). Only the cells touching an edit are compared in full, against dyadic slices of the other word. For \(l=R\) the shared preparation costs \(\softO(m+k^3/R)\). The level selection itself is \cref{hist:rounded}.
+
+An ordinary tile has $O(R)$ primary edits on each axis including
+its halos. To pass selected score levels through it, process the
+less edited axis first and cut that axis into cells. The marked
+cells are short enough to expose their other two sides in full.
+We give the shared preparation here and the level selection in
+\cref{hist:rounded}.
+
+\paragraph{Shared matrices.}
+Take a mesh on a fixed primary shape of reference length $O(\tau)$
+with spacing $\Theta(l)$ for $R\le l\le C_0h$, for fixed $C_0$.
+Transport the cuts by the two actual guides. The word in the direction
+of processing is the first word. The other word is the second word.
+In horizontal order the first word is the pattern.
+Keep windows of sufficiently large fixed radius $O(k)$ at intermediate
+cuts. A path between exterior sites has a competitor of cost $O(k)$
+by following the primary guides and correcting its two ends.
+Every ordinary optimum therefore stays in the corresponding enlarged
+windows by drift. All margins are fixed before the tile pitch constant.
+
+For a pristine first word store the products between consecutive
+windows against each actual second word, in a balanced tree.
+At leaves use the hull of the two windows. Entries for incomparable
+endpoints are Manhattan distances. Prepare the clean version from
+$O(1+\tau/k)$ overlapping pure neighborhoods of size $O(k)$.
+Each leaf fits one neighborhood. A local change of the second word
+needs only the guide edits in the leaf and its halos and their
+endpoint corrections, since a common displacement translates
+the entire matrix. Apply the persistent edits and crops and the
+window products of \cref{pre:hierarchy,pre:product}.
+One edit affects $O(1+k/l)$ leaves, including incidences across
+all translated versions, by the shift residues and mesh spacing.
+A crop, edit or recomputed product takes $\softO(k)$ time.
+The total is
+\[
+  \softO\big(k^2+k\tau+k(1+\tau/l)+k^2(1+k/l)\big)
+      =\softO(m+k^2(1+k/l)).
+\]
+An unchanged version needs no new tree.
+
+Mark the first-word cells touching primary edits in closed
+projection. For every distinct marked cell of physical height
+$L=O(l)$ prepare its full matrices against every dyadic subinterval
+of the $O(k)$-length clean second-word neighborhood covering the
+windows and possible drift. This neighborhood is common because
+all shifts are multiples of $q$. The unequal-dimensions initialization
+in \cref{pre:hierarchy} costs $\softO((1+L)b'')$
+for a subinterval of length $b''$. The sum of lengths per level
+is $O(k)$ and there are $O(k)$ distinct marked cells, so the cost
+is $\softO(k^2l)$. We prepare only cells satisfying the indicated
+height bound.
+
+A clean run takes logarithmically many product applications.
+For a marked cell split the second word at its primary edits, then
+split exact runs into dyadic slices. Unmatched letters use the
+one-letter formula or direct recurrence. For raw scores extend the incoming top
+by unit cones and initialize the left side by deletions from the
+leftmost value. Sweep the slices from left to right with their
+full vertical interfaces of height $L$, including both copies
+of a shared corner. Use every slice's top portion and its incoming
+left side as weighted sources. If only some bottom positions are
+requested, still compute the full right side for the next slice.
+All steps give augmented walks on physical letters. Every ordinary
+optimum crosses the retained windows and enters each visited slice
+through its top or left. Thus the exterior minima are exact.
+A cone extension costs nearly linear time in the size of the
+list and its subdivision, by scanning the lower envelope of unit
+cones in both orders.
+
+\paragraph{Vertical processing.}
+Use $l=R$ and the less edited axis first. Each marked cell
+has height $O(R)$ even with edits. There are $O(1+\min(a,c))$
+marked cells and intervening clean runs for the two enlarged
+edit counts $a,c$. Each marked cell has
+$\softO(1+\max(a,c))$ opposite slices. The total shared
+preparation is $\softO(m+k^3/R)$ as $R^2\le k$.
+
+In vertical order use two additional first-axis cuts on the text
+reference at $B_{\rm end}$ and $\tau-B_{\rm end}$, where $B_{\rm end}$ is a sufficiently
+large multiple of $k$ dominating the broad window radius and the
+total drift. Include the $O(k)$ halos at both exterior ends.
+In the initial region every vertical interface retains the first
+$2B_{\rm end}$ actual rows. Feed the original top sources in every incident
+layer. At entry to the middle restrict to the broad window about
+the lifted row. At exit enlarge to the last $2B_{\rm end}$ rows, padding by
+infinity and closing under free motion. Read actual bottom sites in
+each final layer. The transition windows are contained in the
+respective end regions. Drift keeps every needed path within them.
+Use full boundary matrices in each exterior region of this tree.
+There are $O(1+k/R)$ nodes there. A local edit may change them
+all, still within the stated preparation by persistent crops.
+In the coordinates of a marked cell the additional actual sources
+or probes lie on its short left or right side. They cost $O(R)$
+per cell. A clean dyadic product in an end region uses its actual
+exterior boundary segments in the same batched searches. For
+adjusted scores in \cref{hist:rounded}, start with the retained
+levels, use infinity at missing sites, and close in the free
+direction. No source on the physical top is moved to a nominal
+initial column.

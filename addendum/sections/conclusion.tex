@@ -1,0 +1,151 @@
+\section{Recovering the Reported Scores}\label{sec:conclusion}
+
+This section assembles the proof of \cref{thm:near-linear}. It checks that every physical window and guard fixed in earlier sections has length \(o(k)\) at the scale \eqref{eq:scales}, using \(R^3\le h\), and it tabulates the aggregate charges of all branches. It then proves coverage: some branch keeps a minimizing witness through every imposed cut. It also proves soundness: every reported offer bounds a real alignment. Together these give the time \(\softO(n+(n/m)k^{11/4})\).
+
+\subsection{Parameter Bounds}
+
+The important inequality at the scale \eqref{eq:scales} is
+$R^3\le h$, equivalently $k^2R^3\le k^3/R$. We detail the choice
+of slack since the sizes of some physical windows must fit within
+one turn, regardless of the time spent on them.
+
+\begin{itemize}
+\item Choose the literal margins to contain the primary test,
+the physical cap tube, and the fixed enlarged windows for links
+and checkpoints. Choose the turn multiplier larger still.
+The primary pitch satisfies $b\ge k$ and $k\tau=O(k^2+m)$,
+including $q\ge k$. All uses of complete long turns outside
+this common preparation access the exact runs and their powers
+by ranks. For supplied bins the independent scale
+$g=\Theta(k^{1/4})$ has $g^4=O(k)$, so both $k^2g^3$ and
+$k^3/g$ fit.
+\item Put $J=\lceil20\log_2(2k)\rceil$. In the first-success
+test the search radius at the rotated seam is $O(p^2+R)$.
+The total exclusions for a common seam are $O(R(p^2+R))$.
+The two directed scripts have $O(R)$ edits each, and their
+support has $O(JR/p)$ pieces of total length $O(JpR)$.
+The extra factor $J$ comes from the last history threshold.
+The packet surplus dilation is $O(JR^2)$, and for a single
+good turn it is $O(JpR)$. In each case the actual guards
+and the dilations are $o(k)$.
+\item The light-event budget is $D_{\rm ev}=O(R^2B_0)$,
+where $B_0=\lceil R/p\rceil$. Thus
+\[
+  p^2D_{\rm ev}=O(pR^3),\qquad B_0D_{\rm ev}=O(R^4).
+\]
+Inside a light packet the moving and stationary budgets are
+$O(R^2)$ each. One can merge adjacent marked factors at gaps of
+$O(p^2)$ and place at most constantly many cuts per edit and
+per turn in the moving word. Even counting all the compact
+support intervals gives $O(JR^2)$ cuts. The extra radii in
+\cref{motion:versions} are bounded by $O(JR^4)$.
+The protected-gate searches at packet ends exclude $O(Rp^2)$
+letters each. In the small-period calculation even a stationary
+chart containing $O(R^2)$ marks with $O(p^2)$ padding each
+occupies $O(Jp^2R^2)$ letters. These bounds are $o(k)$ by
+\eqref{eq:scales}. Copies in the balanced trees, searches for
+entries and multiplicities of charged pairs affect the time
+only. They do not enlarge any of the physical windows.
+\end{itemize}
+
+For clarity, the following are the main time charges in one
+window, up to logarithmic factors. Common preparation and the
+linear scans add \(O(m+k^2)\) up to logarithms. Each row for
+periodic crops includes all the translations to which it applies.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Aggregate charge\\
+\midrule
+Supplied bins (\cref{thm:markers}) & \(k^3/g+k^2g^3\)\\
+Short primary period \(q\le h\) & \(k^2q\)\\
+Regular histories (\cref{hist:dense}) & \(k^2h\)\\
+Rejected shifts, \(q<k\) (\cref{cube:rejected}) & \(k^2h+k^2R^3\)\\
+Actual slabs, masks and local calls & \(k^2R^3\)\\
+Correction runs over \(O(B)\) steps & \(B k^2R^2L\)\\
+Ordinary resets & \(k^3/(pB_0)+p^2k^2R\)\\
+Extra resets, only for \(L>p\) & \(k^3/(LB)\)\\
+Static versions including restricted products & \(k\cdot(k^2/R)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last five rows use \cref{thm:motion}. In them \(pB_0\ge R\)
+and \(BL\le 2R\). In the only case with extra resets \(BL\ge R\)
+as well. The two opposite uses of \(BL\) explain why the cheaper
+stationary guide and the restart price are both needed at this scale.
+Rejected shifts with \(q\ge k\) use the first row once per crop.
+
+\subsection{Coverage and Exactness}
+
+We now prove \cref{thm:near-linear}, which we restate.
+
+\rsthmnearlinear*
+
+\begin{proof}[Proof of \cref{thm:near-linear}]
+Suppose first that $k>\sqrt m$, and let $k'=\min(k,m)$. No score
+exceeds $m$, since deleting all letters of $P$ yields an empty
+fragment, so it suffices to use the threshold $k'$. By
+\cite[Theorem~1.1]{KN26}, this takes $\softO(n(k')^{4/3}/m^{1/3})$
+time, which is $\softO((n/m)\cdot(k')^{11/4})$ because
+$(k')^{17/12}\ge m^{17/24}\ge m^{2/3}$. From now on, assume that
+$k\le\sqrt m$.
+
+Use the windows and threshold reduction of \cref{sec:windows}.
+For each window initialize its assigned entries to $k+1$ and
+apply \cref{pre:structure}. For the sparse outcome \cref{thm:markers}
+covers every assigned start of score at most $k$.
+
+In the periodic outcome use the short-primary calculation of
+\cref{sec:primary} for a crop with $q\le h$. For $q>h$ construct
+the primary guides and translations of \cref{cube:contacts}.
+Verify the literal boundary exceptions by interval calls and
+use \cref{cube:rejected} on the $O(k^2/q)$ shifts rejected by
+the incidence test. This calculation uses supplied bins directly
+when $q\ge k$. Prepare the two orientations of \cref{int:static}
+once. Use the pristine tests of \cref{hist:first-success,hist:compact}
+on the common turn. With no success, or with a failed compact
+search, use \cref{hist:dense} for the regular list. Otherwise use
+\cref{thm:motion}. The tests are independent of the translation.
+The number of residues and orientations is constant.
+For each crop the physical outputs across all translations
+take $O(k(1+m/b))=O(m)$ time. The scan and branch bounds above
+include their internal weighted lists and real end comparisons.
+
+To prove coverage in the periodic outcome, fix an assigned start
+whose true minimum is at most $k$ and choose a minimizing
+witness. One returned crop contains its whole interval.
+The literal boundary verification keeps it if it belongs to a
+boundary exception. In a whole-shift comparison it stays in the
+real diagonal band by displacement. On a regular shift
+\cref{cube:contacts} preserves a minimizing witness through the
+imposed rails. Its reversed source has weight zero. At each
+subsequent transfer the admitted sites include its vertices on
+the required cuts, and the transfer attains the prefix cost of
+this path or improves it. This is the weighted guarantee at a
+full cut as well as at a compulsory cut. A cap at $k+1$ cannot
+discard the prefixes of this witness. Hence the final numerical
+offer is at most the true minimum.
+
+For soundness, the scores used by each transfer are upper bounds
+on walk costs from the permitted sites. Initial scores, affine
+extensions and the stationary same-rail increments have this
+property by their constructions. On an exact bracket the two
+endpoint cones extend the corresponding endpoint walks.
+The weighted corrections in \cref{pack:block} give the actual
+weighted minima at every subsequent read. The cap in
+\cref{hist:cap} is everywhere at least $k+1$.
+Discard artificial search limits before undoing the local
+potentials. The physical cap may remain in stored fields by
+\cref{hist:cap}. Neither can give a subcap terminal offer. Thus a final offer at most $k$
+bounds a walk from a permitted real source to the reported
+real terminal. Its exterior columns are ordered, since a
+decreasing pair costs at least $m>k$ across the full pattern.
+By \cref{pre:monge} it bounds a forward comparison. Undoing
+reversal and crop translation preserves the endpoints and costs.
+Taking the minimum over offers for each real start and $k+1$
+therefore gives exactly the capped scores, including equality at
+the threshold. The starts with score at most $k$ form $\Occ_k(P,T)$.
+The time over $O(n/m)$ windows is
+$\softO(n+(n/m)k^{11/4})$.
+\end{proof}

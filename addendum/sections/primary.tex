@@ -1,0 +1,23 @@
+\section{Periodic Crops and Compulsory Contacts}\label{sec:primary}
+
+This section starts the periodic outcome of \cref{pre:structure} for one crop with primary period \(q\). If \(q\le h\), one application of \cref{cube:short-batch} costs \(\softO(m+qk^2)\subseteq\softO(\mathcal T)\). For \(q>h\) it groups translations into shifts of spacing \(b\) and labels tiles of length \(\tau\) near guide edits. Shifts with a large incidence count, \(O(kR)\) of them, are set aside for \cref{sec:rejected}. On every other shift, some minimizing witness crosses each unlabelled cut on a rail, that is, at an offset in \(\mathcal A=q\mathbb Z\cap[-5K,5K]\) (\cref{cube:contacts}). The section also prepares the two static orientations (\cref{int:static}) in \(\softO(m+k^2)\) time. The rails and labels are used in \cref{sec:catalogue,sec:history,sec:motion}.
+
+Fix one crop in the periodic outcome of \cref{pre:structure}, with
+primitive primary word $Q$ of length $q$. If $q\le h$, reverse the
+pattern and crop and use \cref{cube:short-batch} with parameter $k$,
+with zero weights at all real sites of the initial row and probes at
+the required real ends. The reversed guides have the same costs and
+share a primitive reversed word. A backward ordering of the exterior
+columns costs at least $m>k$. The time $\softO(m+qk^2)$ fits
+$\softO(\mathcal T)$.
+
+Assume $q>h$. In these coordinates one position of the pattern can
+be compared with many positions in the text repetition. We group
+them by translations of the reference words. At suitably clean cuts
+a minimum witness must visit one of a small number of matching phases.
+This gives intervals on which the calculation can be performed
+independently once the scores at these phases are known. Tests on
+one pristine tile decide how to perform all these calculations
+for the crop. We choose all fixed multiples of $k$ for the geometric
+margins before choosing the fixed tile multiplier. For bounded $k$
+the direct computation in \cref{sec:windows} applies.

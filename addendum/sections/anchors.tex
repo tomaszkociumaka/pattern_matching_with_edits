@@ -1,0 +1,351 @@
+\section{Finding Two Static Comparisons for Scattered Bins}
+\label{sec:anchors}
+
+This section treats scattered bins when the pattern has few distinct short factors, namely \(\softO(kg\ell)\) factors of each dyadic length \(\ell\le g\). In that case \cref{lem:dictionary} computes the exact capped scores in \(\softO(m+k^{11/4})\) time. A coarse filter first gives every surviving bin an alignment with \(O(k)\) packets (\cref{outer:filter}). Composing these alignments through two anchor origins produces presentations whose local packet counts satisfy \eqref{eq:local-counts} (\cref{lem:anchors}). A persistent dictionary of short contexts then builds every needed neighborhood in \(\softO(k^2/g)\) time. \Cref{thm:markers} calls this lemma when no dyadic length has too many distinct factors.
+
+Reverse both words, writing $X_0,Y_0$ for the pattern and text
+in this orientation. Use a grid of pitch $k$. The bin at $s$ contains
+the requested real endpoints $m+s+v$, $0\le v<k$. For the filter
+use $\mathcal D=[-3k,4k]\cap\mathbb Z$ for the diagonal relative
+to $s$. We process only bins with the required real margins here.
+For a bin within a fixed multiple of $k$ of a physical edge, every
+successful path starts within $k$ of its terminal diagonal.
+Restrict to that real interval of possible sources and use
+\cref{prelim:interval} directly in $\softO(k^2)$ time.
+\subsection{Filtering the Bins}
+
+The filter is that of~\cite[Lemma~5.1]{KN26}, whose proof uses its hypothesis on \(G\) only through
+\(G^2=O(k)\); we keep the proof for completeness.
+
+
+The filter keeps one furthest exact extension for a group of consecutive
+diagonals. This weakens the search enough to find a trace quickly. We
+turn the trace into an alignment with few explicit portions and with
+displacement bounded in terms of the width of the bin.
+
+\begin{lemma}[Coarse alignment in a bin; cf.\ {\cite[Lemma~5.1]{KN26}}]
+\label{outer:filter}
+Given a positive integer $G$ with $G^2\le k$, in
+$\softO(k^2/G)$ time a bin can be discarded or given an alignment $A_s$
+from $X_0$ to $Y_0\fragmentco{s}{s+m}$. No bin containing an endpoint at
+distance at most $k$ is discarded. Every vertex of $A_s$ has diagonal
+$s+O(k)$ in physical coordinates. The alignment consists of exact runs
+separated by $O(k)$ portions of at most $G$ alignment columns each.
+\end{lemma}
+
+\begin{proof}
+Partition $\mathcal D$ into groups of $G$ consecutive diagonals, truncating
+the rightmost group. In round zero a group stores the largest row reached
+by an exact extension from row zero on one of its diagonals. In each of
+$k$ further rounds, take the largest row of this group and its neighbors
+from the previous round, advance it by one (up to row $m$), and extend
+from there on the best diagonal of the group. Stop if a group reaches row
+$m$. Both the neighbor choice and the successful exact run are recorded.
+
+An extension tests a pattern suffix against suffixes starting at positions
+in one interval of the window. In the sorted suffix order, only the
+predecessor and successor of the pattern suffix among the allowed text
+suffixes need to be tested. The suffixes sharing any fixed prefix form an
+interval in this order. A segment tree over text positions, with sorted
+suffix ranks at every node, finds the two candidates in polylogarithmic
+time. The two longest common extension queries then suffice. This uses
+$\softO(m)$ preprocessing once in the window and $O(1+k/G)$ group
+updates per round.
+
+Suppose a path with at most $k$ edits ends in the bin. Its initial exact
+run lies on a diagonal in $\mathcal D$. At each edit its diagonal stays
+in its group or moves to a neighboring group. Its pattern row increases
+by at most one. By induction the stored row before the update is at least
+the row before that edit. If the seed of the update lies inside the
+following exact run, extension on the path's diagonal reaches the end
+of the run. If it lies past the run, the seed already suffices. The path
+therefore forces the filter to reach row $m$.
+
+Read a successful trace in path order. Consecutive exact runs are
+separated by at most one pattern row and their diagonals differ by
+$O(G)$. In text coordinates relative to $s$, connect them by a vertical
+move and horizontal moves in either direction. Include $O(k)$ horizontal
+moves at the two ends to connect $(0,0)$ and $(m,m)$. There are $O(kG)$
+axis moves in this walk. For each column $y\in\fragmentco{0}{m}$, keep
+its earliest crossing to $y+1$ if that crossing is an exact diagonal
+edge. The crossings occur in column order. The kept edges match increasing
+pattern and text positions, and all but $O(kG)$ text positions have a kept
+edge, since the remaining crossings are horizontal moves. The kept edges
+are still a list of $O(k)$ runs. They can be found from the trace without
+expanding it by maintaining the largest column seen and retaining each
+run's suffix of new columns, restricted to $\fragmentco{0}{m}$.
+
+Fill each gap between kept runs by pairing as many positions as possible
+and then inserting or deleting the remaining letters. The diagonal is
+monotone in each gap and both endpoints have deviation $O(k)$ from $s$.
+Divide the filler into portions of at most $G$ alignment columns. There
+are $O(k)$ portions since the total filler length is $O(kG)$ and there
+are $O(k)$ gaps. The exact runs and explicit portions can be stored in
+time proportional to the trace length and the total size of the filler,
+or the filler letters can be left as references to input fragments.
+Even explicit storage fits $\softO(k^2/G)$ since $G^2\le k$.
+\end{proof}
+
+We keep the explicit portions when counting changes in a fragment of
+an alignment. This lets the counts include changes that occupy no
+letters on one axis.
+
+\begin{definition}[Packets; {\cite[Definition~5.2]{KN26}}]
+\label{outer:packets}
+A \emph{packet} is an explicit portion of an alignment of at most
+$G$ alignment columns, as in \cref{outer:filter}. A packet counts
+as one unit, including a partial packet at a restriction endpoint.
+When counting packets on a positional range we count their closed
+projections, including projections of length zero.
+\end{definition}
+
+A packet can contain paired letters that happen to agree. They
+remain part of the explicit portion. We fix a monotone choice
+of lift at each cut in a script, so adjacent restrictions use
+disjoint lists of edges. Enlarged grid intervals with a pitch
+larger than $G$ count a packet only constantly often at a fixed scale.
+
+\subsection{Choosing the Anchors}
+
+Fix $g$ a power of two within a factor two of $k^{1/4}$.
+Let $N=O(k)$ surviving origins lie on the $k$-grid in a span at
+most $m/20$, with scripts $A_s$ as in \cref{outer:filter} for
+$G=g$. We retain only origins having the real exterior margins.
+
+\begin{lemma}[Anchor choices]\label{lem:anchors}
+If $N>Ck/g$ for a sufficiently large constant $C$, the middle half
+of the surviving origins in sorted order has presentations satisfying
+\eqref{eq:local-counts}, using constantly many static comparisons
+of the pattern with an anchor text. Their scripts and the choices
+can be computed in $\softO(m+Nkg)$ time.
+\end{lemma}
+\begin{proof}
+Cut the pattern at a $k$-grid position within $k$ of its midpoint.
+Use a pitch of $k$ for the elementary slabs.
+
+Measure origin shifts and grid indices in units
+of $k$ letters. On the left half take $r$ from the rightmost eighth
+and $v$ from the leftmost eighth of the survivors. Interchange the
+pools on the right half. Use the chain
+\[
+ A_r,\quad A_v^{-1},\quad A_s,\quad A_r^{-1},\quad A_v .
+\]
+The first four scripts send the pattern into a pattern image opposite
+the literal text at anchor $v$. The last four in reverse send the
+text into a text image opposite the literal pattern at anchor $r$.
+The intermediate pattern shifts $r-v$ and $s-v$ point toward
+the interior, move at least $\Omega(Nk)$ letters and at most
+$m/20$ letters. Hence all intermediate restrictions are available.
+Extend the outer ends by $O(k)$ explicit letters where needed,
+using actual text, and keep the endpoints on the actual pattern.
+On the left, the chain of nominal positions is
+\[
+  i,\ i+r,\ i+r-v,\ i+s+r-v,\ i+s-v,\ i+s .
+\]
+On every interior pattern copy the displacement from an outer
+pattern end is at least $\Omega(Nk)$ in letters. On the outer
+scripts use their literal margins for the $O(k)$ possible additional
+letters. Use closed projections at these ends. The first four scripts
+are restricted to the literal pattern, the reversed last four
+to the actual text window including its halo. Their intermediate
+copies are interior by the separation. Extend the two outer
+static neighborhoods once per anchor. No extra block of boundary
+packets is inserted separately for each origin.
+The first presentation uses anchor $v$, the second uses $r$.
+On a fixed half these same two choices work along the entire axis.
+
+Let $d_z(i)$ count the packets of script $A_z$ on the pattern near
+block $i$, with a fixed sufficiently large enlargement of $O(k)$
+letters. Include closed projections of length zero. By bounded
+overlap $\sum_i d_z(i)=O(k)$. For pattern block $i$ and text block
+$i+s$ put
+\[
+ \begin{aligned}
+ L_{s,i}&=d_v(i+r-v)+d_s(i+r-v)+d_r(i+s-v),\\
+ a_{s,i}&=d_r(i)+L_{s,i},&
+ b_{s,i}&=d_v(i+s-v)+L_{s,i}.
+ \end{aligned}
+\]
+These expressions bound, up to constants, the local numbers of
+pattern and text packets in the respective presentations. Indeed,
+intersect ordered exact runs on each common axis. Each interruption
+charges an original packet. Each unmatched letter on either final
+axis charges an explicit position of a constituent script by
+following its exact matches until they stop. These charges are
+injective on each side per step. Repartitioning gaps into packets
+of at most $g$ columns charges the filler length divided by $g$
+and one unit per interruption. The $O(k)$ drift keeps all these
+charges within the enlarged ranges. No unit is charged for an
+uninterrupted exact interval.
+
+The two presentations may use different pairs of anchors.
+Write $A_i^*=\operatorname{mean}_r d_r(i)$ and
+$C_j^*=\operatorname{mean}_v d_v(j-v)$. Both arrays sum to $O(k)$.
+For fixed nonnegative weights $W_{s,i}$ we can attain
+\[
+ \sum_{s,i}W_{s,i}a_{s,i}
+ \le\sum_{s,i}W_{s,i}(A_i^*+O(k/N))
+\]
+and separately the analogous bound for $b_{s,i}$ with $C_{i+s}^*$.
+For the first choice minimize the weighted sum of $d_r(i)+C_{i+r}^*$
+over $r$, and for the second minimize just the sum for $C_{i+r}^*$.
+The mean of $C_{i+r}^*$ is $O(k/N)$ by spacing. Holding $r$ fixed,
+choose $v$ minimizing the actual weighted sum. The first term
+of $L_{s,i}$ has mean $C_{i+r}^*$, and the other two have mean
+$O(k/N)$ by spacing. This proves both inequalities.
+
+Choose $a$ with weights $C_{i+s}^*$ and then $b$ with weights $a_{s,i}$.
+Since $i,i+s$ determine $s$, and each array of counts sums to
+$O(Nk)$ for fixed anchors, we obtain
+\begin{equation}\label{eq:pairs}
+ \sum_{s,i} a_{s,i}b_{s,i}
+ \le\sum_{s,i} A_i^* C_{i+s}^*+O((k/N)Nk)=O(k^2).
+\end{equation}
+Enlarge the original neighborhoods enough to include every relevant
+opposing pair within $O(k)$ of the nominal translation. The two
+minimizations use histograms by $i$ and $i+s$ for the outer terms
+and the term involving $d_v$. For the other two translates correlate
+the weights at each fixed $s$ with the arrays of $d_s,d_r$ on a
+grid of length $O(m/k)$. Integer convolutions after clearing the
+pool denominators cost $\softO(Nm/k)=\softO(m)$ in total, including the scans of
+the sparse packet lists. More explicitly, for the term $d_v(i+r-v)$
+sum the weights over $s$ first and scan just the nonzero entries of
+$d_v$ for each choice of $v$. For $d_s(i+r-v)$ and $d_r(i+s-v)$
+use one cross-correlation per $s$ for each term, then sum by $v$.
+The histogram for the other outer term is indexed by $i+s$.
+The integer coefficients have polynomial magnitude, so exact
+integer convolution suffices. Compose the chosen scripts on
+each entire half in $\softO(Nkg)$ time.
+
+\end{proof}
+
+\subsection{The Short Factor Dictionary}
+
+\begin{lemma}[Few distinct short factors]\label{lem:dictionary}
+Suppose $k^2\le m$ and $O(k)$ surviving origins on the $k$-grid
+span at most $m/20$. Assume the real $O(k)$ exterior margins
+and scripts of \cref{outer:filter} with $G=g$ as above.
+Suppose that for each dyadic $\ell\le g$ the pattern has
+$\softO(kg\ell)$ distinct factors of length $\ell$.
+Their exact capped scores take $\softO(m+k^{11/4})$ time.
+\end{lemma}
+\begin{proof}
+Reversal preserves each of the factor counts. When at most $Ck/g$
+bins remain use \cref{prelim:interval} on each. Otherwise let $N$
+be their number and solve the middle half using \cref{lem:anchors}.
+Repeat on the remaining bins. The number of rounds is logarithmic.
+
+\paragraph{A short self-alignment.}
+In one round thin the sorted list by retaining every $c$th
+origin, where $c$ is a sufficiently large fixed integer.
+The closest two retained origins have difference $d=O(m/N)$ in
+letters by averaging the consecutive gaps, and $d\ge ck$.
+Compose their scripts on the overlap
+of the two nominal text intervals. Restriction at the corresponding
+lifts aligns $X_0[0,e)$ to $X_0[f,m)$ for $f=d+O(k)$,
+$e=m-d+O(k)$, at cost $O(kg)$. Take the actual endpoints on the
+two external sides. The alignment has a monotone map $F$ of cuts
+from the first interval to the second, with $F(0)=f$, $F(e)=m$
+and $F(x)=x+d+O(k)$ everywhere. These properties follow from
+the drift bounds on both scripts, including when a lift lands
+on a zero-width edit. Use the same lift at every shared cut.
+
+\paragraph{Covering shorter words.}
+Write $D_\ell$ for the number of distinct factors of length $\ell$
+and take $A=\max_{\ell}D_\ell/\ell=\softO(kg)$ over the dyadic
+lengths up to $g$. For each such $\ell\ge8$ choose length-$\ell$
+words of the pattern, called contexts, covering every length-$\ell/2$
+factor. First choose the prefix and suffix. If $i$ is the first
+occurrence of any remaining factor, $i\ge\ell/2$ and $i\le m-\ell$.
+The $\ell/2+1$ contexts beginning at $i-j$, $0\le j\le\ell/2$,
+are distinct. Equality for $h>j$ would give an earlier occurrence
+at $i-h+j$ by reading offset $j$. For $r$ uncovered words some
+context therefore covers at least $r\ell/(2D_\ell)$ by counting
+incidences. Choosing a maximum at each step needs $\softO(A)$
+contexts. Rank factors by suffix order and scan one occurrence of
+each context. Store distinct incidences with first offsets and use
+a heap of counts, deleting each incidence once when its word is
+covered. This costs $\softO(m+Ag^2)$ including all lengths. At
+constant lengths keep all words.
+
+\paragraph{Persistent context trees.}
+Build balanced trees in order of increasing length. For each chosen
+context of length $\ell\ge8$ take its four quarters. Each is already
+available inside a chosen context of length $\ell/2$. Extract it
+at the stored offset by two persistent splits, then concatenate in
+order by balanced joins. Only polylogarithmically many nodes are
+allocated per context. Count immutable nodes once, irrespective of
+the number of copies in expanded trees. Over the $\softO(A)$ nodes
+form all ordered pairs in increasing sum of heights. The two child
+pairs used in \cref{batch:thin} are already present and cost
+$\softO(g)$ to combine using relative coordinates. The entire
+dictionary thus costs $\softO(m+Ag^2+A^2g)$.
+
+Tile any fresh neighborhood of length $O(k)$ in $X_0$ by blocks of
+size $g/2$ and one possible shorter block. Extend the latter to a
+length-$g/2$ factor within $X_0$ for lookup. Extract the blocks and
+join them in order, allocating $\softO(k/g)$ new nodes. In the
+resulting pair of identical neighborhoods build just the missing
+pairs. For one new node the smaller dimensions at each depth on
+the other side sum to $O(k)$ even counting repeated occurrences.
+This gives $\softO(k^2/g)$ per fresh neighborhood.
+
+\paragraph{Transporting neighborhoods.}
+Partition the length-$f$ prefix into blocks of lengths between
+$2u$ and $3u$, for $u$ a large constant times $k$, with $c$ chosen
+larger still. Transport the partition from $[0,f)$ to $[f,F(f))$
+and onwards by $F$, stopping with the image of the last partial
+interval through $e$. A full image differs from its predecessor
+in length by at most $u/2$. Keep block lengths in $[u,4u]$.
+To correct a violation, gather successive images until their
+total length first reaches $6u$, merging the last short group
+into its predecessor. The full groups have length between $6u$
+and $17u$ and bounded cardinality. Repartition only groups
+containing a violation, with new lengths in $[2u,3u]$.
+A violation consumes at least $u$ absolute length change along
+that lineage since its last initialization. The subpaths of the
+self-alignment on successive source blocks are disjoint, including
+the zero-width steps by the common choice of lift. The sum of
+length changes is $O(kg)$, so only $O(g)$ groups are reset.
+At the final partial image stop at the last full block and treat
+the terminal $O(u)$ letters and their neighbors separately.
+
+Take each neighborhood to be a block together with a fixed number
+of adjacent blocks on each side. Pay for fresh neighborhoods
+in the initial prefix, at its first seam, and within constant
+distance in blocks of a reset or the last partial image. Every
+other neighborhood is the image of a consecutive earlier tuple,
+also across a seam because the last and first lifts agree.
+The choice of $c$ puts this tuple entirely earlier. Copy its
+self-comparison persistently and apply the actual restricted edits
+on both axes. Across all copies these edits cost $\softO(k^2g)$
+by bounded overlap and \cref{batch:thin}. At a full neighborhood
+crossing a seam the source tuple uses the same fixed number of
+neighbors. Truncate only at physical endpoints, which are already
+charged as fresh.
+
+Install each of the constantly many anchor scripts on the second axis
+in separate persistent copies. Use the literal anchor margins at the
+ends, adding or trimming $O(k)$ letters per anchor. An intermediate
+word is an image prefix followed by an unprocessed suffix, hence
+of length $O(k)$. Old nodes retain their type or stored record.
+Lifting changes each block length by $O(k)$, small relative to the
+chosen lower bound $u$. Keeping the neighboring blocks on both
+axes therefore provides the required guards in both orientations,
+including at the first and last checkpoints.
+These edits again cost $\softO(k^2g)$ by bounded overlap.
+The preparation of \cref{sec:presentations} now applies, with real
+coordinates obtained by the stored lifts. The total including the
+$O(1+d/k+g)$ fresh neighborhoods is
+\[
+  \softO\bigl(m+k^2g^3+(1+d/k+g)k^2/g+k^2g\bigr)
+    =\softO(m+k^{11/4}),
+\]
+since $kd/g=O(m)$ from $N>Ck/g$. Use \cref{lem:rows} with
+$I=[-3k,4k]\cap\mathbb Z$ and zero sources on $[-k,2k]$. A path
+ending in the bin with cost at most $k$ remains in this interval.
+The final column and every potential start are ordered since the
+height is $m$ and the window width is $O(k)$. Hence each subcap
+offer represents a feasible comparison, and the computation
+returns exact capped scores. The row costs fit the displayed bound.
+\end{proof}

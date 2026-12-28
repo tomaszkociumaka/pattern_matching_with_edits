@@ -1,0 +1,96 @@
+\subsection{Variation of a Packet}
+\label{pack:variation}
+
+This subsection bounds how much a dirty factor can change the difference between the actual and virtual fields. Monge transfers do not increase total variation \eqref{pack:contract}. One guarded dirty factor of length \(u\) and guide cost \(d\) adds \(O((1+u/p+d+p)(1+e))\) \eqref{pack:localtv}. A packet step therefore adds at most \(J_i=\softO((R+pc)(L+a))\) per turn, and \cref{pack:block} carries this bound.
+
+For finite integer fields on ordered lists, write \(\operatorname{TV}\)
+for the sum of absolute differences of adjacent values. Every Monge
+transfer \(A\) satisfies
+\begin{equation}
+ \operatorname{TV}(Ag-Af)\leq\operatorname{TV}(g-f).
+ \label{pack:contract}
+\end{equation}
+For an integer level \(j\), minimize from source weights
+\(\min(g,f+j)\), giving sources with \(g\leq f+j\) priority in
+ties, then using a fixed order. The predicate \(Ag\leq Af+j\) is
+the type of the selected source. Its index is nondecreasing by Monge,
+so there are at most as many predicate changes as on the source
+list. Summation over integer levels proves the claim. Restricting
+to a sublist can only decrease variation.
+
+Consider one guarded dirty factor \(U\) of length \(u\) and guide cost
+\(d\). On a full stationary column hull let \(F,G\) be its actual and
+virtual action on the same finite \(1\)-Lipschitz input. Backwards
+offers are dominated by the source at the target column by the length
+bound, so both actions can use forward comparisons. We show
+\begin{equation}
+ \operatorname{TV}(G-F)
+   =O\bigl((1+u/p+d+p)(1+e)\bigr),
+ \label{pack:localtv}
+\end{equation}
+where \(e\) counts stationary guide edits on the hull, with point
+edits counted at closed endpoints. Write \(h=G-F\). At the left
+hull endpoint \(h=0\), and everywhere \(h\geq0\). Its total
+variation is at most twice the sum of its positive rises.
+
+Partition the exact runs of the column guide into phase-zero
+brackets \([t,t+p]\) and \(O(p(1+e))\) leftover letters. The latter
+cost at most two per step by Lipschitz continuity. For a bracket
+put \(B'=u+(2d+2)p\) and count \(e_J\) edits in
+\([\max(0,t-B'),t+p]\), taking the hull's left edge as zero.
+If an actual minimizing source for \(t+p\) is in this interval,
+replace its column substring by the guide image. Each of its two
+comparison costs changes by at most \(e_J\), and the costs agree
+on the pure image by \cref{motion:collars}. Hence \(h(t+p)\leq2e_J\).
+Otherwise split the minimizing path at column \(t-B'\). For its
+remaining row suffix, either column suffix of lengths \(B',B'+p\)
+is within \(2e_J\) edits of a pure word of the same physical
+length, by first using the guide image and then adjusting length.
+The two pure distances differ by \(p\) by \cite[Section~11.2]{KN26}.
+Reusing the prefix yields \(F(t+p)\geq F(t)+p-4e_J\).
+In both cases \(h(t+p)-h(t)\leq4e_J\).
+
+For changes inside the bracket count \(e_t\) edits in the preceding
+\(D_0\) columns. A bracket too near the left edge uses a fictitious
+pure prefix in the initial guide phase and weights \(f(0)-x\) at
+negative coordinates \(x\). These sources cannot improve an offer
+at or after zero, by source Lipschitz continuity. For the actual
+action apply \cref{pre:bracket} in the final pure row collar, with
+the exact entering boundary scores of this subrectangle. If
+\(e_t<p\), its two guide images have length at least \(p^2\).
+For larger \(e_t\) the Lipschitz bound suffices. For the virtual
+action we can require \(np\geq D_0\) since shorter powers can be increased
+to \(D_0/p\), with \(K_U(n)=u-np\) in that range and an increase of
+at most the extra length in the other distance. Apply the same
+bracket bound to each remaining power. The smaller of the two unit
+cones from the bracket ends commutes with the minimum over powers.
+For both actions the deficit below that smaller cone belongs to
+\([0,2e_t]\). The deficit is nondecreasing up to the cone peak
+and nonincreasing afterwards by Lipschitz continuity. The difference
+of the two smaller cones is monotone. Thus the bracket's sum of
+positive rises of \(h\) is at most \([h(t+p)-h(t)]_++8e_t\).
+An edit is counted in \(O(1+B'/p)\) intervals of the first kind
+and \(O(p)\) of the second, by bracket spacing. This proves
+\eqref{pack:localtv}.
+
+Use compact dirty factors on each moving turn. Their number is
+\(\softO(1+R/p+c)\), their aggregate length is
+\(\softO(pR+p^2c)\), and their aggregate guide cost is
+\(O(R+c)\), where \(c\) is the local enlarged moving primary mass.
+Cut template intervals at actual primary edits, marking changed letters
+and point edits, and trim \(O(p^2)\) pure letters at the boundaries.
+Merge nearby dirty intervals when their gap is too short for the two
+trims. Pure factors are whole powers. The cheaper stationary guide
+uses \(O(L+a)\) edits on the opposite hull, where \(a\) is the local
+enlarged stationary primary mass.
+
+Replace the moving factors one at a time, keeping a virtual prefix
+and actual suffix in each difference. The virtual comparisons compose
+by gate prescription and the actual suffix contracts variation by
+\eqref{pack:contract}. Pure factors agree exactly. This gives
+\(\softO((R+pc)(L+a))\) same-input variation per turn. The same
+telescope over turns uses the widened full lists at the packet cuts.
+Each replacement can be analyzed on the full turn hull, extending
+only by endpoint cones, and restricted before its actual suffix.
+Let \(J_i\) be the sum of these turn bounds for a packet step \(i\),
+and \(J_i=0\) for an actual fixed link.

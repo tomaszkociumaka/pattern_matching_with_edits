@@ -1,0 +1,234 @@
+\subsection{Contacts, Free Ends and Exceptional Translations}
+\label{cube:contacts}
+
+Work first with a prescribed start and a free end. Replace each supplied
+guide by a cheapest alignment to any fragment of the same repetition.
+Use the furthest-reaching edit recurrence with the diagonal taken
+modulo $q$, starting every phase at zero cost. For a fixed residue,
+starting later in the physical word cannot decrease the end of a run of
+matches, so only the furthest position need be kept. Store predecessors
+and stop when the full physical word is consumed. There are $O(qk)$
+states. To extend matches, first test one period against a doubled copy
+of $Q$. Once a whole period matches, compare the physical word with
+itself shifted by $q$. The time is $\softO(m+qk)=\softO(m)$.
+
+Let $E_0\le34k$ be the sum of the guide costs, $K=k+E_0$, and $L_0$
+the pattern reference length. Rotate the period so that the pattern
+reference starts at zero. Put $b=q\lceil k/q\rceil$ and $\tau=Cb$ for a
+sufficiently large fixed integer $C$. Use shifts $s$ that are multiples
+of $b$. There are $C$ residues modulo $\tau$. In one residue successive
+shifts move the text grid by one tile.
+
+Lift a witness by synchronizing its physical positions with both
+guides, using
+\cite[Observation~5.3]{K26}. At a text endpoint any
+fixed lift in its physical fibre can be used, with the two
+pattern ends lifted to the actual ends of the guide.
+More explicitly, before an edge consuming a physical letter
+take the outstanding reference-only steps in its guide, then
+take the guide step consuming that letter together with the
+physical edge. If both letters advance, synchronize both
+consumptions. Include the remaining reference-only steps
+through the specified final lifts. Ignore steps advancing
+neither reference in the projection. Every projected edit
+requires at least one of the simultaneous steps to be an edit,
+since three exact matches agree on both reference letters.
+Consequently a subpath of physical cost $w$ that
+passes $f$ pattern and $g$ text guide edits projects to a reference
+path of cost at most $w+f+g$ by \cite[Lemma~5.13]{K26}.
+Its reference offset, the text reference coordinate minus the pattern
+reference coordinate, changes by at most $w+f+g$. Call a lifted vertex
+a \emph{contact} if its reference offset is a multiple of $q$.
+A \emph{rail} follows both guides at such a fixed offset. The cost
+of following a rail between two contacts is at most the number of
+guide edits passed, by composing the two guides through their common
+reference. We count edits in guide order, including edits of zero
+width on either axis.
+
+Between consecutive contacts enclosing an off-phase vertex, and in
+an initial or terminal portion without a contact, each reference
+advance is less than $q(w+f+g+1)$. A run of $q$ reference matches
+would force equal phases by primitivity. Splitting at reference edits
+gives the bound, since $d$ edits permit at most $d+1$
+runs of at most $q-1$ matches and contribute at most $d$ advances
+on either axis \cite[Lemma~5.23]{K26}. Since
+$L_0\ge m-8k>(K+1)q$ in the nontrivial range, every witness of cost
+at most $k$ has a contact. If $q>k$, then $b=q$ and the witness
+starts within $K$ of a multiple of $b$. If $q\le k$, then $b<2k$
+and the initial offset is within $k$ of such a multiple anyway.
+For each shift include lifted starts within $4K$ of it, so their
+witnesses of cost at most $k$ stay within $5K$ of that shift.
+There are $O(1+m/b)$ possible shifts. Discard a shift if $s$ or
+$s+L_0$ lies farther than $5K$ outside the text reference. The
+remaining shifts where either point lacks a sufficiently large
+fixed multiple of $K$ of room inside the reference use
+\cref{prelim:interval} at each of constantly many real bins.
+Reverse both words for this call. For reversed terminals in
+$[a,b']$ take the real sources in $[a-m-k,b'-m+k]$, translating
+the clipped left end to zero. This covers every subcap fragment
+by length and reports the minimum for each original start.
+There are $O(1)$ such shifts by
+$b\ge k$ and $K=O(k)$.
+
+\paragraph{Dense covers and incidence counts.}
+On each reference put a mark at each guide edit's tail, with
+multiplicity. For each consecutive list of $a\ge1$ marks of span at
+most $100qa$, form its hull enlarged by $100qa$ on both sides.
+The union contains every reference interval of length at most
+$100qa$ containing $a$ marks. Choose disjoint enlarged hulls in
+decreasing length order. Their triples about their midpoints cover
+the union, and the selected hulls use disjoint lists of marks.
+Thus the union has total length $O(qk)$ and $O(k)$ components
+because each component contains a mark. Enumerating all lists and
+merging the intervals takes $\softO(k^2)$ time. Call these unions
+the \emph{dense covers}.
+
+For each shift $s$, count in $\mu_s$ the incidences of a cover
+component on one axis with an opposite mark within $100K$ after
+translation. Count in $\nu_s$ the text marks within
+$100q(K+1)+100K$ of $s+L_0$. An interval of length $l$ meets
+$O(1+l/b)$ shifts of a fixed point with an $O(K)$ margin.
+The cover bounds and $b\ge q,k$ give
+$\sum_s(\mu_s+\nu_s)=O(k^2)$. Range additions on the shift indices
+compute the counts within $\softO(m+k^2)$ time.
+
+For a piece with cost $w$ and guide counts $f,g$, call $f+g-w$ its
+gain. Between contacts, replacing the pattern guide fragment by
+the comparison followed by the text guide gives $f\le w+g$.
+The replacement preserves the endpoint phases and translates the
+rest of the guide by a whole number of periods. Interchanging
+the roles gives $g\le w+f$. Hence the gain is at most
+$2\min(f,g)$. For the terminal piece leading to the free end the
+first replacement is still possible, with no phase requirement at
+its free end, so the gain is at most $2g$.
+
+Cut a witness at its contacts. A piece between contacts with positive
+gain has $f,g\ge1$. Its reference advances are at most $2q(f+g)$ by
+the length bound, which also holds for a single edge. The projection
+on the more heavily edited side belongs to that side's cover. Each
+edit on the other side contributes to $\mu_s$. The last piece
+passes at most $\nu_s$ text edits by its length bound. Since the
+pieces pass disjoint lists of edits, the sum of positive gains after
+the first contact is at most $2\mu_s+2\nu_s$.
+
+An optimum with a free end can instead follow its first contact's
+rail all the way to the end of the pattern. This route reaches a
+real text endpoint by the crop margins. The additional text guide
+edits, compared with those counted through the original free end,
+are among the $\nu_s$ marks. Hence the sum of gains after the first
+contact is at least $-\nu_s$, and their negative parts sum to at most
+$2\mu_s+3\nu_s$. Set aside the shifts with $2\mu_s+3\nu_s\ge q/100$.
+There are $O(k^2/q)=O(kR)$ such shifts.
+
+On the other shifts, an interior piece that changes rail satisfies
+\[
+ q\le w+f+g\le 2(f+g)+2\mu_s+3\nu_s.
+\]
+It follows that $f+g>q/4$ and $w+f+g<4(f+g)$. A piece returning to
+the same rail has $w\le f+g$ by the same-rail replacement. In either
+case, a piece containing an off-phase vertex has $f+g>0$.
+Its two advances are at most $q(4(f+g)+1)\le9q\max(f,g)$, so the
+more heavily edited reference projection lies in its cover. An
+initial or terminal portion without a contact advances at most
+$q(K+1)$ on the pattern reference.
+
+\paragraph{Marked cuts and physical rows.}
+Reverse both words and guides. Reflect the two references about the
+original pattern reference end and rotate the reversed period to the
+resulting pattern phase. Use pattern-reference tiles of pitch $\tau$,
+merging a short final remainder with the preceding tile. For a
+change of common phase, merge any initial remainder with the
+following tile too. Include both real end shapes in all halo tests. For each
+residue form the corresponding text grid. Mark the cuts within a
+sufficiently large fixed multiple of $K$ of a cover on their own grid.
+On the pattern grid also mark all cuts within $2q(K+1)+O(K)$ of
+either end. Give every marked cut its incident tiles as labels.
+Add all tiles whose fixed $O(K)$ halo contains a guide edit on that
+axis, and label both pattern end tiles. Take the union of the
+ordinary and merged end shape halo tests in the text list.
+Every edit belongs to constantly many halos on a fixed grid. There
+are $O(k)$ labels on each grid since a cover of length $O(qk)$ in $O(k)$
+components with fixed $O(K)$ margins meets $O(k)$ grid cuts since
+$\tau\ge q,k$.
+
+At any cut incident to an unlabelled tile on both axes, none of the
+off-phase pieces above crosses the cut. For a piece in the text cover
+this uses the $5K$ displacement bound. Neither can an initial or
+terminal portion without a contact reach the cut. Clean margins
+on both axes identify the reference coordinates there with their
+physical lifts, including all retained offsets. Thus every
+designated winner meets each such cut at a rail. Impose this
+restriction at the ends of every unlabelled gap, and call those cuts
+\emph{compulsory}. At a full cut retain physical offsets
+$I=\fragmentcc{-10K}{10K}$ about the text guide lift of its nominal
+reference position. At a compulsory cut retain
+$\mathcal A=q\mathbb Z\cap\fragmentcc{-5K}{5K}$, a set of $O(R)$
+offsets. Reference offsets of witnesses at full cuts translate to
+physical offsets in $I$ since the drift costs at most $E_0$. An edited
+internal cut uses the earliest lift in guide order. At a physical
+pattern end use the actual guide endpoint, including any edits
+of zero reference width there. The lifted row contains
+a vertex of the expanded path even when several reference positions
+share a physical row. This also applies to the merged terminal shape.
+
+From now on $Q$ denotes the rotated reversed period, and $W$ is the
+length-$\tau$ prefix of its repetition. In a reversed crop of physical
+length $N$, a prescribed start $d$ and free end $e$ give the endpoints
+$N-e$ on the initial row and $N-d$ on the terminal row. Use zero at every
+real site of the initial physical interval $I$. Read the prescribed
+terminals whose fixed lifts are within $4K$ of the translated
+pattern end. This keeps all designated sources, since they are
+within $5K$ in reference coordinates and the additional physical
+drift is at most $E_0$. Every additional source gives a permitted
+real free end. The same rail from a compulsory cut also reaches
+this interval. On a component with
+physical height $\ell$ and text centers $c_0,c_1$, its terminal
+offset $v$ is at physical diagonal $v+c_1-c_0-\ell$. This convention
+also applies to the full-translation transfer. For exact cut
+distances the weighted rail scores may be extended by $w(a)+|u-a|$
+because the next distance is $1$-Lipschitz in its source argument, so the
+minimum with the extended scores is unchanged. Between the two
+outer cuts of a nonempty component the nominal guide route and its
+two end corrections cost at most $E_0+20K$. The corrections can use
+the augmented graph of \cref{pre:monge}, since the exterior sites are
+ordered. Retain intermediate scores above $k$. For an internal
+$1$-Lipschitz cap use the strict
+prefix property of \cref{lem:prefix}. Discard artificial cap entries
+before restoring offsets and source weights.
+
+\paragraph{Spread at compulsory cuts.}
+The cost of following a rail from a compulsory cut to the original
+free end is at most $E_0$. This route respects the other compulsory
+cuts, stays in full windows by the guide drift bound, and reaches
+an allowed real free site. Let $V$ count the remaining pattern and
+text guide edits from the nominal cut through the nominal free end.
+The text guide is clean across all rail sites at the cut. The text
+endpoints of these routes differ from the nominal free end only
+within the $\nu_s$ neighborhood. Thus each retained score $w(a)$
+is at most $V+\nu_s$ and at most $E_0$.
+
+For a lower bound take an unrestricted shortest path from that
+rail site to the original free row. Its cost is at most $E_0$.
+Its projection stays within $5K+2E_0$ of the nominal shift, since
+it starts on a retained rail and uses at most $2E_0$ edits after
+projection. The $100K$ incidence margin covers this path.
+Split it into pieces at its contacts, starting at its initial rail
+site. Positive gains sum to at most $2\mu_s+2\nu_s$ by the same
+replacements and disjointness argument. Here a contact-free terminal
+piece advances less than $q(2E_0+1)$, still within the $\nu_s$
+neighborhood because its endpoint is within $5K+2E_0$ of $s+L_0$.
+The text guide count changes from the nominal count by at most
+$\nu_s$ at the free end, with no
+change at the clean cut. Its physical distance is therefore at
+least $V-2\mu_s-3\nu_s$. The same lower bound holds after imposing
+earlier restrictions in the reversed calculation. In particular
+\[
+ 0\le w(a)\le E_0,\qquad
+ \max_{a\in\mathcal A}w(a)-\min_{a\in\mathcal A}w(a)
+       =O(\mu_s+\nu_s).
+\]
+
+More precisely the spread is at most $2\mu_s+4\nu_s<q/20$.
+This conclusion uses only the allowed route on each rail for the
+upper bound and unrestricted distance for the lower bound. It
+survives imposing further full windows that contain these routes.

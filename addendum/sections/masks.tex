@@ -1,0 +1,182 @@
+\section{Sparse Transfers Across a Whole Packet}\label{motion:masks}
+
+For \(p\ge\sqrt R\) this section shows that the actual transfer through a whole light packet equals the virtual one except near a small set \(J_0\) of forbidden diagonals. It is therefore enough to compute the actual comparison from an input list \(S\) to an output list \(T\) (\cref{motion:correction}). The key idea is that a winner far from \(J_0\) can move by one period towards its source and save at least \(p\). The lists have size given by \eqref{motion:mask-size}. A good-turn variant for \(p<\sqrt R\) costs \(\softO(pR(1+R/p+c)(1+R/p+a))\). \Cref{thm:motion} and \cref{pack:local,pack:block} use both versions.
+
+Here $p\ge\sqrt R$. Take $O(R)$ consecutive turns with guarded
+row ends as in \cref{motion:collars}. Require at most $B_0$ moving
+and $RB_0$ stationary primary edits, including the halos. The
+column hull contains the two real windows. The ends have full
+unchanged row guards, so the complete entrance and exit windows
+are separated in column order. Let $A$ be the exact augmented
+matrix and $V$ the virtual matrix through a common whole power.
+Use $\otimes$ for the weighted min-plus action on row vectors.
+Given the actual entering field $f$ let
+\[
+             F=f\otimes A,\qquad H=f\otimes V .
+\]
+Thus $H\ge F$. We use only the samples of \cref{motion:samples}
+near certain exceptional diagonals. The entrance has the bracket
+description there, including the extra explicit positions at a reset.
+The output has that description by the guarded end.
+
+\subsection{Comparisons with a Large Length Difference}
+
+For any fragment $U$ on either axis there is a comparison in each
+direction with a pure fragment of $Z^\infty$. Each has
+$e=O(R^2)$ edits and $d=O(JR^2/p)$ deletions and substitutions
+in its own direction. Indeed concatenate the directed scripts
+of \cref{hist:compact} and compose with the physical primary edits.
+Each physical endpoint uses its fixed lift. Each projected deletion
+or substitution requires such a step on at least one of the
+constituent paths. Reversal of both words keeps the bounds.
+
+An alignment from $U$ to the pure fragment embeds $U$ in a pure
+word of any specified starting phase and length at most
+$|U|+e+p(d+1)$, substituting only letters absent from $Z$.
+Skip to the initial phase and whenever a deletion or substitution
+would occur insert a whole period, using an occurrence of the
+letter if possible. Skip the original mismatched pure letter.
+All later matches retain their phases. Conversely, an alignment
+from a pure fragment to $U$ gives a pure subsequence of $U$
+of length at least $|U|-e-p(d+2)$ at any specified phase.
+Discard each complete period block with a deleted or substituted
+reference letter, the final partial block, and fewer than $p$
+initial letters to fix the phase.
+
+Consequently, when $|U'|-|U|\ge C_1 JR^2$ for a large constant,
+\[
+              \ed(U,U')\le |U'|-|U|+h(U),
+\]
+where $h(U)$ counts letters of $U$ absent from $Z$. Embed the
+shorter fragment in the longer one's pure subsequence.
+Every alignment without a match between two absent letters
+pays at least the displayed right side, since each absent
+letter then requires a deletion or substitution in addition
+to the net length difference. This estimate also applies with
+the axes interchanged.
+
+\subsection{Choosing the Lists}
+
+Put $\beta=C_2 JR^2$ for $C_2$ much larger than $C_1$.
+Measure diagonals as column minus row relative to a common origin.
+Make closed forbidden intervals with radius $C_3\beta$ around
+differences of opposing primary edits and compact supports, taking
+all combinations of the two kinds of marks on the two axes.
+For an interval pair use its interval of differences. Include
+stationary marks and supports measured from either row end,
+and the two ends of both diagonal windows. Use unreduced lifts
+and include point projections. Call this union $J_0$.
+Enlargement covers $O(p^2)$ trims, the $O(R^2)$ guide drift and
+rounding to gates.
+
+There are $\softO(B_0(B_0+a))$ generating intervals meeting the
+relevant band, for $a$ the actual stationary primary edit count
+of this packet with halos. A repeated support is specified modulo
+$\tau$, with $O(JB_0)$ choices. The displacement of a physical
+copy from its nominal coordinate is covered by the dilation.
+There are at most $B_0$ extra moving and $a$ extra stationary
+marks. Only constantly many relative turn indices of a pair can
+meet the $O(k)$ band, as $\tau\ge k$, the support lengths are
+$O(JpR)$ and $\beta=o(k)$. Compute these indices by interval
+arithmetic. Each interval has length $O(\beta)$.
+
+Let $T$ consist of the exit samples within $10\beta$ of $J_0$
+and $S$ of the input samples within $20\beta$ of $J_0$.
+Complete a bracket cut by a dilation with both its gates.
+Include all dirty and clipped samples and the at most two explicit
+cap brackets on input. The output exceptions are already inside
+the dilation by its endpoint and stationary tests.
+Enumerate just the selected gates in the ordered pure runs
+by rank arithmetic. If $d_Y$ counts stationary primary marks
+in the two exterior halos, the two lists together have size
+\begin{equation}\label{motion:mask-size}
+  \softO\big((R^2/p)B_0(B_0+a)+p^2(1+R+d_Y)\big).
+\end{equation}
+This includes constructing the interval union. The scan of the
+underlying restricted guides takes an additional $O(R^2+a)$
+up to logarithms, independent of the physical turn length.
+
+\begin{lemma}[Exact correction on the output list]\label{motion:correction}
+On the two complete real windows,
+\[
+   F|_T=(f|_S\otimes A)|_T,\qquad
+   F(y)=\min\left(H(y),\,\min_{z\in T}\{F(z)+|y-z|\}\right).
+\]
+Here restriction on the input side submits only the indicated sites.
+\end{lemma}
+
+\begin{proof}
+First, if both diagonals are in the same complementary interval of
+$J_0$, the actual and virtual entries agree. Following the guides
+with end corrections costs at most the absolute diagonal difference
+plus $O(R^2+p)$. By displacement an optimum overshoots the interval
+of its two diagonals by at most $O(R^2+p)$. Split the row word into
+guarded dirty factors and pure powers as in \cref{motion:collars},
+using the compact support and the physical edits. A dirty point
+or collar is within $O(p^2)$ of that support or an additional
+mark. Its opposite fragment on the path is pure, by the difference
+test. Apply \eqref{motion:pure-identity} there. For an exact power
+use the power itself. Concatenating the chosen powers gives a
+virtual offer as cheap as the optimum.
+
+At an output gate outside the dilation, suppose a winner starts
+more than $2\beta$ away in diagonal. From the last vertex at
+diagonal distance $\beta$ from the target, the remaining path is
+in the tube of that radius. The suffix words differ in length by
+$\beta$ and no two absent letters match there, since their difference
+would be forbidden. Move the terminal column by one period toward
+the source diagonal. This shortens the column word if longer and
+lengthens it if shorter. The change is wholly in pure letters by
+the exterior tests. The shorter fragment therefore has unchanged
+absent-letter count. The new surplus is at least $C_1 JR^2$.
+The lower bound for the old suffix and the upper bound for the new
+one save at least $p$. The neighboring gate is real and retained
+in the complete window, and the same argument applies backwards
+at an entrance gate.
+
+For $y\in T$ choose a sampled attaining input by interpolation
+and source Lipschitz continuity. If it is outside $S$, the
+diagonals are separated by more than $5\beta$. The reversed
+move saves $p$ on the distance and increases the weight by at
+most $p$. It preserves attainment and goes to an adjacent gate.
+Repeat until reaching $S$, since raw distance strictly decreases.
+This proves the first equality.
+
+At a sampled target outside $T$ with $F(y)<H(y)$ the winning
+diagonals must be farther apart than $2\beta$ by the entry equality.
+The forward move decreases $F$ by exactly $p$ by Lipschitz
+continuity. Strictness persists since $H$ is also $1$-Lipschitz.
+The moves cannot reverse direction and must reach $T$, giving
+an attaining cone. This proves the second equality at samples.
+Its right side is a $1$-Lipschitz upper bound on $F$, so the
+endpoint cone formula for $F$ gives equality between samples as well.
+Only the values on $T$ need an actual chain from $S$ in
+\cref{motion:chain}. No statement about recovering its internal
+scores from this reduced input is needed.
+\end{proof}
+
+
+\subsection{One Good Turn at Smaller Periods}\label{motion:good-turn}
+
+The two identities also have an all-site version for the first
+and last good turns used in \cref{pack:local} when $p<\sqrt R$.
+Each turn and its stationary window enlargement have $O(R)$
+primary and secondary edits. In the embedding and subsequence
+arguments take both $e,d=O(R)$, simply using the compact guide
+and its inverse. The surplus threshold is now $O(pR)$.
+Take $\beta=C_2 JpR$. This covers the $O(JpR)$ support lengths,
+the $O(R)$ drift and the $O(p^2)$ trims. Use all sites in the
+two dilations, with all four real window ends in the common
+forbidden set. The same-complement proof stays unchanged.
+In the descent proof move by one letter toward the opposite
+diagonal. The changed letter is pure and the surplus is still
+above threshold. The absent-letter count of the shorter word
+is unchanged, hence the saving is at least one. Lipschitz
+continuity gives equality and descent reaches the retained
+set, without interpolation. With actual primary charges $c,a$,
+all lists and interval generation cost
+\[
+           \softO\big(pR(1+R/p+c)(1+R/p+a)\big).
+\]
+Here the extra factor $p$ in sampling density has been included
+by charging the entire dilated intervals.

@@ -1,20 +1,54 @@
-\section{Windows and Local Offers}\label{sec:theorem}
+\section{Windows and Scales}\label{sec:windows}
 
-\paragraph{Windows and witnesses.}
-Group consecutive starts into sets of at most $m$ positions.
-Retain the real text through $m+k$ letters after the last assigned
-start or to the actual text end, whichever comes first.
-Every cost-$k$ witness has length at most $m+k$. Thus the $O(n/m)$
-windows suffice. Reversing both strings turns a start into the
-prescribed end of a comparison with an unrestricted initial position.
-On a crop of length $N$ the fragment $[s,e)$ becomes $[N-e,N-s)$
-in local coordinates.
+This section reduces \cref{thm:near-linear} to computing the capped scores of one text window of length at most \(2m+k\) in the range \(k^2\le m\le k^3\), at the cost of a factor \(O(n/m)\) for the number of windows. It also fixes the scale \(R=\Theta(k^{1/4}/\lambda^4)\) and the two derived quantities \(h=k/R\) and \(\mathcal T=m+k^3/R\), which all later sections share. Each later calculation runs in time \(\softO(\mathcal T)\) per window, which is \(\softO(m+k^{11/4})\). \Cref{sec:conclusion} combines these per-window bounds.
 
-We use the following common requirement on the local procedures.
-Each finite answer offered for a start must upper bound the true
-minimum there. At least one call covering each minimum of cost at
-most $k$ must preserve a witness for it. Take the minimum of all offers
-and $k+1$. The first requirement prevents an underestimate. The second
-prevents an overestimate below the cap. A call may cover only a subset
-of the starts. A clipped value at an internal threshold cannot be
-offered as a real cost merely because it equals that threshold.
+\paragraph{Windows.}
+Group consecutive starting positions into sets of at most \(m\) consecutive integers. For each set, keep the
+text up to \(m+k\) letters after its last start, or up to the end of \(T\) if this comes first. Every fragment
+at edit distance at most \(k\) from \(P\) has length between \(m-k\) and \(m+k\), so the resulting
+\(O(n/m)\) \emph{windows} of length at most \(2m+k\) suffice. In a crop of length \(N\), reversing both words
+maps the fragment \(\fragmentco{s}{e}\) to \(\fragmentco{N-e}{N-s}\), so after reversal the free side of an
+alignment is its initial row. Each calculation below offers only upper bounds on the capped scores of real
+starting positions, and, for every \(s\in\Occ_k(P,T)\), some calculation retains an attaining path.
+
+\paragraph{Range and scales.}
+We assume that \(k\le\sqrt m\); the proof of \cref{thm:near-linear} in \cref{sec:conclusion} handles larger thresholds
+using~\cite{KN26}. It suffices to solve one window with \(k^2\le m\le k^3\). Indeed, if \(k^3<m\), we run the algorithm with the
+threshold \(k'\coloneqq\lceil m^{1/3}\rceil\), which satisfies \((k')^2\le m\le(k')^3\) and
+\((k')^{11/4}=O(m)\) for large \(m\), and we cap the scores computed with threshold
+\(k'\) at \(k+1\). Bounded \(m\) is handled by the edit-distance recurrence. In the range \(k^2\le m\le k^3\),
+let \(\lambda\coloneqq\lceil\lg(2k)\rceil\), let \(R\) be the largest power of two with
+\(C_*R^4\lambda^{16}\le k\), and set
+\begin{equation}\label{eq:scales}
+  h\coloneqq k/R\qquad\text{and}\qquad\mathcal T\coloneqq m+k^3/R,
+\end{equation}
+where \(C_*\) is a sufficiently large absolute constant, fixed after the geometric margins. Thus
+\(R=\Theta(k^{1/4}/\lambda^4)\) and \(\mathcal T=\softO(m+k^{11/4})\). Since \(m\le k^3\), bounded \(R\) can
+also be handled directly, so we assume that \(R\) is sufficiently large, and we round integer lengths within
+fixed factors where convenient. Every calculation below runs in time \(\softO(\mathcal T)\) per window.
+
+\paragraph{Parameters.}
+The following parameters are used throughout. Other capital letters denoting local weights, packet sizes or
+thresholds are scoped to their constructions and are introduced where they are used.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Introduced in\\
+\midrule
+\(\lambda,R,h,\mathcal T\) & \(\lceil\lg(2k)\rceil\); the scale \(\Theta(k^{1/4}/\lambda^4)\); \(k/R\); \(m+k^3/R\) &
+\cref{eq:scales}\\
+\(g\) & packet length \(\Theta(k^{1/4})\) for scattered bins & \cref{sec:anchors}\\
+\(q,Q\) & primary period and its primitive word & \cref{sec:primary}\\
+\(b,\tau\) & shift spacing \(q\lceil k/q\rceil\) and tile length \(Cb\) & \cref{cube:contacts}\\
+\(E_0,K\) & sum of the two primary guide costs, and \(k+E_0\) & \cref{cube:contacts}\\
+\(I,\mathcal A\) & full window of offsets, and the offsets allowed at compulsory cuts & \cref{cube:contacts}\\
+\(S(d)\) & offsets of cost at most \(2d\) on a pristine tile & \cref{sec:history}\\
+\(L\) & first successful dyadic scale of the test & \cref{sec:history}\\
+\(p,Z\) & secondary period and its primitive word, \(p<R\) & \cref{sec:history}\\
+\(J\) & \(\lceil20\lg(2k)\rceil\), a logarithmic multiplier of margins & \cref{sec:history}\\
+\(B_0,B\) & \(\lceil R/p\rceil\), and \(\lceil R/\max(p,L)\rceil\) & \cref{sec:condensed,sec:motion}\\
+\(D_0\) & collar length \(\Theta(p^2)\) of a guarded cut & \cref{sec:packets}\\
+\bottomrule
+\end{tabular}
+\end{center}

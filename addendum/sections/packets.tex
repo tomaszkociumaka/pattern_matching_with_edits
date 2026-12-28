@@ -1,0 +1,139 @@
+\section{Weighted Transfers Between Restarts}
+\label{sec:packets}
+
+Between two restarts the moving word passes many guarded turns. Computing each actual transfer separately would be too costly. This section compares the actual field with a virtual one, defined through whole powers of the secondary word \(Z\). The virtual comparison is a min-plus product of integer convex kernels with slopes in \([-p,p]\) (\(K_U\), \(V\), \(C\)), and it factors through guarded cuts (\cref{motion:collars}). The difference between the two fields has bounded total variation, so it is stored by constant runs and updated cheaply. Over all blocks the weighted operations cost \(\softO(k^2R^3)\) (\cref{pack:block}), which \cref{thm:motion} uses.
+
+Use the orientation with the moving word on the row axis. Interchanging
+the literal words gives the other orientation. All column coordinates
+below are physical. A numerical cut has a complete retained interval of
+columns, clipped to the literal word. Weighted sites on it supply the
+minimum of their unit cones. An empty entrance has no offer. Scores
+inside a block are raw integers. A cap at a paid restart is part of
+that block's entering field.
+
+\subsection{Comparisons Through Powers}
+
+Let \(Z\) be the primitive secondary word of length \(p\) in the chosen
+phase. Put \(K_U(n)=\ed(U,Z^n)\) for \(n\geq0\), and set
+\[
+ V(U,W)=\min_{n\geq0}(K_U(n)+K_W(n)),\qquad
+ C(U,W;z)=\min_{a-b=z}(K_U(a)+K_W(b)).
+\]
+For a comparison advancing over the row word \(U\) from column \(s\)
+to column \(t\), use \(V(U,Y\fragmentco{s}{t})\) for \(s\leq t\).
+For \(s>t\) use \(|U|+s-t\). At a repeated row use unit distance.
+These virtual offers dominate the actual augmented distances and are
+\(1\)-Lipschitz in either column. At \(s=t\) the value is \(|U|\)
+by the length bound and the empty power, so the two formulas meet.
+
+Let \(D_0=100p^2\). A gate is a phase-zero position in the specified
+repetition, even when the fragment begins in a different phase.
+
+\begin{lemma}[Prescribing Gates]\label{motion:collars}
+Suppose several internal cuts of a word have disjoint collars of
+\(D_0\) pure letters on both sides, with the cuts at phase zero.
+Against a pure fragment containing a gate, some optimum aligns all
+those cuts to gates. If \(U\) has length at least \(4D_0\) and its
+first and last \(2D_0\) letters are pure with phase-zero outer ends,
+then for every pure fragment \(Y'\) of \(Z^\infty\),
+\begin{equation}
+ \ed(U,Y')=\min_{n\ge0}\bigl(\ed(U,Z^n)+\ed(Z^n,Y')\bigr).
+ \label{motion:pure-identity}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Prescribe the cuts from left to right. In an optimum respecting the
+previous cuts, let \([a,b]\), of length \(\ell\), be the opposite
+interval of the two collars at the next cut. If
+\(\ell\ge 2D_0+p\), choose a gate between \(a+D_0\) and \(b-D_0\).
+Match the two collars at this gate and insert the surplus.
+If \(\ell\le 2D_0-p\), a gate in
+\[
+ [\max(a,b-D_0),\,\min(b,a+D_0)]
+\]
+allows the two opposite fragments to match as a suffix and a
+prefix of their respective collars. Both constructions attain
+the length bound. In the latter range the interval can lack
+a gate only if \(\ell<p\) and \([a,b]\) contains no gate.
+Extend to the next gate, or to the preceding gate if there is
+no next one in \(Y'\). A preceding gate reached this way is
+at or after the last prescribed gate. The extension adds
+\(\delta<p\) letters to the collar comparison. Trimming these
+letters from the adjoining comparison changes its cost by at most
+\(\delta\), which the new collar length bound saves. This leaves
+all earlier cuts prescribed.
+
+If \(|\ell-2D_0|<p\), synchronization of the two pure phases
+gives a comparison of cost at most \(3p\). In each collar an optimum
+therefore has an exact run of length at least \(2p\).
+Primitivity gives a simultaneous phase-zero contact in each half.
+Between them both words are whole powers. Split the target power
+at a gate, distributing its whole periods among the two halves
+to attain the length bound between the contacts. This inserts
+the required gate on an optimum.
+
+For the identity, the triangle inequality bounds each right-hand
+offer from below. If \(Y'\) is empty, choose \(n=0\). This deletes
+all of \(U\), with all prescribed cuts at the same column.
+If \(Y'\) is nonempty and has a gate, prescribe gates at distance
+\(D_0\) from each end of \(U\). Its pure prefix and suffix of
+length \(D_0\), together with the middle of \(Y'\) between the
+two prescribed gates, form a whole power. The three parts of
+the optimum provide the right-hand offer through this power.
+If \(Y'\) is nonempty with no gate, it has length less than \(p\) and is a
+fragment of \(Z^2\). The intermediate \(Z^2\) is a fragment of
+the pure prefix of \(U\). Both transfers attain the length
+bound.
+\end{proof}
+
+All \(K_U\) are integer convex with slopes in \([-p,p]\).
+For convexity, place two start and two end gates in the ordered boundary
+matrix against a sufficiently long common pure word. The comparisons
+of length \(np\) are the two ordered entries, and the crossed ones
+have lengths \((n-1)p,(n+1)p\). The Lipschitz bound follows by adding
+or removing a period. A guarded split \(U=U_1U_2\) gives
+\[
+ K_U(n)=\min_{i+j=n}\bigl(K_{U_1}(i)+K_{U_2}(j)\bigr)
+\]
+by \cref{motion:collars}, including \(n=0\). The slopes for a
+sequence of guarded pieces are obtained by merging their ordered
+difference sequences, starting at the sum of the values at zero.
+The reflected convex convolution \(C\) has slopes in \([-p,p]\)
+and tails of slopes \(-p,p\). For \(|\mu|<p\), its multiplicity
+of \(\mu\) is the sum of the multiplicities of \(\mu\) in \(K_U\) and
+\(-\mu\) in \(K_W\). Minimizing \(C(U,W;z)-\mu z\) minimizes its two
+tilted summands independently, and the difference of the minimizing
+count intervals has length equal to the sum of their lengths.
+The two extreme slopes have infinite multiplicity in \(C\).
+
+At a guarded row cut, an unrestricted virtual comparison factors
+through the complete intervening column list. For a forward pair,
+prescribe the row cut on a minimizing power, then follow that power
+coordinate in the other alignment to obtain the crossing. Conversely
+concatenate the two comparisons through the concatenated power.
+A backwards subcomparison uses the empty power and backwards
+single-coordinate edges. Cancelling backtracking on the two paths by
+\cref{pre:monge} shows that the composition cannot lower the virtual
+value. For a backwards exterior pair the length bound gives the lower
+bound, and splitting at the original column attains it. This permits
+coincident prescribed gates. We use restricted windows only when the
+prescribed enlargement retains a crossing for every required pair.
+
+When an entrance list and an exit list are separated by a common
+guarded column gate \(v\), their virtual matrix is Monge. It factors
+through the two nonnegative counts \(h,i\) as
+\[
+ \min_{h,i}\{K_{Y\fragmentco{s}{v}}(h)
+             +K_U(h+i)+K_{Y\fragmentco{v}{t}}(i)\}.
+\]
+In the orders \(s,-h,i,t\) the three factors are Monge by boundary
+distances and convexity. For any actual or virtual matrix, the
+minimum from the unit cones of weighted sites equals the minimum
+directly from those sites, by the source Lipschitz bound.
+
+\input{sections/packets-variation}
+\input{sections/packets-index}
+\input{sections/packets-local}
+\input{sections/packets-chronology}
+\input{sections/packets-weighted}

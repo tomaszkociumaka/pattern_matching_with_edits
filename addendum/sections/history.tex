@@ -1,0 +1,866 @@
+\section{Pristine Tests and the History of a Cut}
+\label{sec:history}
+
+This section decides how the regular translations of a crop are computed, using tests on one pristine turn only. For dyadic \(d\le R\) we test whether the set \(S(d)\) of offsets of cost at most \(2d\) is large, and we stop at the first success (\cref{cube:two,hist:first-success}). If no test succeeds, a minimum path stays in gaps between cheap offsets for a bounded time, and the score at every cut has a short description of \(\softO(hu)\) unit-slope pieces at density \(u\) (\cref{hist:profiles,hist:no-success}). These descriptions drive the rounded transfers through joint tiles (\cref{hist:rounded}), for a total of \(\softO(m+k^3/R)\) (\cref{hist:dense}). If some test succeeds, either the same holds after a failed compact search, or the turn has a compact template with a secondary period \(p<R\) (\cref{hist:compact}). That case is handled in \cref{sec:condensed,sec:packets,sec:motion}.
+
+Work in one residue of the real reversed crop of \cref{cube:contacts}.
+Put $h=k/R$, and assume $k\ge C R^4\log^{16}(2k)$ with sufficiently large
+absolute constants as in \eqref{eq:scales}.
+The ordinary turn has length $\tau=Cb$ and is a whole number of
+primary periods. The shift pitch, compulsory rails and literal source
+and terminal sites are those of \cref{cube:contacts}. A common change
+of phase of the two grids preserves this assignment. Construct the
+labels on the chosen grid, keeping the same shift list and literal
+ends. A cut at a literal end or in a merged shape uses its actual
+physical lift.
+
+\subsection{The First Successful Test}
+\label{cube:tests}
+
+Let $I$ be the full offset interval and let $I^+$ be a symmetric
+integer enlargement of width $O(k)$. Interpret $Q^\infty$ in both
+directions for these reference comparisons. Choose the enlargement to contain
+all ordinary offsets used below, including the fixed enlarged lists
+for restarts. Choose the turn multiplier after these constants. At
+phase $\xi$ use the pristine matrix and its diagonal
+\[
+ M_\xi(x,y)=\ed(Q^\infty[\xi,\tau+\xi),
+                         Q^\infty[\xi+x,\tau+\xi+y)),
+ \qquad g_\xi(x)=M_\xi(x,x).
+\]
+The matrix is Monge in increasing offsets and $1$-Lipschitz in each
+argument. The lower bounds are $M_\xi(x,y)\ge |x-y|$ and
+$2M_\xi(x,y)\ge g_\xi(x)$. The latter follows by moving the target
+endpoint by $|x-y|$. The diagonal is $2$-Lipschitz and all primary
+rails are zero sites. For any offset between $x$ and $y$, changing
+both ends gives $g_\xi(z)\le M_\xi(x,y)+|x-y|$. A comparison through
+offset zero shows that all entries on $I^+$ are $O(k)$.
+
+Use chunks of length $\Theta(k)$ and broad intermediate windows on
+the pristine comparison. The offset-zero upper bound and the change
+of diagonal along a path ensure that all optimum pairs on $I^+$ have
+a split in these windows. The static products in
+\cref{pre:hierarchy,pre:product} give an entry oracle and the entire
+diagonal in $\softO(k^2+k\tau)=\softO(m+k^2)$ time. Here the primary
+period supplied by \cref{pre:structure} has $qk=O(m)$.
+
+When a full tile uses the physical lifts of its centers, write $a,c$
+for the guide edits on the two words with their two end halos. Write
+$X$ for the physical row word, and $y_0,y_1$ for the entering and
+leaving column centers. For the actual tile matrix $M_{ij}$,
+\begin{equation}\label{cube:perturb}
+ \|M_{ij}-M_\xi\|_\infty=O(a+c),\qquad
+ |y_1-y_0-|X||=O(a+c).
+\end{equation}
+A restricted guide maps the physical row word to its pristine word
+at its reference endpoints up to the included edits. The reference
+lifts of the column endpoints differ from the prescribed offsets by
+at most the drift within the two halos. Correct the two endpoints
+and apply the triangle inequality. If a guide has several lifts at
+one position, count its closed projected edits, so the endpoint
+correction includes all such jumps. This proof works with either
+axis first. For a merged exterior shape or a true corner, make the
+comparison at its own literal endpoints.
+
+\begin{lemma}[Two Copies]\label{cube:two}
+Let $S(d)=\{x\in I^+:g_0(x)\le2d\}$. For $1\le d\le R$, if
+$|S(d)|$ exceeds a sufficiently large constant times $d^2$, one can
+find a primitive word $Z$ of length $p=O(kd/|S(d)|)$ and a guide of
+cost $O(d)$ from $W$ to a whole power of $Z$. The work after the
+pristine preparation is $\softO(\tau+k+d^2)$.
+\end{lemma}
+\begin{proof}
+Duplicate each qualifying diagonal comparison to obtain an
+occurrence of $W^2$ at cost at most $4d$. Apply the local alternatives
+of \cref{pre:structure} to $W^2$ and the primary repetition covering
+these occurrences, at budget $4d$. The compared lengths differ by
+$O(k)$ and are comparable. The sparse alternative covers the starts
+by $O(d)$ intervals of length $O(d)$, which cannot contain $S(d)$.
+The periodic alternative supplies a primitive root and a pattern
+guide of cost $O(d)$. Its occurrence intervals contain
+$O(d(1+k/p))$ tested starts, hence $p=O(kd/|S(d)|)$.
+
+Split the guide of $W^2$ at a lift of the central physical seam.
+The two images of $W$ align through $W$ at cost $O(d)$, so there is
+an exact run of length $\Omega(\tau/(d+1))>p$ by the large count
+cutoff. Their phases coincide on that run. Their initial phase
+difference, which is the first image length modulo $p$, is therefore
+within $O(d)$ of a multiple of $p$. Change the far endpoint of the
+first image by this amount. Rotate the primitive root to the first
+image's phase. This gives the stated whole-power guide. If its image
+length is $\tau'$, repeated copies and the two end corrections also give
+\begin{equation}\label{eq:cube-secondary}
+ \left|M_0(x,y)-\ed(Z^{\tau'/p},Z^\infty[x,\tau'+y))\right|=O(d).
+\end{equation}
+\end{proof}
+
+\begin{lemma}[First Success and Rotation]\label{hist:first-success}
+Test the dyadic $1\le d\le R$ in increasing order and stop at the
+first $L$ with $|S(L)|>C_1Lh$. If none succeeds, $|S(d)|=O(dh)$ for
+all tested $d$. Otherwise \cref{cube:two} gives $p<R$ and an
+$O(L)$-cost whole-power guide. All the failed bounds at $d<L$
+remain available. At any common phase $\xi$,
+\[
+ g_0(x)\le 2g_\xi(x),\qquad g_\xi(x)\le 2g_0(x).
+\]
+In the successful case, uniformly in $\xi$,
+$|\{x\in I^+:g_\xi(x)\le 2v\}|=O(vk/L)$ for $v\ge1$.
+\end{lemma}
+\begin{proof}
+Choose $C_1$ larger than the constant in \cref{cube:two}, since
+$L\le h$, and large enough that its period bound gives $p<R$.
+For rotation, follow a diagonal optimum of cost $e$ twice in the
+two cyclic repetitions. At the requested cut on the first word,
+the second coordinate differs from the synchronized rotation by
+an imbalance $\delta$. There are equally many insertions and
+deletions in one copy, so $2|\delta|\le e$. The segment between the
+two copies of this cut costs $e$ and advances $\tau$ on both axes.
+Correct its two opposite ends at cost at most $2|\delta|$. This
+proves each inequality. At threshold $2v$ use the dyadic ceiling
+of $2v$ in the unrotated test when it is below $L$, and otherwise
+use $|I^+|=O(k)$ with $v=\Omega(L)$.
+\end{proof}
+
+\subsection{Extracting a Compact Guide in Both Directions}
+
+Fix $J=\lceil20\log_2(2k)\rceil$. Given a first success, let
+$\Theta=C_2(J+1)R/p$ with a sufficiently large constant $C_2$.
+Choose a common seam at a phase-zero gate of the repeated $O(L)$
+guide. Require a pure collar of radius a sufficiently large constant
+times $p^2+R$. The forbidden arcs around guide edits have total
+length $O((L+1)(p^2+R))=o(\tau)$. Include the rounding distance $p$
+when forbidding arcs, so $\Omega(\tau/p)$ gates remain. Also choose a
+gate with only $O(p^2)$ pattern cuts whose closed primary-reference
+neighborhood of radius $40p^2$ meets a primary pattern edit. At
+every other ordinary pattern cut this leaves at least $20p^2$
+physical matches on each side in the same secondary phase, using
+the seam collar. Each primary mark affects $O(p)$ of the candidate
+gates modulo $\tau$, up to a constant for the end halo. Averaging over the surviving gates gives
+$O(kp^2/\tau)=O(p^2)$ such cuts. The gate can be chosen by adding
+interval counts on the ordered lifts. At the $O(p^2)$ affected cuts
+later distinguish the incident pattern labels, equivalently adding
+a positive charge of order $R$ there. Isolate real end shapes
+separately. This costs $O(p^2R)=O(k)$ in the pattern charge array.
+Cutting the original script at the chosen gate and exchanging its
+pieces gives the $O(L)$ stationary script in the new phase. The
+secondary word is always phased at that gate. Use $M,g$ for the
+new pristine comparison and its diagonal, built as above. The
+failed tests refer to the original phase.
+
+If $L\le C_3\Theta$ for a sufficiently large $C_3$, the script and
+its inverse already meet \cref{hist:compact} below. Otherwise
+$\Theta<L/32$ by choosing $C_3$ sufficiently large. On the fixed
+interval $I^+$ let $\mathcal E$ contain the offsets within
+$C_4(p^2+R)$ modulo $\tau$ of a difference of two closed physical
+mark projections on the repeated stationary script. Include both
+signed differences between such a projection and the seam. Use a
+large absolute $C_4$. There are $O(1)$ lifts per center in $I^+$.
+The further $R$-enlargement $\mathcal E^+$ satisfies
+\begin{equation}\label{hist:exceptions}
+ |\mathcal E^+|=O((L+1)^2(p^2+R)),\qquad
+ |\mathcal E^+|/L=O(R^3)=O(h).
+\end{equation}
+Here and below the size of an interval union includes its integer
+sites. Search all $O(kR)$ pairs with $|x-y|\le R$ for one with
+$x\notin\mathcal E$, cost $e=M(x,y)\le R$, and
+$e-|x-y|\le\Theta$. If none exists keep this exclusion certificate.
+
+\begin{lemma}[A Common Compact Template]\label{hist:compact}
+In the small-$L$ case or after a successful search, the pristine
+turn has an $O(R)$-cost guide to a whole power of the \emph{same}
+phased $Z$ as the stationary $O(L)$ guide. It also has alignments
+from the turn to a whole power and from a whole power to the turn,
+each with cost $O(R)$ and $\softO(R/p)$ deletions and substitutions
+in the indicated direction. The compact script and both directed
+scripts have their projected edits inside a common collection of
+$\softO(R/p)$ intervals of total length $\softO(pR)$. The interval
+boundaries can be taken at phase-zero gates with pure collars of
+length $\Omega(p^2)$, disjoint from the seam's pure collar. The
+powers can have different lengths. If $q\le k$, this outcome implies
+$k/q=\softO(R/p)$.
+\end{lemma}
+\begin{proof}
+For small $L$, group the original marks by gaps of length $O(p^2)$,
+pad by the same order of length and round inside the pure gaps to
+gates. The edit count is $O(L)=\softO(R/p)$, so this gives the
+support bound. The two orientations of the original script suffice.
+
+Otherwise fix the recovered optimum of the successful edge. Group
+stationary marks separated by at most $100D_0$, with $D_0$ a large
+constant times $p^2$. Around each group take a factor $U$ whose
+boundary is a gate in an exact run, with $D_0$ pure letters on either
+side. Use disjoint collar pairs. This is possible by choosing the
+padding inside the intervening gaps and rounding by at most $p-1$.
+Every point of a factor or its collars is within $O(p^2)$ of a
+mark. The seam lies in the pure complementary part.
+
+Each compared word contains one complete copy of every such factor
+and its collars. For the opposite word, the omitted or added arc
+between $x$ and $y$ lies in its pure exterior gap. The alignment
+stays within $R$ of its start diagonal. When it sees a factor or
+collar on either axis it sees only pure letters, outside the
+opposite factors and collars, on the other axis. Otherwise that
+start would be in a forbidden mark-difference interval. The same
+bound excludes the two ends of the opposite fragment from the
+factors and their collars. In particular the subpaths across all
+the collar pairs, on both axes, can be chosen disjointly.
+
+Prescribe a gate on the opposite pure fragment at each such
+boundary whenever possible. Write $l$ for the pure advance opposite
+the pair of collars. If $l\ge2D_0+p$, a gate with $D_0$ letters on
+each side permits matching the collars and inserting the surplus.
+If $l\le2D_0-p$ and the fragment contains a gate, there is a gate
+at distance at most $D_0$ from both ends. Match its two sides as
+the suffix and prefix of the collars and delete the surplus. Both
+replacements attain the length bound. In the remaining range
+$|l-2D_0|<p$, changing phases and length costs at most $3p$.
+An optimum therefore contains an exact run of at least $2p$ in each
+collar, by its length $D_0$ and the $3p$ bound on the number of
+edits. Primitivity gives a simultaneous gate in each run. Between
+these gates distribute whole periods of the target over the two
+source parts so both signed length differences have the sign of
+their sum. This again attains the length bound on that segment.
+Thus the gate surgery preserves the optimum. If the opposite
+fragment contains no gate, leave the original subpath. Such a
+failure costs at least $2D_0-p$, so there are $O(R/p^2)$ failures.
+
+Orient the optimum from its shorter word to its longer one, in
+either direction at equality. For each physical factor $U$ its
+two occurrences give a pure fragment aligned to $U$ and $U$ aligned
+to a pure fragment, in this order of orientation. Their subpaths
+are disjoint over both copies and all factors. The sum of their
+edits is at most $R$, and their deletions and substitutions total at
+most $e-|x-y|\le\Theta$. Synchronize the comparisons on the actual
+rank in $U$, interleaving pure-only steps at fixed ranks. With
+$\alpha,\beta$ the two pure coordinates at their actual phases,
+each step is either a match of all three letters, a surplus insertion
+increasing $\beta-\alpha$ by one, or a step charged to a deletion
+or substitution in one of the comparisons. Each edit is charged
+only on its own subpath.
+
+Record each excursion of $\beta-\alpha$ away from a multiple of
+$p$, and each deletion or substitution outside these excursions.
+A complete excursion either uses a deletion or substitution, or
+uses at least $p$ surplus insertions. An incomplete excursion
+can occur only at a failed boundary. For $p=1$ record each surplus
+insertion separately. There are $O(R/p+\Theta)$ recorded pieces.
+Within any excursion a run of triple matches has length less than
+$p$ by primitivity. Between those runs there is a charged edit or
+a piece boundary. Thus the recorded pieces span $O(pR)$ actual
+letters in total, counting zero-width physical projections as
+points. Outside the recorded pieces the two alignments are exact
+and have the same phase on the physical letters.
+
+Use the extracted pure fragment on each $U$ in each indicated
+orientation and keep the original pure gaps. Pad each failed
+boundary by fewer than $p$ pure letters to reach a gate, using the
+corresponding axial edges in that direction. There are $O(R/p)$
+extra edits. All splices are now at phase zero. Take either one
+of the scripts, reversing its direction if necessary, as the
+compact guide. Merge the recorded intervals across $O(p^2)$ gaps
+and pad into common phase-zero collars in the pure segments.
+This adds $O(p^2)$ physical length per recorded piece or failed
+boundary. The original seam's pure collar stays outside this
+collection by choosing it larger than the padding constants. The
+bound is $O(R/p+\Theta)$ intervals of total length
+$O(pR+p^2\Theta)$, as required.
+
+An exact remaining segment of length at least $q+p$ would have
+periods $q$ and $p$. The periodicity lemma then gives period $\gcd(q,p)<q$. A complete
+length-$q$ factor in this segment would be a proper power,
+contradicting the primitivity of $Q$. In the regime $q\le k$ the turn
+has length $\Theta(k)$ and its pure complementary segments have
+total length $\Omega(k)$. The number of these segments gives
+$k/q=\softO(R/p)$.
+
+Recovering the optimum costs $\softO(R^2)$ using the furthest
+reaching edit recurrence with longest common extensions and
+predecessors. Expanding one path and performing the local
+surgeries and synchronization takes $\softO(\tau+R^2)$ time.
+Enumerating the exceptional intervals and searching the pairs
+costs $\softO(kR+R^2)$ using the pristine matrix. All preparations
+fit $\softO(m+k^2)$.
+\end{proof}
+
+\subsection{Absolute Scores and Arbitrary Restart Phases}
+
+\begin{lemma}[One Physical Cap]\label{hist:cap}
+Fix a translation and a component between its true entrance and exit.
+At a physical vertex $(i,j)$ write $d=j-i-o$, with the physical
+origin $o$ of \cref{int:static} fixed throughout the translation. Suppose all
+true entering sites have nonnegative weights and $|d|\le A_0k$ for
+a fixed constant $A_0$. Choose an integer $D=\Theta(k)$ with
+$D\ge A_0k+k+1$. On ordinary full cut lists containing all real
+vertices with $|d|<D$, any sequence of exact transfers and caps
+\[
+ C(d)=k+1+\bigl||d|-D\bigr|
+\]
+returns the same clipped ordinary field as the raw prefix from the
+true entrance. Every strictly subcap path survives each enforced
+list and each applied cap. The same holds with the axes exchanged.
+At the real terminal the true minimum through $k$ is preserved.
+\end{lemma}
+\begin{proof}
+Every edit path costs at least its absolute diagonal change, even
+in the augmented graph. The function $C$ is $1$-Lipschitz. An
+artificial score $C(d_0)$ contributes at least
+$C(d_0)+|d-d_0|\ge C(d)$ at any later diagonal. The same inequality
+shows that each prefix of a strictly subcap winner is strictly
+subcap at its own diagonal. At $|d|\ge D$ the cost from a true
+source is at least $|d|-A_0k\ge C(d)$, so every strictly subcap
+winner stays in the indicated real tube. On that tube the ordinary
+forward paths split at all the retained cuts. Outside the strict
+range both fields clip to $C$. An augmented contribution between
+ordered exterior ends can be made forward by \cref{pre:monge}.
+Transposition replaces $d$ by $-d$ if the nominal origin is also
+negated. Finally $C(d)\ge k+1$ proves the assertion at the genuine
+terminal, including equality at $k$.
+\end{proof}
+
+Use absolute scores for the cap. A numerical normalization by one
+scalar subtracts the same scalar from the cap. The constant in $D$
+can also make the cap larger than the $O(k)$ same-rail upper costs
+at every compulsory site. A component with no finite entering
+site can be omitted. Even if its least weight exceeds $k$, continue
+the raw calculation whenever a subsequent cut needs the exact field.
+Only final reporting can ignore all values above $k$. Choose the
+ordinary window margins before the turn multiplier to retain the
+physical tube. A sampled numerical interpolation implements the transfer on
+these same full lists. Only the compact calculation needs
+these wider internal windows. Its real free sources are still
+exactly those specified on the physical $I$, and the compulsory
+sites remain the true rails. The point oracle can retain synthetic
+offers from earlier resets, since clipping at the present cut
+eliminates any effect on a strict answer.
+
+For history bounds it is useful to use a comparison grid at the
+phase of the queried full cut. At a compulsory or true free entrance let $\phi$
+be its common nominal reference phase, after removing the
+translation. Choose $0\le \rho<\tau$ with $\phi+\rho$ at the
+queried phase modulo $\tau$. Use the first ordinary cut at
+$\phi+\tau+\rho$, then cuts of pitch $\tau$, ending at the queried
+cut. Use one sufficiently wide common offset interval at all
+these ordinary cuts to include the physical tube. This grid
+is used only to bound description sizes and creates no numerical
+versions. The added restarts are in interior turns
+at least one full turn from either corner, with the fixed enlarged
+real margins. Thus the first cut exists and is ordered after all
+entering sites, also in transposed order. The ordinary comparison
+at the tested common grid uses these same shapes, with any first
+short remainder merged into its neighboring tile. The real end
+itself is kept separately. A short physical component for which
+there is no such ordered first cut uses its literal corner
+comparison instead.
+
+At a compulsory entrance $x\in q\mathbb Z$. The first pristine row
+in horizontal order is
+\[
+ \ed(Q^\infty[\phi,\phi+\tau+\rho),
+     Q^\infty[\phi+x,\phi+\tau+\rho+y))=M_{\phi+\rho}(x,y).
+\]
+The common prefix of length $\rho$ cancels. In transposed order the
+actual source is on the other side of the corner. With the same
+convention for the signed offset in the processing orientation,
+the pristine comparison is
+\[
+ \ed(Q^\infty[\phi-x,\phi+\tau+\rho),
+     Q^\infty[\phi,\phi+\tau+\rho+y)).
+\]
+Cancel the common prefix of length $\rho+x$ if nonnegative, and
+prepend a common prefix of length $-\rho-x$ otherwise. Both
+operations give $M_{\phi+\rho}(x,y)$. For edit distance, a common
+first letter can be matched without loss by the recurrence for
+its first row and column, so adding or cancelling a common prefix
+preserves the distance. All comparisons with physical letters
+still use the actual corner. Its restricted primary guides and
+end corrections give the same perturbation bound as
+\eqref{cube:perturb}, with halos for the longer first step.
+
+At a true free entrance restrict the physical starting weights to
+its allowed zero sites. In the first step, moving the pristine
+source from offset zero to $x$ changes either of the first matrices
+or the corresponding row of $M$ by at most $|x|=O(k)$. This gives
+$O(k)$ error for the first step, including the endpoint lift and
+guide corrections. Keep the true free sources at their actual coordinates.
+
+\subsection{Suffix Durations and Cone Deficits}
+\label{hist:profiles}
+
+On each separate grid precompute backward estimates of the
+perturbation, including the incident tiles and the $\Theta(k)$
+bonuses at the actual pattern ends. For each dyadic length $l$ use
+blocks of $l$ turns. Charge to a cut the mass of its block and a
+constant number of preceding blocks, with constant-turn halos,
+divided by $l$. A suffix of length in $[l,2l)$ is covered by these
+blocks, including the one extra first-step halo. Sum these
+estimates over scales. Each edit or end bonus has bounded block
+overlap at one scale, so the two arrays $\alpha_i,\gamma_j$ have
+separate sums $\softO(k)$. Their computation takes
+$\softO(1+m/\tau+k)$ per residue. Keep incident tile bounds in the
+same arrays, round positive retained estimates up dyadically, and
+label the two incident tiles on that grid whenever the estimate
+is at least one. Charging an omitted estimate below one to the
+baseline one preserves the local bounds. At a queried cut use
+$u=\max(1,\alpha_i,\gamma_j)$, rounded up if necessary. Every
+suffix of $l$ steps on its analytical grid has perturbation at
+most $C_5u(l+1)$ for any offsets. Over the whole history the
+perturbation is $O(k)$ by bounded halo multiplicity. For a history
+of $t$ steps after a true free entrance the first-step bonus gives
+$u(t+1)=\Omega(k)$. The same bounds hold for any larger $u$.
+
+Fix an absolute $A$ sufficiently large compared with $C_5$. At
+levels $j=0,\ldots,J$ set $\theta_j=A(j+1)u$, and take the maximal
+runs of $g>\theta_j$ on the ordinary offset list. Call them gaps.
+A gap has a bordering good site on at least one side, since zero
+is a rail. Distinct levels are nested and the exterior gaps can
+have just one bordering site. In the estimates below take $u$
+small enough for the cheap-site counts specified subsequently.
+
+At a compulsory entrance start at the actual rails with their
+finite weights. A cone extension gives the same first comparison
+by source Lipschitz continuity, so the first selected source can
+still be taken at an actual rail. At a genuine free entrance
+start the gap analysis on the first ordinary list, with its exact
+raw field from the real free row. This first comparison includes
+all admissible free sites even if their physical offsets are
+outside the ordinary lists. Its scores are nonnegative. At any
+subsequent light cut the end bonus gives $t-1=\Omega(k/u)$, where
+$t$ includes the first actual step. The light ranges below all
+have $u=O(R)$ and $k\gg R$, so losing the first step changes only
+the constant in this lower bound.
+
+Waiting on a primary rail and then moving to the target gives a
+competitor within $O(k)$ of the least true source weight. From a
+free source the first move to a primary rail costs $O(k)$ by the
+endpoint bound and the first-step estimate. A minimum ending in a
+level-zero gap has a last entry into it. This is immediate from a
+rail source. In the free case a path staying in the gap from the
+first ordinary list would pay $\theta_0/2$ on each of the $t-1$
+subsequent pristine steps, before error $O(k)$. This contradicts
+the competitor for sufficiently large $A$. Thus every last entry
+starts within the ordinary lists or at a compulsory rail and
+crosses a present good border. The same competitor gives a root
+internal duration bound $O(1+k/u)$ from the lower bound per
+internal step. Every ancestor gap of a final bad site then has a
+last entry as well.
+
+Fix such a gap $G$ at level $j\ge1$, an optimum ending at offset
+$r\in G$, its last entry $x\to y$, and the $T$ internal steps
+following that entry. Let $T'$ be the internal duration following
+the last entry into its parent. Sort the two multisets of sources
+and targets of the $T$ internal steps independently and pair them
+by rank. Monge can only lower their pristine cost. Removing the
+common intermediate multiset leaves only $y$ versus $r$. Hence
+the rematched displacements have disjoint interiors, all in $G$,
+with total length $|r-y|$. Indeed the difference of the cumulative
+counts is zero outside the interval between $y$ and $r$ and is
+constantly $1$ or $-1$ inside it.
+
+A rematched edge of pristine cost $e$ and displacement $l$ satisfies
+$e\ge\max(l,\theta_j-l)$. The latter inequality follows from the
+source's diagonal value and target Lipschitz continuity. Its
+positive loss from $l+\theta_j$ is at most
+$\min(\theta_j,2l)$. Each displaced integer unit has its lower
+endpoint at a site with $g\le2e$. Denote by $\mathcal L_j(G)$ any
+valid upper bound on the sum of these losses for the gap, uniformly
+in the selected optimum. The old internal cost is at least
+$|r-y|+T\theta_j-\mathcal L_j(G)$.
+
+For $T\ge1$ replace the child entry and suffix by $x\to a\to r$,
+where $a$ is the crossed good site. The pristine cost is at most
+$|x-r|+2\theta_j$. If the parent entry is earlier and $T\ge2$,
+split that entry through its crossed good site $a'$ and wait there
+$T-2$ times. This uses precisely the $T-1$ spare edges. The
+parent displacement sum is unchanged, and the two legs and waits
+cost at most $T\theta_{j-1}$ extra. Replay the intervening edges at
+the delayed times. For $T=1$ the parent entry is unchanged. If the
+entries coincide and $T\ge2$, use $x\to a'$, the $T-2$ waits and
+$a'\to a\to r$. Both crossed sites are in order between $x$ and $r$.
+Charge the edge $a'\to a$ using $g(a')$ by target Lipschitz
+continuity. At coincident entries with $T=1$ use just $a$ in the
+middle. These replacements keep the first source, so they also
+apply when the first edge is an actual corner. All changes lie
+in the last $1+T'$ steps. Using the perturbation bound for each
+history, optimality and the old entry lower bound $|x-y|$ give an
+upper bound on the old internal pristine cost of
+\[
+ |r-y|+T\theta_{j-1}+2\theta_j+O(u(1+T')).
+\]
+Consequently a uniform upper bound $B(G)$ on $1+T$ obeys the
+recursion, for an absolute constant $C_6$,
+\begin{equation}\label{hist:duration}
+ B(G)=C_6\bigl(1+(\theta_j+\mathcal L_j(G))/u\bigr)
+                     +B(\operatorname{parent}(G))/8.
+\end{equation}
+Here choose $A$ to make the perturbation coefficient at most
+$1/8$ after division by $Au$. Round $B$ up if needed, absorbing the
+rounding in $C_6$. The formula also bounds the case $T=0$. Initialize
+roots with $C_6(1+k/u)$.
+
+For the raw history field $f$ on the last row, the deficit below
+the smaller available endpoint cone is at most
+$O(\theta_jB(G))$. In fact changing the final suffix to $x\to a$
+followed by $T$ waits ends at the original final time at $a$.
+The old suffix pays at least $|x-a|+|r-a|$ before perturbation.
+The competitor pays at most $|x-a|+(1+T)\theta_j$, plus the two
+suffix perturbations when compared with the optimum. This bounds
+$f(a)+|r-a|-f(r)$. Taking the smaller available cone can only
+lower the deficit. The argument includes one-ended gaps and
+the case where the entry is the final edge.
+
+\paragraph{Cheap sites and loss bounds.}
+There are three uses of the estimates. In each, with the indicated
+$H$, at every level the sites with $g\le\theta_j+2u$ have size
+$\softO(H(\theta_j+u))$, and the disjoint gaps have
+$\sum_G\mathcal L_j(G)=\softO(H\theta_j)$.
+
+\begin{enumerate}
+\item If there was no success, use $H=h$, the tested phase and
+$u\le R/(16A(J+1))$. All the small diagonal thresholds are covered
+by the failed tests. For costs $e\le2\theta_j$ charge at most two
+per displaced unit on the cheap set at the dyadic ceiling of
+$2\theta_j$. For $2\theta_j<e\le R/2$, positive loss requires
+$l>e/2$. In the dyadic class with ceiling $v$ charge
+$O(\theta_j/v)$ per unit on the cheap set at $v$. Above $R/2$
+a positive loss similarly costs $O(\theta_j/R)$ per displaced
+unit of the full offset interval. Each class contributes
+$O(h\theta_j)$.
+
+\item If the compact search failed after a success, use $H=h$ on
+the common guarded phase for $1\le u\le R/p$. The thresholds
+$\theta_j+2u$ are at most $\Theta$, by the choice of constants.
+The rotation inequality and dyadic ceilings put these shallow
+sites, and the displacements of edges of cost $e<L/8$, in the
+corresponding original failed sets. Charge the latter by two per
+unit up to $2\theta_j$ and by $O(\theta_j/v)$ per unit at larger
+dyadic ceilings $v$. Each of these charges has level sum
+$O(h\theta_j)$. For $L/8\le e\le R$, positive loss implies excess
+$e-l<\theta_j\le\Theta$. Thus the source is in $\mathcal E$ and
+the entire displacement lies in $\mathcal E^+$. In particular
+this applies to every length-only edge in this cost range. Since
+$\Theta<L/32$, a positive loss in this range requires
+$l>e/2\ge L/16$. Charge $O(\theta_j/L)$ per unit there and use
+\eqref{hist:exceptions}. Above $R$ use $O(\theta_j/R)$ per unit of
+the full interval.
+
+\item To price an added reset after a first success, use $H=k/L$ at
+the arbitrary reset phase. For $u>L/(16A(J+1))$ the whole list
+already has $O(k)=\softO(Hu)$ sites. Otherwise the final assertion
+of \cref{hist:first-success} applies to all diagonal thresholds.
+The charge up to $2\theta_j$ is again two per displaced unit, and
+above $2\theta_j$ is $O(\theta_j/v)$ on the cheap set at its dyadic
+ceiling $v$. There are $O(\log(2k))$ classes since the entire
+pristine matrix has entries $O(k)$. This use changes only the
+analysis of the field and the number of reset probes.
+\end{enumerate}
+
+For the first two cases the gap allowances are constructive. Use
+the appropriate rates above times the corresponding set sizes
+intersected with $G$. Prefix counts on the original failed sets,
+$\mathcal E^+$ and the full interval give these sizes. A small-cost
+class uses its one stated larger cheap set. No winning path is
+needed to compute an allowance.
+
+\paragraph{Retaining a disjoint cover.}
+Initially keep only the gaps at level $J$ with at least $u$ sites.
+Process ancestors bottom up. If an ancestor has more than $2^l$
+kept descendants at some distance $l\ge1$, replace all its kept
+descendants by that ancestor. Each kept gap remains disjoint and a
+kept gap at level $j$ contains at least $2^{J-j}$ original kept
+leaves, by induction on replacements. There are only $O(k)$ leaves,
+so every retained depth is at least $J-\log_2(O(k))$. Expanding
+\eqref{hist:duration} on these gaps, the root terms are negligible.
+Any other local term is charged with total multiplier at most
+$\sum_{l\ge0}2^l8^{-l}=O(1)$.
+
+At one level every ancestor used has at least $u$ sites. The first
+$\lfloor u\rfloor\ge u/2$ sites inside the gap from a good
+border have $g\le\theta_j+2u$ by diagonal Lipschitz continuity. These sets
+are disjoint at this level. The cheap-site estimate therefore
+bounds the number of such gaps by $\softO(H(1+\theta_j/u))$.
+Together with the loss estimate this gives
+$\sum_{G\,\mathrm{kept}} B(G)=\softO(H)$.
+The complement contains only final-level good sites and discarded
+short gaps, hence has length $\softO(Hu)$ by the same estimate.
+Distinct retained gaps cannot be adjacent since the lower of their
+thresholds would join them. Each bordering good site therefore
+remains available as an endpoint. Cover the complement by its
+consecutive runs, using each run's two ends and twice its length
+as a deficit bound and $\theta_J+2u$ as their good-site threshold.
+
+The raw integer field is $1$-Lipschitz. Its deficit below the
+smaller of the endpoint cones is monotone on each flank of the
+cone envelope, since each flank has slope $1$ or $-1$. Thus each
+gap needs $O(1+\theta_jB(G))$ unit-slope runs and singleton
+exceptions. Including the complementary sites gives a total
+$\softO(Hu)$ description. If the incident tile charges are
+$a,c=O(u)$, the sum over covering intervals of one plus the
+threshold, the deficit bound and $a+c$ is also $\softO(Hu)$.
+Build the covers of the first two cases by scanning the diagonal
+and storing the parent links and descendant counts by depth.
+There are logarithmically many densities and levels. After the
+pristine preparation their total cost is $\softO(k)$.
+
+\begin{lemma}[Reading the Exact Reset Field]\label{hist:reset}
+At an added ordinary full reset after the first success $L$, the
+clipped absolute field costs $\softO((k/L)u)$ probes given exact
+point access through the preceding actual component. The bound
+uses no smaller analysis threshold on that actual computation.
+It holds at any common reset phase, with either orientation and
+with the genuine free or compulsory entrance specified above.
+\end{lemma}
+\begin{proof}
+Apply the arbitrary-phase history case just proved, using the
+first-step formulas at the actual corner. By \cref{hist:cap}, the
+clipped analytical field and the clipped actual field coincide on
+the requested full list. Its cap consists of constantly many
+affine pieces of slopes $1$ and $-1$ in the physical offset. Taking
+the minimum with it preserves Lipschitz continuity and increases
+the number of records by only a constant factor. Bisect the list,
+stopping on a singleton or when the signed endpoint difference
+saturates the interval length. Such an interval has that forced
+unit slope. At each depth only intervals with a breakpoint or
+singleton continue, so the claimed number of records pays for
+all probes up to a logarithm. A unit-slope record supplied to a
+source-Lipschitz comparison is represented by its cheaper
+endpoint. If a subsequent numerical transfer uses sampled
+brackets, it must implement this same clipped input on the full
+real interval, including the cap's cone minima.
+\end{proof}
+
+\subsection{Rounded Transfers for Sparse Histories}
+
+\begin{lemma}[One Union of Levels per Sign]\label{hist:rounded}
+Use the ordinary tile and shared physical windows of
+\cref{cube:thin}, with incident charges $a,c=O(R)$. Let an input
+profile $f$ have the gap and good-run cover of \cref{hist:profiles}.
+On a gap with one or two bordering sites of $g\le\theta$ assume
+deficit at most $B$ below their smaller cone. On a run with
+$g\le\theta$ use both ends and twice its length as $B$.
+Let $\Lambda$ be the sum of one plus the threshold,
+deficit bound and $a+c$ over its cover intervals. The exact
+ordinary output profile can be computed in
+\[
+ \softO\bigl((1+\min(a,c))\Lambda+(1+a)(1+c)R\bigr)
+\]
+time beyond the shared preparation and reading the given input.
+The same bound covers requests for a subset of its real output
+sites, apart from the cost of listing the requests.
+\end{lemma}
+\begin{proof}
+In physical coordinates measured from the entering row and its
+column center, use the potentials $\phi_\sigma(x,y)=\sigma(y-x)$
+for $\sigma\in\{-1,1\}$. Adjust each vertex score by subtracting
+its potential. Adjust each edge cost by potential at its source
+minus potential at its target. The adjusted costs are nonnegative,
+including reverse axial edges. The zero-cost axial directions
+are the free directions on each side. Transposition exchanges
+the signs in the local coordinates, while the physical potential
+is unchanged.
+
+Write $\xi=y_1-y_0-|X|$ for the physical center drift in
+\eqref{cube:perturb}. On a gap or good run with a left endpoint
+$z$, threshold $\theta$, and deficit bound $B$, use the band
+\[
+ [f(z)-z-B,\ f(z)-z+\theta+C_7(a+c)-\xi]
+\]
+for sign $+1$. The upper endpoint bounds the adjusted score at
+every target in the interval by the route from $z$. With the
+right endpoint use sign $-1$ and the band
+$[f(z)+z-B,\ f(z)+z+\theta+C_7(a+c)+\xi]$.
+An optimal source on either exterior side satisfies the lower
+bound for that side by Lipschitz continuity. For an internal
+source the smaller endpoint cone supplies a sign satisfying its
+lower bound. A one-ended gap reaches the corresponding end of
+$I$, so the available endpoint still covers all cases. For a
+good run twice the length suffices for the internal source bound.
+The adjusted prefix costs are nondecreasing along a path. Thus
+an optimum to every target has a sign for which every adjusted
+prefix value belongs to the chosen band, including equality at
+its ends.
+
+For each sign let $D_\sigma$ be the union of the integer levels of
+all its bands. Sort and merge the intervals and enumerate their
+union. Its size, summed over the signs, is $O(\Lambda)$. Initially
+retain the actual sources whose adjusted weights lie in the
+union. On the full entering side these ranges are found by binary
+search on the monotone adjusted input. After each reported
+boundary transfer round its adjusted minimum upward to the least
+allowed level at least that minimum, or to infinity when absent.
+The rounding is monotone and preserves minima. A free-direction
+closure on a side is just a running minimum from its free-upstream
+end, and commutes with rounding. At an enlargement pad with
+infinity on the real side before free closure.
+
+Each finite stored value is the adjusted score of a feasible
+augmented walk plus nonnegative slack. Along a required optimum
+whose prefixes belong to the union, induction shows that rounding
+at each needed crossing leaves a value at most its own prefix.
+Indeed its continuation is available, and rounding cannot exceed
+the next prefix, which is an allowed level. Thus the two rounded
+sweeps retain every requested optimum, taking their minimum after
+restoring the potentials. The exterior ends are ordered and the
+physical windows and end cuts are those of \cref{cube:thin}. Its
+ordinary winners split through precisely these windows, including
+its two actual end regions in vertical order. This also proves
+exactness with the augmented walkers, by \cref{pre:monge}.
+
+For one sign write $w=|D_\sigma|$. On a complete side the closed
+rounded list is monotone with at most $w+1$ runs including infinity.
+Use the free-upstream endpoint of each finite run in a weighted
+boundary query. Its free walk covers the rest of the run. The
+potential adjustment changes only row and column constants in
+boundary matrices. Batch the endpoint tests in \cref{pre:monge}
+and bisect to recover the rounded runs. Equal rounded endpoints
+certify the intervening constant run. Each clean run of cells uses
+logarithmically many full matrices and takes $\softO(1+w)$.
+A precomputed product through its full windows rounds only the
+reported output, which preserves the same paths.
+
+For a marked cell there are $s=\softO(1+\max(a,c))$ slices and
+$O(R)$ actual rows. Close its complete top before splitting, use
+both copies of a seam and feed every actual site of the previous
+right edge into the next slice. An actual exterior side supplies
+its sources or probes at their own ranks. At a shared bottom
+corner the old value is among the new incoming candidates. For
+free rightward motion the new corner is no greater than the old
+one, giving nonincreasing concatenated bottom lists. For free
+leftward motion downward motion is free too. Then the old corner
+is at most every old right-edge value and at most the top value
+at the seam. Every new top value is at least that seam value, so
+nonnegative adjusted costs and upward rounding leave the new
+corner equal to the old one. This gives nondecreasing concatenated
+lists. The same statements hold with infinity and with a
+zero-height cell, for which the exact one-dimensional augmented
+matrix allows either horizontal direction at its appropriate
+cost. Thus both the top and the bottom use only $O(w+s+1)$ runs
+over all slices of one cell. The full short sides cost
+$\softO(s(1+R))$ in total, so the cell costs
+$\softO(1+w+s(1+R))$. In transposed order the original top and
+bottom are the corresponding actual exterior sides, as in the
+shared physical mesh. The closures used here preserve their
+actual points. Summing over the $O(1+\min(a,c))$ marked cells and
+clean runs proves the claimed bound. After restoring the two
+potentials, merge the minimum of the two affine-run lists by
+scanning their interval endpoints and the active intercepts.
+Scan the resulting differences once, coalescing consecutive
+edges of the same unit slope and keeping singleton exceptions.
+This takes linear time in the lists and lets the next transfer
+use the description bound at its own entrance density.
+\end{proof}
+
+\begin{lemma}[The Low-Density Exit]\label{hist:no-success}
+If the first test has no success, at each ordinary cut with
+$1\le u\le R/(16A(J+1))$ the raw fields and signed cover have
+size and allowance $\softO(hu)$. If a first success is followed
+by a failed compact search, the same statement holds on the
+common guarded grid for $1\le u\le R/p$. In either case a joint
+tile with both ends in this range uses \cref{hist:rounded},
+with $u$ the larger scale at its two ends. A one-sided product
+can read the same descriptions on its actual full boundary lists.
+\end{lemma}
+\begin{proof}
+These are the first two cheap-site and loss estimates of
+\cref{hist:profiles} and their retained covers. Use full raw
+fields on the ordinary sweep grid. An actual optimum assigned
+to this branch has the stated compulsory contacts and crosses
+all full lists by \cref{cube:contacts}. If the first corner is
+compulsory, take its actual rail weights and their cone extension
+when a full source row is needed. The first true free corner
+uses exactly the supplied free weights. Actual end shapes and
+higher densities receive the separate applications below.
+\end{proof}
+
+\subsection{Higher Densities and the Regular Exit}
+
+\begin{lemma}[Dense and High-Density Applications]\label{hist:dense}
+The regular shifts in either outcome of \cref{hist:no-success}
+can be processed in $\softO(m+k^3/R)$ time, producing feasible
+capped offers and attaining all assigned minima through $k$ at
+the actual terminals.
+\end{lemma}
+\begin{proof}
+In the no-success case distinguish on each grid both incident
+tiles of every cut whose own density exceeds $R/(16A(J+1))$.
+The separate sums bound the number of these labels by
+$\softO(k/R)$. Include the pattern end tiles. In the failed-search
+case distinguish those with own density above $R$, the
+$O(p^2)$ exceptional pattern cuts from the seam choice, and the
+actual pattern end tiles. These also give $\softO(k/R)$ labels.
+Include a split-price bonus of order $R$ at spoiled pattern cuts
+when expressing prices through the two arrays. The total bonus is
+$O(p^2R)=O(k)$. These designations cost only the stated label
+counts and keep the original contact assignment valid.
+
+A distinguished joint uses the full physical comparison from
+\cref{sec:dense}. Its numerical input and output are the real
+full lists of size $O(k)$. The dense preparation and applications
+cost $\softO(m+k^3/R)$, including both actual pattern ends.
+Literal exception shifts from the contact partition retain their
+separate end calls.
+
+In the failed-search case consider a nondistinguished cut of
+density greater than $U=R/p$. Its preceding ordinary pattern
+row has a protected terminal phase-zero guard of length
+$\Omega(p^2)$, from the common phase and the spoiled-cut
+exception. The stationary text lookback uses its actual endpoint
+lifts, with charge $O(R)$ on the enclosing ordinary tile and halos,
+since the cut is nondistinguished. Apply \cref{rej:high} on the
+last actual ordinary slab, with its entering weights. It gives
+$\softO(k/p+p^2R)$ records or probes, and a high nondistinguished
+joint application takes $\softO(k/p+pR^2+p^2R)$. These prices are
+$\softO(k/p)$ since $k\ge CR^4$ and $p<R$. The two true pattern
+ends and separations too short for that guard are in the dense
+end shapes. At a mixed low/high interface use the actual low
+input records or read its low output probes, of size
+$\softO(hU)=\softO(k/p)$. Each high joint has on one grid an
+incident cut of own density greater than $U$. The separate sums
+and the opposite label incidence bound give at most
+$\softO(k^2/U)$ such joints. Their total application cost is
+$\softO(k^2h)$.
+
+For low joints write $\alpha,\gamma$ for the larger incident
+estimates on their respective axes, each at least one, so
+$u=\max(\alpha,\gamma)$. The first term of \cref{hist:rounded}
+is bounded by $\softO(h((1+c)\alpha+(1+a)\gamma))$, since
+\[
+ (1+\min(a,c))u\le (1+c)\alpha+(1+a)\gamma.
+\]
+Each pair of opposing labels occurs together or adjacent at only
+$O(1)$ shifts per residue. The separate mass and density sums
+bound the total by $\softO(k^2h)$, including input reads. The
+second term of the rounded transfer totals $\softO(k^2R)$ by
+the same pair count. This is within the target since $R\le h$.
+
+Use the one-sided products of \cref{sec:catalogue}. They
+preserve the unrestricted last ordinary slab on its full
+window, since only its outer ends are restricted and the
+internal checkpoints keep every minimizing comparison there.
+Thus \cref{rej:high} uses the genuine weighted input of that
+slab even when only the product is evaluated. A full boundary
+has price $\softO(h(1+u))$ in the low cases, and in the high
+nondistinguished case its bracket price is at most
+$\softO(h(1+u))$ since $u>U$. Use $\softO(k)$ at distinguished
+boundaries. Original full boundaries have an opposing incidence
+or a paid actual end. The opposing pair count pays the former by
+the separate density sums. For an extra catalogue cut strictly
+inside a one-sided range, both opposite incident tiles are
+unlabelled. A retained positive opposite estimate would have
+labelled them. Thus the cut price there uses only the own-axis
+retained density, its baseline one and its own distinguished
+status. The total of these prices on each labelled grid is
+$\softO(kh+k\cdot k/R)=\softO(kh)$. The minimum-price cuts of
+\cref{sec:catalogue} then cost $\softO(k^2h)$ over all occurrences,
+including the rail lists at any opposite compulsory endpoint.
+The pure compulsory-to-compulsory ranges use the stored products
+or scalar from that section. Their application bound
+$\softO(R^3(1+m/b))$ is within $\softO(m+k^3/R)$ since $b\ge k$
+and $R^3\le k$.
+
+The raw fields use feasible paths between the actual lists.
+Compulsory contacts and real full windows retain the assigned
+optimum, and an external pair in the real reporting problem
+uses ordered endpoints. Undo the reversal and apply the final cap
+at $k+1$, preserving equality at $k$. The sweep, preparation and
+all comparisons above therefore have the claimed cost and output.
+\end{proof}

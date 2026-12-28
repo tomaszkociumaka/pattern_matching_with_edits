@@ -1,0 +1,271 @@
+\subsection{Propagation of Internal Injections}
+\label{pack:chronology}
+
+The values on the output masks of \cref{pack:local} are injected as weighted sites, and they must reach every later input mask. This subsection orders injections and reads by bisecting the row layers. It turns each separated pair into a Monge family on two auxiliary rectangles \eqref{pack:aux}. Pairs without a protected gate are swept inside short charts. The time is nearly linear in records and queries, plus \(\softO(p^2T_XT_Y)\) per turn and depth. \Cref{pack:block} uses it for \(p<\sqrt R\).
+
+Inject each recovered \(T\) value as a weighted site at its own row.
+For each subsequent \(S\) read take the minimum of the direct
+virtual prefix and the exact virtual continuations of earlier
+injections. A same-layer continuation is a unit cone. A shorter
+actual path in a local chart may also supply an offer. All offers
+are feasible upper bounds on the actual prefix optimum, by
+concatenation and \cref{pre:monge}. For attainment it suffices to
+consider the virtual prefixes and injections. Induct on the moving
+factors using \eqref{pack:localid}. In the virtual branch take an
+attaining source at the preceding cut and its already exact
+representation in terms of an earlier injection or the initial
+entrance. The unsplit virtual comparison from that representation's
+source costs no more than the two successive virtual comparisons.
+The cone branch gives a new exact injection. This proves equality
+on the full cut lists although the implementation reads only
+the required \(S,T\). The optional actual chart offers preserve it.
+
+\paragraph{Prescribed splits and power witnesses.}
+A pair separated by a guarded row cut \(u\) and a guarded column
+gate \(v\) can be divided into two pieces on each axis. If an
+earlier source is \((x_s,s)\) and a later target is \((x_j,y)\), put
+\[
+ L_s(z)=C(X\fragmentco{x_s}{u},Y\fragmentco{s}{v};z),\qquad
+ N_j(z)=C(X\fragmentco{u}{x_j},Y\fragmentco{v}{y};-z).
+\]
+Its virtual cost is \(\min_z(L_s(z)+N_j(z))\) by distributing a
+common power at the two cuts. Coincident endpoint cuts are allowed.
+An empty piece has kernel \(K_{\emptyset}(a)=pa\) for all \(a\ge0\).
+At an unrestricted split of a power of \(n\) copies one has
+\[
+  \min_{0\le a\le n}\{pa+K_U(n-a)\}=K_U(n)
+\]
+by the slope bound, with equality at \(a=0\). Thus the split
+formula also holds at an endpoint. Keep all nonnegative allocations
+in each profile at a fixed \(z\). Both profiles are convex. Every
+tested word fragment has polylogarithmic whole power access as in
+\cref{pack:local}.
+
+We also use any attaining crossing of a prescribed moving cut
+in a virtual comparison. Obtain a common number of copies by
+convex minimization of the sum of the two kernels and distribute
+it among the guarded factors using the slope counts. The
+cumulative copy count at the moving cut specifies a power
+coordinate. In the stationary alignment locate a physical crossing
+of this count. The cumulative allocated counts identify a single
+piece by binary search. Inside a pure piece use a length-bound
+path. For a dirty piece store witnesses at the doubling joins of
+its power tables. For a join, the ordered boundary products
+through the full intermediate side give a witness by the dyadic
+restriction construction of \cref{pack:static}. Its extra work
+is nearly linear in the two rectangle dimensions, summed over
+the distinct doubled widths. Use the children in the order of
+power ranks. Lengths repeated at different ranks use the same
+tables. If an endpoint lies in one child and the other is in the
+other child, read the joined product at their appropriate boundary
+ranks, restrict the minimization to split ranks between the two
+ordered endpoints, and descend on the side of the prescribed
+coordinate. Period translates of identical children use the same
+join indices in relative coordinates. If
+both lie in one child descend immediately. Indeed an arbitrary
+partial power in a one-ended dirty-piece query puts the terminal
+on a fixed physical side and the varying source on a pure
+end side, or in the reversed roles for a prefix. Every descendant
+comparison likewise uses original boundary sides or an attained
+site on the split side. One can clamp an augmented intermediate
+witness to the ordered interval without raising cost, by the
+Manhattan formula and endpoint Lipschitz continuity. For a power
+above the affine cutoff use the table at the cutoff and add the
+remaining pure copies at the physical end (at the beginning in
+the reversed query). This gives an optimal crossing there too.
+The short pure tables may store the same indices for their
+\(O(p^2)\) terminal versions, within their \(\softO(p^4)\) cost.
+Thus a witness does not require scanning either an implicit
+power or a long pure run.
+
+\paragraph{Chronological division.}
+Bisect the distinct physical row layers. After resolving the left
+half, all its insertion weights are known. Compare them to the
+queries in the right half before resolving that half. Each
+earlier insertion and later query meet at their first separating
+node. Within a layer merge cones, respecting the prescribed order
+of reads and injections. For backwards pairs, the entry is
+\(x_j-x_s+s-y\). Suffix minima in ordered column rank handle
+them in nearly linear time.
+
+For ordered pairs assign a source \(s\) to its first protected
+column gate at or after \(s+D_0\). A target \(y\) admits ranks
+through the last gate at or before \(y-D_0\). Use a canonical
+dyadic cover of this prefix in gate order and take the largest
+gate in a node as its separator \(v\). Every assigned pair
+contains both collars of that gate. Use the phase-zero moving
+cut \(u\) at the time split. Only participating sources and
+targets enter a node. Their total multiplicity in these two
+binary trees is polylogarithmic. A missing eligible gate is
+handled on actual charts below.
+
+\paragraph{Two auxiliary rectangles.}
+For a node with a separator choose an integer \(B'\) with
+\(B'p\geq |X|+|Y|+100D_0+p\), using the packet's full literal
+hulls, and put \(A'=32B'\). The zero-copy offer and the length
+bound ensure that \(|z|\leq B'\) in the preceding minimum
+through the common power. With \(P_s,T_s\) the two physical
+prefixes before the split, and \(P_j,T_j\) the suffixes, there
+are exact identities on this count interval.
+\begin{equation}
+ L_s(z)=V(P_sZ^{A'},T_sZ^{A'+z}),\qquad
+ N_j(z)=V(Z^{A'}P_j,Z^{A'-z}T_j).
+ \label{pack:aux}
+\end{equation}
+To verify the first, prescribe the cuts before the pure
+extensions. For counts \(a,b\) assigned to the physical pieces
+the cost of making both preferred totals equal is \(p|a-b-z|\).
+Taking the larger total attains this with nonnegative pure
+counts. Increasing the smaller preferred total by raising the
+corresponding physical allocation costs at most that penalty.
+Thus equality of preferred totals may be required, giving
+\(L_s(z)\). For the second, prescribe the cuts after the pure
+prefixes. The same calculation has penalty \(p|a-b+z|\).
+Raising the count of an empty piece by one costs exactly \(p\),
+so this adjustment also works at a coincident cut. For instance
+if \(P_s\) is empty and \(z>0\), the equality \(a-b=z\) requires
+\(a\ge z\). The auxiliary lengths and coordinates are represented
+arithmetically.
+
+In the first rectangle the row word ends in \(Z^{A'}\) after
+\(u\), the column word ends in \(Z^{A'+B'}\) after \(v\), and
+the tested terminal columns are \(v+(A'+z)p\).
+Build the envelope of the weighted \(L_s\) in increasing
+insertion layer order. For a new source at \((x,t)\), let \(Q(r,z)\)
+be the common suffix from row \(x\), column \(r\), to the tested
+terminal. An old offer splits at this row by gate prescription.
+Its raw cost is at most \(|P_s|+|T_s|+p|z|\leq2B'p\).
+The row suffix includes the entire \(A'p\) extension. Hence every
+attaining old crossing is at or before \(v+3B'p\). At the
+source's own layer one may take its own column. On this whole
+crossing range and all tested terminals the suffix is Monge because
+the pure gap before the earliest tested terminal contains a
+common protected column separator. Find a crossing \(r\) of an
+attaining old label by the power witness procedure above.
+
+We use the following search both here and on the real exit.
+Let \(\Delta(z)\) be the new weighted row \(Q(t,z)\) minus the
+old envelope and test at \(z\). If its old witness crosses at
+\(r<t\), comparison with just that old row implies
+\(\Delta(z')\geq\Delta(z)\) for \(z'\leq z\) by Monge. If
+\(r>t\), the inequality holds for \(z'\geq z\). If \(r=t\),
+the tested value is a global minimum. In particular every
+sublevel set is an interval since a higher interior point between
+two lower ones would violate the direction inequality at
+that point. Find a minimum by bisection, retaining the best
+tested site and discarding the indicated strict half. The two
+flanks of a minimizing site are monotone, so two more bisections
+give its strict winning interval. Replace that interval and
+retain old labels at ties. Each insertion adds at most two
+breakpoints and the total splice cost is nearly linear in the
+number of sources. A label may occupy several intervals.
+
+The second rectangle has row word \(Z^{A'}X\fragmentco{u}{\mathrm{end}}\)
+and column word \(Z^{A'+B'}Y\fragmentco{v}{\mathrm{end}}\).
+The literal position \(v\) has auxiliary coordinate
+\(V_0=(A'+B')p\). Rank \(z\) starts at column \(s_z=(B'+z)p\)
+of the first row. At each participating layer \(j\) use the
+row prefix \(U_j=Z^{A'}X\fragmentco{u}{x_j}\). Allow the
+entire auxiliary column list at this layer. Write \(D_j(z,y')\)
+for its virtual value from \(s_z\), using \(|U_j|+s_z-y'\)
+for backwards pairs. At a requested column
+\(y'=V_0+y-v\) the value is \(N_j(z)\).
+
+Three properties on these full lists justify the weighted search.
+First, \(D_j(\cdot,y')\) is convex. If \(y'\geq V_0+D_0\),
+prescribe the two pure-prefix cuts and use the second calculation
+in \eqref{pack:aux}, including at \(x_j=u\).
+If \(y'\leq V_0+D_0\) the forward column fragment is pure and
+starts at phase zero. The end collars on \(U_j\) and
+\cref{motion:collars} yield the ordinary distance, equal to
+\(\min_{i\geq0}(K_{U_j}(i)+|ip-(y'-s_z)|)\).
+This formula also gives the backwards cost. For a fixed residue
+\(a\in[0,p)\) and length \(ip+a\), the two neighboring candidate
+values are \(K_{U_j}(i)+a\) and \(K_{U_j}(i+1)+p-a\).
+Their minimum is convex in \(i\), by convolution with the
+two-point convex sequence, extending \(K_{U_j}(i)=|U_j|-ip\)
+for \(i<0\). These formulas give polylogarithmic entry access.
+
+Second, \(D_j\) is Monge in \(z,y'\). Up to \(V_0+D_0\)
+it coincides with the augmented ordinary boundary matrix.
+From \(V_0+D_0\) onward the common protected column cut at
+\(V_0\) gives the separated Monge factorization. The two agree
+at the common column, so the adjacent row differences are
+monotone over the whole list.
+
+Third, every prefix row factors through the entire intervening
+list at any earlier participating layer, with the same
+continuation for every \(z\). For a forward pair prescribe the
+intervening row gate on the optimum through a power and lift the
+corresponding count to the column alignment. Such a column is
+in the intervening list, whether it is in the artificial prefix
+or in the literal suffix. Every composed offer upper-bounds
+the direct value by concatenation and cancellation. For backwards
+exterior endpoints the length bound gives the lower bound and
+the split at the original source column gives equality. At a
+repeated layer use unit distance. In particular, the
+factorization is available on unqueried auxiliary columns
+and at a separator coinciding with the first participating row.
+It requires no Monge assertion about an overlapping interior
+virtual suffix.
+
+Each interval \(I\) of the first map carrying label \(s\) now
+has row
+\[
+          \min_{z\in I}\{w_s+L_s(z)+D_j(z,y')\}
+\]
+on the second rectangle. Evaluate by convex search on \(I\).
+These disjoint ordered supports give a Monge family, and each
+row factors through the common continuation just proved.
+Apply the deletion and ordered owner search of \cref{pack:owners}
+to the participating layers, testing viability on the whole
+implicit column list. Distinct intervals use separate labels
+even if they carry the same source. The time is nearly linear
+in the source records and query records, with no factor \(p\)
+and with no enumeration of the auxiliary lengths.
+
+\paragraph{Pairs without an exposed gate.}
+Count the entire compact support as marked here. Include a skirt of
+\(O(p^2)\) pure letters up to the first gate with both required
+margins on each side, merging overlapping charts. Index the remaining
+runs by cumulative gate counts for predecessor and rank searches.
+If such a forward fragment meets a mark, it lies in one padded
+stationary chart because between distinct charts the retained exact
+run contains a protected gate at the prescribed distances.
+Increase the chart padding by a fixed constant for incomplete
+end cells. A fragment meeting no mark lies in a single pure run.
+Gates there are spaced \(O(p^2)\) apart up to \(O(p^2)\) end
+margins, and a run omitted between merged charts has length
+\(O(p^2)\). This gives the bound \(M\) of \cref{pack:local}.
+For \(x_s<x_j\) the intervening row word contains a pure prefix
+of length at least \(M+p\). The first \(p\) possible starting
+phases include that of the stationary fragment. Deleting the
+remaining row letters attains the length bound \(x_j-x_s-(y-s)\).
+Minimize this affine offer over
+the eligible earlier columns in the same exact run using an
+ordered range minimum. For the other pairs run an actual
+chronological sweep inside each chart. Keep every chart column,
+insert the earlier weights at their layers and read the actual
+required targets. An ordered path for the pair stays inside
+the chart. Extra offers of the sweep remain feasible.
+
+At one depth of the time division, the swept row intervals
+of a chart are disjoint up to endpoints and lie in an
+\(O(k)\) neighborhood, since both sites are in the numerical
+band of that literal chart. The chart length is \(o(k)\)
+and the primary pitch is at least a constant times \(k\).
+The compact actual sweep of \cref{motion:direct}, with dense
+chart values at all its interfaces on this short axis, costs
+\(\softO(p^2 t_Y T_X)\) for a chart of \(t_Y\) stationary
+tiles over these turn neighborhoods, plus the participating
+site lists. Indeed dirty tile pairs have both sides explicit
+at cost \(\softO(p^2)\) each. A pure moving piece against the
+chart uses the affine surplus law if its length exceeds the
+chart length plus its surplus cutoff. Otherwise its length
+is \(O(p^2t_Y)\), and doubling the chart's matrix against a
+period gives the needed pure width in that time. The
+ordinary Monge read uses all chart columns in either case.
+A partial pure piece at a time boundary is charged to that
+boundary. Summing over charts yields \(\softO(p^2T_XT_Y)\)
+per enlarged turn and time depth. No per-query power slope
+enumeration is needed.

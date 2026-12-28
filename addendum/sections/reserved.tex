@@ -1,0 +1,65 @@
+\subsection{The Two Static Orientations}\label{int:static}
+
+Let $X,Y$ be the reversed pattern and crop. Write their physical-to-reference
+coordinates as
+\[
+  x+\gamma_X+\varepsilon_X(x),\qquad
+  y+\gamma_Y+\varepsilon_Y(y)
+\]
+where the origins are the reference starts, including their whole turns,
+and $|\varepsilon_X(x)|+|\varepsilon_Y(y)|\le E_0$.
+When the original shift was $s$, the reflected translation is
+$\Delta=-s$ and the physical origin is
+$o=\Delta+\gamma_X-\gamma_Y$. This formula follows by equating the
+two nominal reference positions after adding $\Delta$ to the first.
+If the reference phases are reduced modulo $q$, adjust $\Delta$
+by the removed whole turns as well. In particular consecutive
+physical origins are still spaced by $b$.
+
+In the first static comparison the second word is $Y$, and the first
+axis is periodic with phase $\gamma_Y$ at zero. On an exact run map
+the pattern row $x$ to $x+o+\varepsilon_X(x)$. In the second one
+the first word is $X$, and the second axis is periodic with phase
+$\gamma_X$ at zero. On an exact run map column $y$ to
+$y-o+\varepsilon_Y(y)$. The translations preserve the letters since
+$\Delta$ is a whole number of periods. On each exact run the map is
+a translation. Each guide edit gives one packet of length at most
+one, including a point break. The static diagonals in use have
+width $O(k)$, with the physical sign of a potential retained even
+when advancing through columns.
+
+Partition a reference length $b$ into $O(1+b/k)$ intervals of
+length $\Theta(k)$ and repeat this partition. For each distinct
+interval with its fixed enlargements prepare a pristine pair of
+periodic neighborhoods by \cref{batch:thin}. This costs
+$\softO(k^2+kb)=\softO(k^2+m)$, since $qk\le m/128$.
+For each occurrence on a literal axis install the restricted guide
+edits by persistence, translating the local indices using the lifts.
+Every edit belongs to constantly many enlarged neighborhoods.
+The exterior copies need at most $O(k)$ extra letters in total
+for endpoint trimming or extension. Building the two tables and
+their checkpoint trees of \cref{sec:presentations} thus costs
+$\softO(m+k^2)$ over the entire crop.
+
+In particular, on a one-sided comparison, one of these two tables
+contains every needed letter after translation. Given two windows
+of $O(k)$ positions with specified unrestricted ends along a clean
+run, build their complete matrix in $\softO(k)$ time by multiplying
+the factors of \cref{sec:presentations}. This works for arbitrary
+physical cuts. A route via the primary guides and two end corrections
+costs $O(k)$ for ordered endpoints, so the enlarged intermediate
+windows preserve every required minimum. When the exterior windows
+contain incomparable pairs their separation in the direction of
+the sweep is $O(k)$ and a single enlarged neighborhood suffices.
+External pattern cuts use physical pattern rows. At an internal
+end we may instead take a full window on a physical text row,
+with the other end of either type. When text is clean, translate
+its columns in the second comparison and retain literal pattern
+coordinates for the checkpoints. Choose the first and last
+pattern checkpoints strictly between the two entire exterior lists,
+using a rectangle-side matrix for each corner. The unchanged
+flanks in \cref{motion:buckets} provide this clearance. If the
+checkpoints meet, use a single enlarged crop. In transposed
+order a vertical boundary is traversed in decreasing physical text
+order, as required by \cref{pre:monge}. These choices take the same
+$\softO(k)$ time per matrix.

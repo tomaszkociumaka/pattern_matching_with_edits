@@ -1,0 +1,182 @@
+\subsection{Local Calls for \(p<\sqrt R\)}
+\label{pack:local}
+
+For small secondary periods the whole-packet identities of \cref{motion:masks} are too coarse. This subsection proves the per-factor identities \eqref{pack:localid}. Away from the masks \(S,T\) the actual result is the virtual result corrected by cones from \(T\). Each enlarged turn then costs \(\softO(p^2T_XT_Y)\) in masks and \(\softO(T_X(pR+p^2a))\) in direct reads, after \(\softO(p^2R^2+p^4)\) preparation per packet. \Cref{pack:chronology} propagates the values read on \(T\).
+
+A light packet has \(O(R)\) turns and a good turn at either end.
+Fix the stationary gate spacing and chart padding first, as below.
+Let \(M=O(p^2)\) bound the length of any unmarked stationary fragment
+with no gate at distance at least \(D_0\) from both ends.
+Choose a multiple \(D_X\) of \(p\) of order \(p^2\), at least
+\(M+p+2D_0\). Reserve \(4D_X\) pure letters on either side of
+each moving turn seam. Within a middle turn trim the pure runs
+around dirty factors so that each dirty factor begins and ends
+with \(D_X\) pure letters, rounding to phase-zero gates. Merge
+across a residual pure power shorter than \(2D_X\), absorbing
+a short end remnant into the adjacent dirty factor if necessary.
+Only \(O(p^2)\) letters per boundary are added. Keep the two
+outer good turns whole. Each interval between consecutive distinct
+row layers now has a pure prefix and suffix of length \(D_X\)
+\emph{inside that interval}. In particular the internal cuts are
+guarded, and different cuts have disjoint \(D_0\) collars.
+
+Take their numerical column lists with the descending width margins
+of the packet construction. In particular every required comparison
+from the packet entrance factors exactly through earlier cuts on
+its enlarged lists. One way to see the needed margin is to let
+\(\Delta\) be the difference of endpoint diagonals. The guide offer
+costs \(|\Delta|+O(E+p)\) in a hull with \(E\) guide edits.
+At a synchronized crossing of an attaining virtual pair its two
+prefixes and two suffixes cost at least
+\(|d|+|\Delta-d|\), where \(d\) is the displacement from the starting
+diagonal. Thus all crossings overshoot the interval of exterior
+diagonals by at most \(O(E+p)\). The same inequality holds for an
+actual optimum. Clipping is to the literal domain. The first and
+last good turns leave every middle window separated from both
+exterior windows by \(\Omega(k)\).
+
+For a middle dirty row factor \(U\) of length \(u\) and guide cost
+\(d\), put \(b=C_0(u+(2d+2)p)\) for a sufficiently large fixed
+constant. In its source and target windows take \(S,T\) to be the
+sites within distances \(20b,10b\) of the stationary marked
+intervals or of the common set of all four window ends,
+in the same physical column coordinates. Count point marks on the
+closed projection. Let \(F\) be the actual result from the finite
+\(1\)-Lipschitz input \(f\) and \(G\) its virtual result. Then
+\begin{equation}
+ F|_T=(A(f|_S))|_T,\qquad
+ F(y)=\min\{G(y),\min_{t\in T}(F(t)+|y-t|)\},
+ \label{pack:localid}
+\end{equation}
+where \(A\) is the actual rectangle. For the first identity an
+attaining source outside \(S\) is far from the target in \(T\).
+For a backwards pair, moving it one site towards the target saves
+one raw unit. Otherwise the first \(b\) columns after the source
+are pure. Split an actual optimum at their end, compare the
+opposite row prefix to the last \(b-1\) columns instead, and
+apply \cite[Section~11.2]{KN26} at the actual phase. This saves one raw
+unit and the source weight increases by at most one. Repeating
+from the new attaining source reaches \(S\), since raw distance
+strictly decreases.
+
+For the second identity consider strict improvement at a site
+outside \(T\). No winning pair is backwards, and no winning pair
+has a pure opposite fragment by \cref{motion:collars}. Its last
+\(b\) columns are pure. Split the path there and shorten this
+pure suffix by one using the same surplus law, giving an attaining
+step down to the adjacent left site. Strictness persists by
+output Lipschitz continuity of \(G\). Continue to \(T\). Its
+endpoint cone then gives the original score. Both offers on the
+right are upper bounds. Including the real ends in both masks
+keeps all descent steps inside their real windows.
+
+Use the whole-turn masks and the exact actual calls of
+\cref{motion:good-turn,motion:direct} on the good end turns, retaining
+every physical site in these smaller masks. A pure moving factor
+has identical actual and virtual actions. Every mask \(S\) is
+read before the corresponding \(T\) is computed.
+For an enlarged turn with masses \(c,a\), put
+\(T_X=1+R/p+c,\ T_Y=1+R/p+a\).
+The compact moving factors have \(\softO(T_X)\) boundaries and
+\(\sum b=\softO(p^2T_X)\). The stationary marked intervals
+have count \(\softO(T_Y)\) and length \(\softO(p^2T_Y)\).
+Repeating their lengths and dilating by the individual \(b\)'s
+bounds the combined middle mask size by \(\softO(p^2T_XT_Y)\).
+The calls themselves have this bound beyond their lists by the
+compact actual chain of \cref{motion:direct}. Count all moving
+dictionary tiles in the dirty factors, and use the opposing
+stationary tiles and pure pieces of that turn's halo.
+The good masks use \(\softO(T_XT_Y)\) opposing interval differences,
+each dilated by \(O(pR)\), since both good-turn counts are \(O(R)\).
+The unmerged compact intervals, split at primary edits, each
+have length \(\softO(pR)\). End margins are included in these counts.
+
+\paragraph{Exact direct reads in a packet.}
+In addition to propagated injections, an inner query needs the
+direct virtual offer from the weighted packet entrance.
+Use the projected field \(W=F_i\otimes E\) of \cref{pack:owners}.
+At a middle row \(x\), group requested columns using protected
+stationary gates \(w\) between \(v\) and the targets. Require
+\(D_0\) letters from \(w\) to each target and the required pure
+collars in the real comparison. The first good turn places \(v\)
+before this search region and the last places \(v'\) after all
+these targets. Use the same \(v\) and \(v'\) for the packet's
+projected oracle. Put
+\[
+ \Gamma(z)=C(X\fragmentco{0}{x},Y\fragmentco{v}{w};z),\qquad
+ H(i)=\min_h\{W(h)+\Gamma(h+i)\}.
+\]
+The two guarded prefixes end at or before \(x_*,v'\), respectively.
+The guard cuts can be separated by reserving the required pure
+margins. Thus the finite slope multiplicities of \(\Gamma\) are
+bounded by those of \(\Gamma_*\), by guarded concatenation and the
+reflected slope count formula. For a fixed \(i\), evaluate
+\(H(i)\) by a tilted query on each of the \(O(p)\) affine
+segments of \(\Gamma(h+i)\), clipped to the retained count interval.
+Each such query is admissible. An empty column prefix when
+\(w=v\) is allowed. The direct answer at \(y\) is
+\[
+             \min_{i\geq0}\bigl(H(i)+K_{Y\fragmentco{w}{y}}(i)\bigr).
+\]
+Prescribing \(v,w\) proves equality in both directions. The
+function \(H\) is \(p\)-Lipschitz by keeping the same \(h\) in
+the minimum. If the group's maximum terminal length is \(\ell\)
+and its guide budget is \(e\), truncate \(i\) at
+\(\lceil\ell/p\rceil+2e+2\) by \cite[Section~11.2]{KN26}. The last
+matrix is Monge in \(i,y\), as a boundary matrix with the
+powers placed as suffixes of one common power. Compute \(H(i)\)
+once for each retained \(i\) and store it as a row weight.
+The slope scans cost \(\softO(p(\lceil\ell/p\rceil+2e+3))\)
+in all. Each subsequent entry probe reuses its row weight, so
+batched Monge search for \(r\) requested columns takes
+\(\softO(r+\ell+p(1+e))\) time including these scans.
+
+Here are the group boundaries and charges. In the actual stationary
+hull pad the compact dirty intervals, actual marked letters and
+point marks by a fixed multiple of \(p^2\), merging across gaps too
+short for the collars. Keep the fully pure runs between these
+charts. Their protected gates are spaced \(\Theta(p^2)\), with a
+constant number of collar lengths at their ends. Use the last
+gate at least the required margin before the target, generating
+the clean progressions by rank arithmetic and starting at \(v\).
+A group cell spans one gap between usable gates, apart from the
+constant collar margins. A long gap in this grid crosses padded
+dirty charts and its length is charged to those charts plus
+\(O(p^2)\). The total excluded length in a turn halo is
+\(\softO(pR+p^2a)=o(k)\), even with \(a=O(R^2)\), so a preceding
+gate can be found within the enlarged real halo. The exterior
+good-turn clearance takes care of cells near either end of the
+middle range and keeps every used gate in \([v,v')\).
+For \(r\) probes in \(b'\) intervals, the completely covered
+cells are charged to the probes and the two partial cells per
+interval to the pitch and crossed charts. Distinct cells have
+bounded overlap including their collars. Hence
+\[
+ \sum\ell=\softO(r+p^2b'+pR+p^2a),\qquad
+ \sum e=\softO(R+a).
+\]
+At a middle factor \(b'=\softO(T_Y)\). At the two inner-facing
+good-turn cuts the \(p^2b'\) term is paid by their opposing masks,
+whose cost already includes \(O(pR)\) per interval. Thus beyond
+the probe lists the turn costs \(\softO(T_X(pR+p^2a))\), besides
+the counted good-turn masks. The very first input read uses the
+ordinary entrance field. The last output uses the ordinary exit
+envelope described below.
+
+For these queries and the chronological queries prepare the padded
+stationary charts and moving factors against pure powers as in
+\cref{pack:static}. They have \(O(R^2)\) total marks per packet.
+An endpoint near a dirty chart uses the padded version, with only
+one variable endpoint in that chart. An endpoint well inside a
+pure run leaves a pure fragment of length \(O(p^2)\) and a
+guarded cut. To build a short pure-fragment table in \(\softO(p^4)\),
+initialize a hierarchical comparison of two \(O(p^2)\)-letter
+repetitions, then crop once per possible terminal column. Arbitrary
+start phase and desired power length are boundary ranks in the
+cropped table. The other fixed endpoint of a queried stationary
+fragment is exposed in a long pure run, or the two endpoints have
+a separating protected gate. The one-variable tables suffice in
+these cases. Whole dirty pieces and pure runs use the cumulative
+slope counts. All of this preparation costs
+\(\softO(p^2R^2+p^4)\) per packet. Literal outer clips use padded
+tables only inside the real word.

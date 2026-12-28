@@ -1,0 +1,261 @@
+\section{Comparing Two Guided Words}\label{sec:periodic}
+
+This section computes weighted transfers between two words that have cheap guides to one primitive word of length \(p\). These are the minima of source weight plus augmented distance at a list of probes. In \cref{short:transfer} the preparation costs a factor of the period more than a batch. \Cref{cube:short-batch} removes that factor when only one batch, or one chain of slabs, is needed: a batch with \(r\) sites and \(z\) probes costs \(\softO(pt(t+p)+r+z)\) including preparation. The key idea is to keep \(4p^2\) exact letters in front of every retained period. Then the phase-zero samples, stored in live ordered envelopes, determine the whole pure profile by \cref{pre:bracket}, and only short dirty tiles are compared explicitly. The lemma serves short primary periods (\cref{sec:primary}), local periods in \cref{lem:rows}, the rejected translations (\cref{sec:rejected}) and the actual slabs of \cref{motion:chain}.
+
+We first describe the propagation of scores through a grid of
+rectangles. We then reduce the preparation cost when there is
+just one batch of queries.
+\begin{lemma}[Short-period transfer; {\cite[Lemma~11.1]{KN26}}]
+\label{short:transfer}
+Let $X,Y$ have guides of total cost $O(t)$ to a common primitive word
+$Q$ of length $q$, where $1\le q\le t$. Given access to the letters of $X,Y,Q$
+and to the guide endpoints and edits, we can prepare the comparison
+in $\softO(t^2q^2)$ time. A batch supplies $r$ top sites with
+word-sized integer weights and $p$ bottom probes. At each probe the
+operation returns the minimum weight plus augmented distance from a
+supplied site, in total time $\softO(t^2q+r+p)$. An empty source list
+returns infinity.
+\end{lemma}
+
+The proof of \cref{short:transfer} is in~\cite[Section~11]{KN26}; we refer to its parts below.
+
+\subsection{One Batch Including Preparation}
+\label{cube:short}
+
+We need a variant of the short-period transfer in
+\cref{short:transfer}. Its preparation there
+costs a factor of the period more than a weighted batch. We give
+the changes that avoid that factor when we need just one batch.
+In \cref{motion:direct} consecutive complete rectangles share
+part of a boundary. We state the cost for that case as well.
+
+\begin{lemma}[One short-period batch]\label{cube:short-batch}
+Suppose two words have guides of total cost $O(t)$ to a common
+primitive word of length $p$, where $t\ge1$. Given the letters by random
+access and the lists of guide edits, a list of $r$ weighted top sites
+and $z$ bottom probes takes $\softO(pt(t+p)+r+z)$ time, including
+preparation. The answer at a probe is the minimum weight plus
+augmented distance. One record can specify a whole interval of
+integer weights of slope $1$ or $-1$.
+
+More generally, on axes $i=1,2$ let the guide costs be $O(T_i)$
+with $T_i\ge1$. In a sequence of slabs the amortized cost per
+slab, including preparation, is
+\[
+  \softO\bigl(pT_1T_2+p^2(T_1+T_2)+r+z\bigr).
+\]
+Start with explicit records and end with explicit probes. At each
+intermediate cut the only output is one contiguous window of the
+exact raw bottom profile. It supplies the entire next input by
+extension outside the window with the two endpoint cones.
+Require $20p^2$ exact letters on each side of the phase-zero cut
+on the first axis. Subdivide the shared second-axis window identically
+on both sides by the dyadic rule below, with only constantly many
+additional window cuts per slab. Keep dirty parts and partial brackets
+explicit. Each retained bracket has $4p^2$ preceding exact letters
+ending in phase zero. Pass its phase-zero samples in live ordered
+envelopes with slopes in $[-p,p]$. The next slab consumes each
+envelope once. These samples count toward neither $z$ nor the next $r$.
+
+The chain can also start with live envelopes on a guarded top
+window and stop with live envelopes on a guarded bottom window.
+The entering field is given by the sampled cones on complete
+pure brackets and by explicit values on the rest of the window,
+exactly as at an intermediate cut. With those samples already
+installed, the cost per slab is $\softO(p^3T_1T_2)$, including
+the explicit parts of its two windows, independently of the number
+of logical rows in the entering envelopes. The final envelopes
+give the interpolated raw profile by point queries in $\softO(p)$
+time each.
+\end{lemma}
+
+\begin{proof}
+Use the field of minimum raw scores from the top extended by unit
+cones. As in \cite[Section~11.1]{KN26} this
+is the minimum of the directed scores from the extended top, is
+$1$-Lipschitz on each grid line, and can be propagated from the top
+and left of a rectangle by augmented distances. In particular any
+part of the original top can be supplied by the sites inside it
+and the cone values at its ends. First replace each unit-slope record by its globally cheaper
+endpoint. Its cone realizes every score in the record. Only then
+partition the sites by pieces, so overlapping records cost just
+one input each.
+
+Write $Z$ for the primitive word and take $D=4p^2$. Use the pure and
+dirty pieces of that proof with this longer guard. In each exact
+run take the maximal phase-zero power, keeping the interior after
+removing $D$ letters at both ends if the power has length at least
+$4D$. These interiors are pure. All intervening and exterior pieces
+are dirty. A dirty piece $U$ with $a_U$ edits has length
+$O(D(1+a_U))$. Empty word axes use the length formula.
+Split dirty pieces further into tiles of lengths between $D$ and
+$2D$, allowing a shorter whole piece. For each tile $i$ let $w_i$
+be one plus its edit count including the preceding $D$ letters of
+the word. Add $p$ if these preceding letters are truncated at
+the beginning of the word. Closed projections of edits include
+zero-width steps. By bounded overlap $\sum_i w_i=O(t+p)$ on each
+axis, since only constantly many guards are truncated. Write $W_U=\sum_{i\subseteq U}w_i$.
+
+\paragraph{Cuts through dirty tiles.}
+Any horizontal or vertical segment in a dirty tile pair $i,j$ has
+$O(p(w_i+w_j))$ unit-slope runs and singleton exceptions, even
+when it cuts a tile internally. For a truncated guard this follows
+from the length. Otherwise replace each of the two enlarged tiles
+by a periodic word of the same physical length, fixing its right
+phase from the guide. Every physical subinterval changes by distance
+at most three times the local edit count. Indeed restrict the guide
+on the intersection and correct its two endpoint drifts back from
+the right lift. Leave all letters outside the enlarged tiles
+unchanged. This bounds the change for any fragment from the same
+physical top starts, so the weighted field changes everywhere by
+$O(w_i+w_j)$.
+
+On the ideal segment use the phase of the fixed coordinate as phase
+zero. Between consecutive in-phase sites the ideal field equals the
+smaller of the two unit cones from those sites, by the pure rectangle
+argument of \cref{pre:bracket}. Both preceding
+guards have length at least $p^2+p$. Hence the actual deficit from
+its own endpoint cones is nonnegative and $O(w_i+w_j)$. On each
+slope of the smaller cone this integer deficit is monotone. Each
+complete bracket thus uses $O(w_i+w_j)$ pieces. There are $O(p)$
+brackets and $O(p)$ uncovered letters. The same proof gives
+$O(pw_i)$ pieces on tile $i$ if the opposite cut has an exact
+preceding guard. Bisection with batched Monge searches obtains the
+runs in time nearly linear in input and output sizes, stopping at
+unit intervals or when the endpoint difference forces unit slope.
+
+\paragraph{Dirty pairs.}
+For each dirty tile $i$, and also each whole dirty piece $U$, prepare
+its matrices against dyadic powers of $Z$ up to twice the next
+dyadic multiple of $p$ above $L+(2a+1)p$, where $L,a$ are its
+length and edit count. For a tile prepare powers through at least
+$2D$, also when the tile is short. The construction in
+\cite[Section~11.2]{KN26} splits the word at edits into
+powers, end fragments of length at most $p$, and single letters.
+Build each against $Z$ by initialization and doubling, join, and
+double on the other axis. This costs
+$\softO(p^2(1+a)+L)$ per word, or $\softO(p^2t)$ overall.
+Keep sorted occurrence lists in these dirty words.
+
+For $w_i\ge w_j$ split only $j$ at its edits and decompose the
+powers into dyadic powers. Each power against $i$ costs
+$\softO(pw_i)$ by the preceding cut bound. Against a periodic part
+of length at most $p$, split $i$ also at its edits. Each new short
+interface can be dense, and the long outer profiles are split
+only at the subdivision points. An unmatched letter against any
+word uses occurrence queries, since its distance to a nonempty
+fragment of length $l$ is $l-1$ if present and $l$ otherwise.
+This also handles an unmatched letter on the unsplit side.
+
+Here are details of the short periodic comparisons. Initialize a
+structure on $Z^3,Z^3$ once in $\softO(p^2)$ time. Two fragments of
+length at most $p$ use a crop in $\softO(p)$ time by
+\cref{pre:hierarchy}. For a longer power against
+a short fragment prepare the same crop with height $3p$ and, for
+a power of length at most $3p$, its actual height as well.
+A query with length difference at least $p$ uses the length
+difference, since one can synchronize the phases before matching
+the shorter word. In every remaining forward query the long-axis
+interval has length at most $2p$. Translate it by whole periods
+into the height-$3p$ rectangle, keeping a touched outer end at the
+corresponding end. Both ends cannot be touched for a power longer
+than $3p$. Thus the queried vertices are still on the boundary.
+Backward entries use Manhattan distance.
+The extra cuts therefore cost $\softO(pw_i)$ per short part,
+including the batched boundary searches. If $a_j$ counts the actual edits of $j$, the tile pair therefore
+costs $\softO(pw_i(1+a_j))$, also in transposed order. Only actual
+edits split the word. In particular a missing guard can increase
+$w_j$ without introducing a single split.
+
+\paragraph{Pure partners.}
+Use the ordered convex envelopes and the entire weighted batch
+algorithm of \cref{lem:envelope} and~\cite[Section~11.3]{KN26}
+on pure sides. Its hypotheses hold because each internal seam has
+an exact preceding guard ending in phase zero. The top on an
+exterior side still uses its actual restricted records. Split every pure piece into a logarithmic number of
+phase-zero powers whose lengths are a power of two times $p$.
+The new seams still have the full preceding guard. Take $B_U$
+to be the dyadic multiple chosen above. The long-distance formula
+of that proof holds for every length at least $B_U$, and the
+widths $B_U,2B_U$ are available. For a pure partner of length
+$N\le B_U$ the matrix of width $N$ is now among the prepared ones.
+For larger $N$ use the matrix of width $B_U$ at the right side,
+the matrix of width $2B_U$ at the bottom, and the long-distance
+formula of \cite[Section~11.2]{KN26}. Thus the corner split of
+\cite[Section~11.3.1]{KN26} applies unchanged. An internal side parallel
+to $U$ takes $O(pW_U)$ records by the guard estimate. A terminal
+side uses just its real probes. Each mixed pair costs
+$\softO(pW_U+B_U/p)$ plus exterior lists. A pure pair costs
+$\softO(p)$. The logarithmic increase in the number of partners
+is absorbed in the time bounds.
+
+\paragraph{Short-side queries from a live input.}
+For the version that starts and ends with live envelopes, retain
+the corner split and the order of the bottom rows in
+\cite[Section~11.3.1]{KN26}. Change only the reads on the side parallel to
+the dirty word. Let $F$ be the entering sampled envelope on a pure
+top, indexed by $0,\ldots,n$ with letter coordinates $ip$.
+For a needed right-side site $v$, define $K_v$ on $[-n,0]$ by
+\[
+ K_v(-i)=d(ip,v)\qquad(0\le i\le n).
+\]
+The Monge argument of~\cite[Section~11.3.1]{KN26}, applied to the prefix
+of the dirty word that ends at the row of $v$, gives a convex kernel with
+slopes in $[-p,p]$. The matrices and the long-distance formula
+of~\cite[Section~11.2]{KN26} give its entries in polylogarithmic time.
+Thus $(F\star K_v)(0)$ gives the top contribution in $\softO(p)$
+time by a convolution and one point query on a read-only copy of
+the entering columns. Let $w_v$ be the minimum weight plus distance
+from the explicit left sites to $v$. Compute all $w_v$ in one batched
+Monge search and use $\min(w_v,(F\star K_v)(0))$ at $v$. In a
+transposed mixed rectangle the requested right sites include the
+actual bottom sites along the dirty text piece.
+
+Use the bottom construction of \cite[Section~11.3.1]{KN26} for the output
+along a pure piece. Cropping the convolved top prefix and stacking
+the left-site rows changes the intercept columns by splits and
+joins. The original top remains available for the right queries,
+and discarding its suffix from the new bottom takes just one
+split per slope. Pure pairs and guarded shared windows use
+column operations as well. If a window cut breaks a bracket,
+query its two samples and expose the at most $p$ remaining sites.
+There are at most $\softO(p^2T_1T_2)$ short-side positions per
+slab, including these exposed sites. This follows by multiplying
+the total dirty length on each axis by the opposite piece count.
+The same estimate applies inside the dirty-tile subdivisions
+since their short sides have length $O(p^2)$ and the sum of
+one plus the number of edits per tile is $O(T_i)$ on axis $i$.
+The point queries thus give the claimed $\softO(p^3T_1T_2)$ bound.
+At the final guarded cut keep the bottom samples and the explicit
+residual sites. Pure interpolation uses its two bracketing samples.
+
+\paragraph{Shared windows and total cost.}
+Make the extra cuts before trimming the pure pieces. Each adds
+$O(p^2)$ dirty letters and $O(p)$ weight for truncated guards.
+At a guarded output the last exact power has length at least $4D$.
+Keep its pure piece through the cut, using the following slab's
+initial dirty stub on restart.
+By \cref{pre:bracket} with zero error the retained samples determine
+the whole pure profile. They enter the next slab as internal sides
+of the pure and mixed pairs of~\cite[Section~11.3]{KN26}. Extend beyond the window by affine
+rows and keep any bracket cut by a window end explicit. Splits,
+clips and affine rows cost $\softO(p)$ per piece. Charge each retired
+row to its creation over the whole sequence by \cref{lem:envelope},
+including at most one duplicate per split.
+
+For axis $\ell=1,2$ there are $\softO(T_\ell)$ pieces and
+tiles, and the sum of $1+a_i$ over dirty tiles is $O(T_\ell)$.
+By contrast $\sum_i w_i=O(T_\ell+p)$, since a truncated guard
+adds weight but no edits. For pairs where axis one is unsplit,
+sum the dirty-pair cost $pw_i(1+a_j)$ to obtain
+$\softO(p(T_1+p)T_2)$. The reverse choice contributes
+$\softO(p(T_2+p)T_1)$. For mixed pairs use
+$\sum_U(W_U+B_U/p^2)=O(T_\ell+p)$ on the dirty axis against
+the number of pure partners on the other. The same two bounds
+apply, and pure pairs cost only $\softO(pT_1T_2)$.
+Preparation and explicit dirty exteriors take
+$\softO(p^2(T_1+T_2))$. The remaining exterior lists have
+$\softO(r+z+T_1+T_2)$ restrictions and entries. Together these
+give the ordinary chain bound even if one or both budgets are
+below $p$. Taking $T_1=T_2=t$ gives the single-batch claim.
+\end{proof}

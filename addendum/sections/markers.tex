@@ -1,0 +1,412 @@
+\section{Deterministic Verification in Supplied Bins}\label{sec:markers}
+
+This section proves \cref{thm:markers}: the capped scores at requested starts in \(O(k)\) supplied bins take \(\softO(m+k^{11/4})\) time deterministically. It handles the sparse outcome of \cref{pre:structure}. It is also used for the rejected translations with \(q\ge k\). If some dyadic length \(\ell\le g\) has more than \(Ckg\ell\log(2m)\) distinct pattern factors, a deterministic choice gives each bin a marker that matches exactly along every optimal witness and has only \(O(m/k)\) text occurrences (\cref{lem:marker-choice}). A trial then compares only the gaps between consecutive marker occurrences (\cref{lem:marker-verification}), in \(\softO(m+k^2)\) time. Otherwise \cref{lem:dictionary} applies.
+
+A bin is an interval of text starts of width $O(k)$. This section
+computes the scores only at the requested starts. An offer is the cost
+of a real alignment, and every minimum is capped at $k+1$.
+
+\begin{theorem}[Supplied bins]\label{thm:markers}
+Let $k^2\le m\le k^3$ and let the text window have length $O(m)$.
+The capped free-end edit scores of a length-$m$ pattern at the requested
+starts in $O(k)$ supplied bins can be computed deterministically in
+$\softO(m+k^{11/4})$ time.
+\end{theorem}
+
+\begin{proof}
+Bounded $k$ is handled by direct verification. Let $g$ be a power of
+two within a factor two of $k^{1/4}$. Cover the supplied bins by a
+common pitch-$k$ grid, adding constantly many cells per bin.
+Assign score $k+1$ to starts with fewer than $m-k$ real letters
+remaining. Split the list into constantly many windows of start
+span at most $m/40$. In a window of length $n'$ a start
+$c$ is the reversed terminal $n'-c$. Round these terminals to
+bins $m+s+[0,k)$ and retain the actual list of requests.
+Rounding changes the span by less than $k$, so the origin
+span is at most $m/20$ for the large $k$ under consideration.
+Keep the text through $m+k$ letters after the last requested start
+and allow an additional $O(k)$ halo at both ends, clipping to the
+physical text. The $O(1)$ bins per window in which a necessary
+$O(k)$ nominal or halo margin would be missing are handled by
+\cref{prelim:interval} in $\softO(k^2)$ time per bin. This includes
+bins whose nominal length-$m$ interval would extend outside the text.
+For a bin of real ends $[e_0,e_1]$ use the initial positions in
+\[
+ [\max(0,e_0-m-k),\min(n',e_1-m+k)].
+\]
+Translate the left endpoint to zero before the call and report just
+the requested ends. An empty interval has no successful path.
+The constant in the halo can be chosen for the drift in
+\cref{outer:filter} and the static constructions.
+
+Apply the coarse filter of \cref{outer:filter} with packet size $g$,
+reversing both words to view a requested start as a requested end.
+Assign score $k+1$ to the rejected bins. For every survivor, in
+the original orientation the filter gives a
+path $A$ from the pattern $P$ to an actual nominal length-$m$
+interval in the text $T$. Every witness of cost at most $k$ for a
+requested start in the bin begins and ends within $O(k)$ of the
+corresponding endpoints of $A$, by the length bound. The script has
+$O(k)$ packets of at most $g$ columns, costs $O(kg)$, and has drift
+$O(k)$ about its nominal translation. The filter costs
+$\softO(m+k^3/g)$ in total.
+
+For each dyadic length $\ell\le g$, let $D_\ell$ be the number of
+distinct length-$\ell$ factors of $P$. Compute these counts in
+$\softO(m)$ time using suffix order. Each suffix contributes a new
+factor at the lengths beyond its longest common prefix with its
+predecessor and at most its own length. Let $C$ be a sufficiently
+large absolute constant. If every count satisfies
+$D_\ell\le Ckg\ell\log(2m)$, use \cref{lem:dictionary} on the
+surviving rough scripts. Otherwise use any one failing length in
+\cref{lem:marker-choice}. The markers it selects allow
+\cref{lem:marker-verification} to compute all the requested surviving
+scores in $\softO(m+k^2)$ time per trial. Each assigned bin is verified
+in its own trial. There are logarithmically many trials, and the total
+time to assign them is $\softO(m+k^2g)$. These costs and the
+low-complexity bound of \cref{lem:dictionary} are
+$\softO(m+k^{11/4})$.
+\end{proof}
+
+\subsection{Choosing the Markers}
+
+A marker of length $\ell$ is a length-$\ell$ factor of the
+pattern. Say that it is good for a witness if all its pattern
+occurrences match exactly letter for letter along that witness,
+and all its text occurrences wholly contained in the witness's
+text interval match back exactly to pattern occurrences. The
+correspondence is ordered and includes overlapping occurrences.
+
+\begin{lemma}[Deterministic marker choice]\label{lem:marker-choice}
+Suppose $N=O(k)$ bins have the rough scripts above, and
+$D_\ell>Ckg\ell\log(2m)$ for a dyadic $\ell\le g$.
+In $\softO(m+Nkg)$ time one can assign the bins to logarithmically
+many markers. The marker of a bin is good for every optimal
+witness of cost at most $k$ with a requested start in that bin.
+Every chosen marker has $O(m/k)$ text occurrences.
+\end{lemma}
+
+\begin{proof}
+Fix a rough script $A$. Mark the tail of each cost-one edge,
+retaining multiplicities and path order, and place $C_0k$ marks
+at each endpoint. The constant $C_0$ dominates the differences of
+the corresponding endpoint columns. Let $B$ be an optimal witness
+for its chosen endpoint pair, of cost at most $k$. Cut the paths at
+their common grid vertices. For a portion between consecutive
+common vertices the $B$ portion costs at most the $A$ portion.
+A common nonmatching edge is charged to its own edit mark. A
+portion of $A$ having no edit between the contacts is a string of
+exact matches, in which case an optimal $B$ coincides with it.
+For either exterior portion or for paths with no common vertex,
+include the endpoint marks of $A$. Such portions have cost
+$O(w)$ on both sides, where $w$ counts the marks in the closed
+portion of $A$ in path order, and the difference between
+corresponding exterior text endpoints is $O(w)$. The pattern
+projections of the two paths coincide. These statements also
+cover portions with zero pattern advance.
+
+Set aside common exact edges. Each remaining portion with no
+internal common vertex is a detour of mass $w\ge1$. There are $O(w\ell)$ distinct
+length-$\ell$ factors wholly in its pattern projection. To see
+this, omit factors touching the pattern boundaries, and omit
+starts whose factor encounters an edit on the first path.
+An edit that consumes a letter or lies between factor letters
+spoils at most $O(\ell)$ starts. In an interior pattern row the
+two paths' column intervals are disjoint, and the same path
+is to the left throughout the detour, by planarity. Map a
+surviving factor through this left path by exact matches. Omit
+images meeting an edit of the other path or its exterior
+boundary. The images are injective, so these exceptions cost
+$O(w\ell)$ starts, including $O(w+\ell)$ for the possible
+exterior text protrusions. Map back through the other path.
+The resulting pattern position is strictly earlier in the
+same projection and has the same factor. Thus every first
+occurrence within the projection belongs to the counted
+exceptions. For the same bound in the text projection of $A$,
+map its exact factors back to the pattern projection and charge
+its edits and its two boundaries separately.
+For a common nonmatching edge, its pattern and text
+projections each have length at most one, so the same bound
+holds with $w=1$.
+
+An occurrence on either axis that meets a nonmatching operation
+of $B$ therefore starts in one of these projections enlarged by
+$\ell$ at both ends, except possibly near the nominal text
+endpoints. Reserve also the $O(k+\ell)$-letter neighborhoods of
+these endpoints. Indeed, portions of the genuine witness
+outside the text projection of the corresponding rough portion
+can occur only at the exterior, and their extent there is $O(k)$.
+
+We cover all the stated projections without knowing $B$. For
+each dyadic $a$, take every $a$th mark of $A$ in path order.
+A closed portion with $a\le w<2a$ contains one such mark. On
+each axis clamp its projected coordinate to the legal interval
+of length-$\ell$ factor starts. From this coordinate extend
+maximally left and right with at most $C_1a\ell$ distinct
+factors in each direction. Take the union and enlarge it by
+$\ell$ on either side, clipping to legal starts. For a
+sufficiently large fixed $C_1$, these ranges contain the
+required enlarged projection since the factor starts in a closed
+projection give the wholly contained factors and at most
+$\ell$ additional starts near its right boundary. Clamping
+puts the chosen point in its intersection with the legal starts
+whenever that intersection is nonempty. When that intersection
+is empty, the enlargement from the nearest legal start covers
+any required starts. Use scale $a=1$ for common edit edges as
+well. Multiplicity ensures that even point projections and the
+nominal endpoints have representatives. The total distinct-factor
+count, summed over all generated ranges of one bin and its
+endpoint reserves, is $O(kg\ell\log(2m))$, since scale $a$
+uses $O(kg/a)$ marks. For an interval $[l,r]$ the number of
+distinct values is the number of $i\in[l,r]$ whose previous
+equal factor starts before $l$. Static two-dimensional range
+counting with a range tree on the starts and their previous
+occurrences, followed by binary search, finds the maximal
+ranges in polylogarithmic time per mark.
+
+To choose one trial, keep only the pattern factor values with
+at most $4|T|/D_\ell$ text occurrences. There are at least
+$3D_\ell/4$ eligible values, because the total occurrence
+count on the text is at most $|T|$. Count for each value how
+many forbidden ranges of active bins contain it. On each
+string scan factor starts $i$ in decreasing order, inserting
+ranges as their right endpoints reach $i$. In a Fenwick tree
+keyed by their left endpoints, count the inserted ranges
+with $\mathrm{prev}(i)<l\le i$. Add that count to the value
+at $i$. Each range pays once for the first occurrence of
+each value therein. The two strings have common factor
+identifiers and separate previous-occurrence lists. Factor
+identifiers are ranks of length-$\ell$ factors in combined
+suffix order. The total work in this trial is
+$\softO(m+Nkg)$.
+
+The sum of incidences implies that the least count among the
+eligible values is below half the number of active bins, by
+the choice of $C$. Find the hit ranges using searches in that
+value's two occurrence lists. Assign the selected value to
+every active bin with no hit, and repeat. Each round assigns
+at least half the bins. A chosen marker avoids every operation
+that could spoil exact occurrence correspondence in an
+optimal witness, in both directions. Its text count is
+$O(m/k)$ because $D_\ell>Ckg\ell\log(2m)$.
+\end{proof}
+
+\subsection{Verification with a Good Marker}
+
+\begin{lemma}[Marker verification]\label{lem:marker-verification}
+Fix a length-$\ell$ marker with $\ell\le g$ and $t=O(m/k)$
+occurrences in a comparable text window. For starts of span
+at most $m/20$, a deterministic trial makes feasible offers
+and attains the true score of every cost-$k$ or cheaper
+optimal witness for which the marker is good. Its total
+time is $\softO(m+k^2)$.
+\end{lemma}
+
+\begin{proof}
+Write the marker's pattern and text starts as
+$a_1<\cdots<a_p$ and $b_1<\cdots<b_t$. A good witness
+pairs $a_i$ with $b_{i+s}$ for one index offset
+$0\le s\le t-p$. If $t<p$ the trial can return immediately.
+Put $X_i=P[a_i\mathinner{.\,.}a_{i+1})$ and
+$Y_j=T[b_j\mathinner{.\,.}b_{j+1})$ for interior gaps.
+The sum of $\ed(X_i,Y_{i+s})$ for $1\le i<p$ is at
+most the cost of a good witness. LCE on the sequences
+of exact gap identifiers lists up to $k+1$ unequal pairs
+per offset. Identifiers are obtained by sorting actual
+substrings with LCE and length comparisons. Discard an
+offset with more than $k$ unequal pairs or sum of absolute
+gap-length differences exceeding $k$. This takes
+$\softO(m+kt)=\softO(m)$ time.
+
+Require also that some integer $c$ in the physical start
+window satisfies
+\[
+ |b_{1+s}-a_1-c|\le k,\qquad
+ b_s<c,\qquad b_{s+p+1}>c+m-k-\ell,
+\]
+omitting nonexistent neighbors. A good witness satisfies
+these inequalities because a previous marker starting in the
+witness would fit before the end of its first marker, and
+a following marker starting no later than $c+m-k-\ell$
+would fit by the witness's length bound. These tests are
+an intersection of intervals and cost constant time per
+offset. The gap-length test guarantees
+$|b_{i+s}-a_i-c|\le2k$ for each $i$.
+
+The surviving offsets have span less than $p/4$.
+For offsets $s_1<s_2$ with choices $c_1,c_2$, put
+$d=s_2-s_1$. The first $\min(d,p)$ markers for $s_1$
+precede $c_2$ by the second test, so their pattern positions
+are at most $m/20+2k$. The last $\min(d,p)$ markers for
+$s_2$ are after the final marker for $s_1$, and their
+pattern positions exceed $m-m/20-3k-\ell$ by the third
+test. This proves $d<p$. Comparing the two images of each
+common text marker gives $a_{i+d}-a_i\le m/20+4k$.
+If $d\ge p/4$, at most three such steps starting at an
+index at most $d$ give $a_p\le m/5+14k$, contradicting
+the lower estimate at $a_p$. Here $m\ge100k$ and
+$\ell\le g\le k$, as bounded $k$ was excluded in the
+theorem. The case $p=1$ thus has at most one surviving offset.
+
+\paragraph{Computing the interior sums.}
+For each retained offset we maintain the gap distances with
+the common cap $h$, initially $h=1$. Equality gives the
+initial values. In a cap stage, the known weights
+$w(i,j)=\min(h,\ed(X_i,Y_j))$ for each retained offset
+sum to at most $k$. There are at most $k/h$ pairs
+still at the cap in each offset. Raise it to
+$h'=\min(2h,k+1)$, discarding offsets whose new sum
+exceeds $k$. During the whole stage all anchor estimates
+use the old weights, even if a new weight has already
+been computed.
+
+In a subset of $N$ remaining offsets, process the middle
+half using the lower and upper quarters as anchor pools,
+then repeat on the unprocessed offsets. If $N\le C_2k/h$,
+compute all capped entries directly by fixed-end bounded
+edit distance in $\softO(h^2)$ time per entry, for
+$\softO(k^2)$ total. We take $C_2$ sufficiently large,
+so otherwise both pools have size $\Omega(N)$.
+For a middle offset $s$ and pair $j=i+s$, choose $u$
+uniformly in the upper pool and $v$ uniformly in the
+lower pool when $i\le p/2$, and exchange the pools
+when $i>p/2$. Consider
+\[
+ X_i\ \to\ Y_{i+u}\ \to\ X_{i+u-v}\ \to Y_{j+u-v}\ \to\ X_{j-v}\ \to\ Y_j .
+\]
+The two intermediate pattern indices move towards the
+other half by at most the offset span and are interior.
+All five weights are in the retained lists since their offsets
+are $u,v,s,u,v$. In this orientation set
+$A_i=\mathbb E_u w(i,i+u)$ and
+$C_j=\mathbb E_v w(j-v,j)$, using zero for absent
+indices in the averages. Both sums of averages over the
+respective coordinates are at most $k$. For each of the
+three middle weights the expected value is at most
+$C_3 k/N$, for an absolute $C_3$. For the second
+edge fix $v$ and average over $u$, giving distinct
+pairs of offset $v$. For the third and fourth fix $u$
+and average over $v$, giving distinct pairs of offsets
+$s$ and $u$, respectively. The same bound on the
+third and fourth edges holds for each fixed $u$.
+For each fixed $v$ the second and third edges
+likewise have the bound under averaging over $u$.
+
+Call an index heavy if its respective average is at
+least $h/4$. There are $O(k/h)$ heavy indices on
+either side. If both endpoints are light, the whole
+chain has expected weight below $h$, so one chain
+has sum below $h$ with each weight exact. The triangle
+inequality rules out a capped pair of two light
+endpoints. Pairs with two heavy endpoints are directly
+computed at total cost $\softO((k/h)^2h^2)$,
+because $(i,j)$ determines the offset.
+
+For a fixed heavy $i$, choose $u_0$ minimizing
+$C_{i+u}$. Its value is at most $C_3 k/N$ by the
+second-edge estimate. For a light $j$, the last four
+edges with $u=u_0$ have expected sum over $v$ at most
+$C_j+3C_3 k/N<h$. Hence
+\[
+ d_j=\ed(Y_{i+u_0},Y_j)\le C_j+3C_3 k/N<h,
+ \qquad \sum_j d_j=O(k).
+\]
+The sum ranges over distinct desired $j$, at most $N$.
+For a fixed heavy $j$, choose $v_0$ minimizing
+$A_{j-v}$. The first four edges with $v=v_0$ give the
+symmetric estimate for the desired $X_i$ relative to
+$X_{j-v_0}$. Indeed the fourth-edge mean over both choices
+bounds $A_{j-v_0}$, the second and third estimates hold
+when $v_0$ is fixed, and the first mean is $A_i$.
+Group separately by orientation in both cases.
+
+Use the dynamic comparison of \cref{lem:marker-dynamic}
+with parameter $2h$, starting at the common anchor
+comparison with the heavy word fixed. Its initial
+distance may be arbitrary. For each desired partner
+recover an optimal ordinary edit script from the
+reference partner, apply it, query the full-word
+entry, and undo the edits. Fixed-end bounded search
+with doubling recovers these scripts in
+$\softO(N+\sum_j d_j^2)=\softO(N+hk)$ time
+(\cite[Theorem~7.6]{GK25}, or the unit-cost
+furthest-reaching recurrence). The dynamic cost is
+$\softO(h^2+hk+N)$ per heavy index. The reverse
+group uses the same operation with the other word fixed.
+Computing the sparse averages and scanning the pools
+for each common anchor costs $\softO(kN)$.
+Together the cost is $\softO(k^2+kN)$ in one
+averaging round. Since $N\le t=O(m/k)$, the
+logarithmically many rounds and cap stages cost
+$\softO(m+k^2)$. At cap $k+1$, every surviving
+offset has its exact interior sum.
+
+\paragraph{The real free ends.}
+Use the pattern prefix $X_0=P[0\mathinner{.\,.}a_1)$
+and suffix $X_p=P[a_p\mathinner{.\,.}m)$.
+For offset $s$, the prefix is compared to suffixes of
+$T[b_s\mathinner{.\,.}b_{s+1})$, using the window's
+physical beginning if $s=0$. The suffix is compared
+to prefixes of
+$T[b_{s+p}\mathinner{.\,.}b_{s+p+1}+\ell-1)$
+when the next marker exists, and to prefixes of the
+actual text through the window's end otherwise.
+The extension through the first $\ell-1$ letters of
+the next occurrence covers a free end that cuts that
+occurrence, even when occurrences overlap. It is
+the same appended word for all ordinary suffix gaps.
+
+Trim each prefix text word at its left end to
+length at most $|X_0|+k$, and each suffix word at its
+right end to length at most $|X_p|+k$. The length
+bound puts every subcap choice within $2k$ of the
+remaining free boundary. Use \cref{lem:marker-dynamic}
+at parameter $2k$ with the other boundary fixed, reversing
+for the prefix if convenient. Read the actual clipped
+prefix starts and minimize the suffix over real ends,
+with $O(k)$ reads per offset.
+
+To organize these boundary comparisons, run the averaging
+rounds again at $h=k+1$. When $N=O(1)$ compute each
+comparison directly by initializing \cref{lem:marker-dynamic}.
+For the other rounds use the same last-four-edge
+estimate at the synthetic pattern indices $i=0,p$.
+The strict separation of $s$ from both pools puts
+$i+u-v$ and $j-v$ in the interior, since at $i=0$
+the upper pool supplies $u$ and at $i=p$ the lower
+pool supplies $u$. The corresponding $Y_{i+u}$ and
+$Y_j$ are ordinary gaps since at the left end the reference
+index is positive, and at the right it is less than $t$.
+All the middle offsets have a previous and a next
+marker. The handful of heavy $j$ cost
+$\softO(k^2)$ directly. For the light $j$, the
+ordinary text gaps have total distance $O(k)$ from
+one reference gap at each end. Appending the common
+word does not increase distance, and trimming to a
+common maximum length at one end at most doubles
+it. For example, take substrings of two words
+beginning at zero up to the same length limit.
+Restrict a shortest alignment at the first one of
+the two selected endpoint coordinates reached. The
+other final coordinate differs from the reached
+coordinate by at most the original alignment cost,
+by displacement and the original length bounds.
+So one may complete the restricted alignment by
+at most that many edits. Reversal gives the suffix
+version. Scripts between the resulting words take
+$\softO(k^2+N)$ time. Apply and undo them in the
+reference comparison, with $\softO(k^2+kN)$ total
+time, including the endpoint reads. Extreme offsets,
+which may lack a neighboring marker, reach the
+small-$N$ direct case.
+
+At each requested real start, add its prefix cost, the
+interior sum and the minimum suffix cost, and minimize
+over tested offsets and the cap. A subcap sum concatenates
+to a real alignment. A good optimal witness splits
+at the marked vertices and lies within the compared
+exterior intervals, so it attains its exact capped
+score in this trial.
+\end{proof}
+
+\input{sections/markers-dynamic}

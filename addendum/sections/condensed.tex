@@ -1,0 +1,139 @@
+\section{Actual Slabs on a Compact Template}\label{sec:condensed}
+\label{motion:direct}
+
+In the compact case every turn repeats one template whose edits fit in \(O(JB_0)\) short tiles. This section computes exact raw chains of actual slabs that share the matrices of those tiles across all turns and translations. After \(\softO(p^2R^2)\) common preparation, a chain with \(r\) records and \(z\) probes costs \(\softO(r+z+p^2\sum_t(B_0+c_t)(B_0+a_t))\) (\cref{motion:chain}). A full sample list at a guarded row costs \(O(k/p+p^2(1+R+d_Y))\) by \eqref{motion:list}. \Cref{sec:motion}, \cref{motion:masks} and the local calls of \cref{sec:packets} use both bounds.
+
+We now assume the compact outcome of \cref{hist:compact}. In this
+and the following sections the moving word $X$ is on rows and the
+stationary word $Y$ on columns. We may interchange the pattern and
+text for this notation. A turn is a primary reference interval of
+length $\tau$. The actual letters come from the restricted primary
+guides, with a fixed order of edits on point projections. Repeat
+the compact script on every turn. In particular every turn uses the
+same secondary phase, even when the primary guide changes the physical
+length. A gate in either secondary reference is a phase-zero site
+in $Z^\infty$. Write
+\[
+           B_0=\lceil R/p\rceil,\qquad J=\lceil20\log_2(2k)\rceil .
+\]
+
+\begin{lemma}[Actual slabs]\label{motion:chain}
+Consider a chain of consecutive comparisons. A slab consists of one
+actual turn on the row axis and the opposite word between the extreme
+columns of its two windows. Allow displacements of the end cuts by
+$O(k)$, a bounded number of turns in an end shape, and windows of
+width $O(k)$ within $O(k)$ of the nominal lifts. Let $c_t,a_t$ be
+the moving and stationary primary edit counts for slab $t$, including
+the closed halos for all such choices. At shared seams use the
+same row and the same column window. With $r$ explicit weighted
+input records and $z$ probes, the exact raw chain costs
+\[
+ \softO\left(r+z+p^2\sum_t(B_0+c_t)(B_0+a_t)\right)
+\]
+after $\softO(p^2R^2)$ common preparation. An internal seam may be
+chosen in a prescribed interval of $\Theta(k)$ positions near its
+nominal location. For fixed guarded seams it suffices to have
+$20p^2$ preceding and following exact letters at a phase-zero row.
+The chain passes the complete field on the shared window.
+\end{lemma}
+
+\begin{proof}
+A slab uses the top scores extended by unit cones, as in
+\cite[Section~11.1]{KN26} and \cref{cube:short-batch}. The shared window is the
+entire interface to the next top. The improvement here comes from
+sharing the matrices of the dirty parts of the pristine turn.
+
+\paragraph{Dirty tiles.}
+Let $D_1=4p^2$. Subdivide the support in \cref{hist:compact},
+including pure trims of length $O(D_1)$, into tiles of length
+$O(D_1)$ with $O(p)$ guide edits each. Cut by both length and edit
+rank in guide order, retaining the rank for point projections.
+The number is $O(JB_0)$ by the length, interval and edit bounds.
+Prepare the hierarchies of \cref{pre:hierarchy} for every pair
+of these tiles and a universal pure tile of length a sufficiently
+large multiple of $D_1$, covering all phases and the required trims.
+There are constantly many orientations. This costs
+$\softO(B_0^2p^4)=\softO(p^2R^2)$.
+
+On an actual axis with $a$ primary edits cut at their closed
+projections and keep new letters as singletons. Each unedited
+piece of a tile is a crop of its original. Use the universal tile
+for the short residuals next to a primary edit or a window cut.
+Retain long exact powers, trimming the two ends and keeping
+preceding guards as in \cref{cube:short-batch}. One may declare
+the whole compact support dirty, including any exact portions inside
+it. This gives $\softO(B_0+a)$ tiles and intervening powers, since
+each primary edit adds constantly many cuts, interruptions and trims.
+Use common lifts for coincident cuts. A pure guard required at a
+specified seam can be exposed inside a tile by cutting it there.
+
+For two dirty tiles crop the stored hierarchy and pass the two
+outgoing sides densely by \cref{pre:monge}. A new singleton against
+a tile uses direct initialization. Both cost $\softO(D_1)$, including
+the lists. Short residuals and empty projections use the same
+bound. These internal subdivisions are used only for dirty pairs.
+
+\paragraph{Pure partners.}
+Join consecutive dirty tiles into a word $U$ before comparing with
+a long pure piece. For $j$ tiles, length $u$ and guide cost $d$,
+we have $u+p(1+d)=O(jD_1)$. Crop the stored matrices against $Z$,
+join in balanced order and double the pure side through twice the
+least dyadic multiple of $p$ above $u+(2d+1)p$. This costs
+$\softO(jD_1)$, including the construction of the prefix counts
+for the long-distance formula of~\cite[Section~11.2]{KN26}. Use the split into dyadic powers and the
+short and long queries of \cite[Section~11.3.1]{KN26} and \cref{cube:short-batch}.
+Read every required site along $U$, in particular along a physical
+bottom after transposition. The cost for this mixed pair is
+$\softO(jD_1)$ amortized. Indeed install the explicit left rows,
+keep the convolved top prefix, and search the original top suffix
+together with the left rows before retiring it. The repeated corner
+row costs one additional access. Every retired row is paid by
+its installation, since the chain starts with explicit records.
+On terminal sides perform both searches before retirement. Pure
+pairs use the ordered gate envelopes at $\softO(p)$ per pair.
+Summing gives the asserted slab cost.
+
+\paragraph{Seams.}
+Choose an internal row gate with the indicated guards by inspecting
+the exact runs. A failed search in a fixed $\Theta(k)$ interval
+requires $\Omega(k/p^2)$ primary edits there. Indeed the template
+accounts for $O(R)$ edits and $Rp^2=o(k)$, so otherwise some exact
+run has length at least $40p^2+p$. On failure use the same nominal
+physical row and window in both slabs, end the chain and restart with
+the whole explicit list. This costs $O(p^2)$ per incident edit.
+
+At a successful cut keep the final pure piece through the seam and
+the initial stub of the following slab. Make all external window
+cuts before trimming. On the shared range use exactly the same
+stationary subdivision and ordered gate envelopes on both sides.
+Dirty and clipped brackets stay explicit, and the next slab consumes
+each live envelope once. Thus the charging above applies throughout,
+including after a transposed rectangle. In particular the logical
+sites in an envelope do not count as new records at a seam.
+\end{proof}
+
+\subsection{Paid Samples and Real Windows}\label{motion:samples}
+
+At a guarded row after a complete comparison retain the endpoints
+of each complete stationary bracket of length $p$ with $4p^2$
+preceding exact letters ending at its first gate. Keep the remaining
+positions explicitly, including the guard lost to clipping. The
+raw field on a retained bracket is the smaller of its endpoint
+cones. Apply \cref{pre:bracket} in the last pure row and column
+guards with the actual weighted top and left fields, using
+\cite[Section~11.1]{KN26}. These guards are available inside the preceding
+comparison, including at a corner with an unchanged flank. A full
+sample list costs
+\begin{equation}\label{motion:list}
+            O(k/p+p^2(1+R+d_Y)),
+\end{equation}
+where $d_Y$ counts stationary primary edits in the enlarged seam
+window. Indeed only $O(R+d_Y)$ edits can interrupt the brackets
+there. The sampled cones and the explicit residuals supply the same
+next weighted comparison by source Lipschitz continuity. At a paid
+reset taking a minimum with the cap of \cref{hist:cap}, expose also
+the brackets containing its two cone centers. A center outside the
+list is represented by its nearest end with the corresponding
+weight. The capped field on all other complete brackets still has
+the endpoint formula. No such interpolation is required of an
+arbitrary list of real sources.

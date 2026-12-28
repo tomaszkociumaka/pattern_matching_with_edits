@@ -1,0 +1,157 @@
+\section{Scanning Translations and Reusing One-Sided Products}
+\label{sec:catalogue}
+
+For each residue of shifts this section computes the transfers that need no score history. These are dense comparisons at joint tiles (labelled on both axes), products through ranges labelled on one axis, and the gaps between them. The key idea is that each one-sided product depends only on its own grid, so it is stored once per run and reused at every translation. A light range between two compulsory cuts adds the same scalar on every rail. The dense calls cost \(\softO(m+k^3/R)\). The compulsory-to-compulsory ranges cost \(\softO(R^3(1+m/b))\). The extra cut inside a range with full ends costs \(\softO(k^3/R)\), given the price bound verified in \cref{hist:dense}. \Cref{sec:history,sec:rejected,sec:motion} use these products.
+
+For each residue, align the two grids at every retained translation,
+using only the real pattern interval. A tile is \emph{joint} if it is
+labelled on both axes. The merge of the two ordered label lists per
+shift takes $\softO(k(1+m/b))=\softO(m)$ time in total. Isolate both
+actual pattern end tiles, including a merged end shape, breaking
+the pattern runs there. Keep those tiles in the pattern label list
+for counting contacts with a text range. Use full lists at the
+actual end and its neighboring full boundary when necessary.
+
+\subsection{Dense Comparisons}\label{sec:dense}
+
+In \cref{hist:dense,cube:rejected} a separate
+grid may distinguish $\softO(k/R)$ labels, including the end
+tiles. Prepare exact full matrices for a distinguished tile
+opposite each label on the other grid and for all one-sided
+versions of labelled tiles. Here and below a one-sided version
+compares that axis with the pristine primary word on the other
+axis, retaining the actual phase, lifts and outer windows.
+
+Subdivide the ordinary and merged pristine tile shapes into chunks
+of length $\Theta(k)$, with the constants chosen so that the chunk
+windows are ordered. There are constantly many shapes per residue.
+Their short boundary structures and products cost
+$\softO((1+q/k)k^2)=\softO(m+k^2)$ to initialize. Use
+\cref{pre:hierarchy,pre:product} on the chunks, with internal
+windows wider than the full offset interval $I$. Indeed a guide
+path with end corrections has cost at most $E_0+20K$, so the drift
+and displacement bounds preserve an optimum for every pair of
+outer sites. If the tile is short enough that any pair of sites
+is incomparable, it fits in one enlarged neighborhood.
+
+For each tile version install guide edits only in the chunk and
+halo copies containing them. A prior edit merely translates the
+lifted coordinates of a later unaffected chunk. Each edit affects
+constantly many copies. Update their matrices and the paths of
+a balanced product tree in $\softO(k)$ time per edit. Start
+every two-sided comparison from the persistent version of its
+distinguished side and install just the other tile's edits.
+Even when the other list includes both end shapes, its total
+number of edits with multiplicities is $O(k)$ on a fixed grid.
+Thus one distinguished tile costs $\softO(k^2)$ over the entire
+opposite list. Each opposing label pair is joint at most once
+per residue. The dense applications take $\softO(k)$ each by
+\cref{pre:monge}. These costs sum to $\softO(m+k^3/R)$.
+
+For an actual end, across translations the sum of the opposite
+edit counts is $O(k)$ per end shape, by pitch and bounded overlap.
+Installing that list against the fixed pattern end version gives
+the dense call for opposite count $c_e$ in $\softO(k(1+c_e))$
+time, and we may choose either orientation when both versions are
+available. If the opposite tile is pristine, use the stored one-sided
+matrix. The entire cost of both end lists and applications is
+$\softO(k(1+m/b)+k^2)=\softO(m+k^2)$. This calculation also applies
+to a fixed enlargement or truncation of the end shape for a guard,
+using the actual lifted cuts.
+
+\subsection{A Range with Two Compulsory Ends}
+
+In a gap with no labels the transition on $\mathcal A$ has cost
+$|a-a'|$ from rail $a$ to rail $a'$. Match in phase and correct
+at the end. The offset spread is below $q/20$ by \cref{cube:contacts},
+so every rail retains its own score. Split the labelled components
+at joint tiles and at switches of the labelled axis, leaving maximal
+one-sided ranges. Use this split in \cref{hist:dense}.
+In \cref{thm:motion} we apply it only outside the mixed components,
+which have their own procedure.
+
+A one-sided range with both ends compulsory is an entire maximal
+label run on its own grid. Its product through all intermediate
+full windows can be stored once in $\softO(k)$ per tile using
+\cref{pre:product}. There are $\softO(k)$ labelled tiles per grid.
+Restrictions to the rails are made at its two ends only. If its
+mass $a$, including all halo edits, is at least $q/8$, apply this
+matrix on the rails in $\softO(R^2)$ time. By disjoint interiors
+and bounded halo multiplicity, at most $\softO(k/q)=\softO(R)$
+such ranges occur on one shift. Thus their total application cost
+is $\softO(R^3(1+m/b))=O(\mathcal T)$ up to logarithms.
+
+For a lighter run let $f$ be the cost of the restriction of the
+cheapest guide on the labelled axis. On each rail the cost is
+exactly $f$. The clean flanks contain the entire rail window,
+so a shift of the lifts by a common number of periods preserves
+the phase of the pristine axis and the edits passed on the other.
+Following the guide attains $f$ in the full windows.
+A cheaper comparison would splice through these very lifts into
+the guide and improve it. Off-diagonal cost is at least $q-a$
+by the length difference. As $f\le a<q/8$, the spread bound
+forces the same rail to win at every output. Accumulate this
+common increment in a scalar. Read the actual rail scores when
+entering a heavy range, a joint or mixed comparison, an end tile,
+or a range with a full boundary. A light range with a distinguished
+label still uses just the scalar if both ends are compulsory.
+
+\subsection{A Range with a Full Boundary}
+
+For each maximal run of labels on one grid against the pristine
+opposite word, store every prefix and suffix product, by extending
+one matrix per step, and all products of bounded length. These
+cost $\softO(k^2)$ in all. A range that reaches a boundary of its
+own run, in particular one with a compulsory end, uses just one of
+these products. A range with both ends internal to its own run
+has full ends. For such ranges we specify one further full cut.
+
+For each dyadic $L$, partition the interior cuts of the run into
+consecutive blocks of $L$, dropping a final short block.
+Every range of length in $[4L,8L)$ contains a full block of
+interior cuts. In each block choose a least-price cut $c$ as
+specified below. Store its products to the left and right for
+distances up to $8L$ within the run. There are $\softO(k/L)$ blocks
+and each extension costs $\softO(k)$, for $\softO(k^2)$ in total.
+Use the two products meeting at $c$, passing the actual full profile.
+
+For each product at a full cut, a maximal affine run of unit slope
+on the entering side contributes just its cheaper endpoint by
+source Lipschitz continuity. Compute the resulting profile by
+batched Monge searches, bisecting until an interval is a single
+step or its endpoint difference forces unit slope. The work is
+nearly linear in the two descriptions, since at each depth only
+intervals containing a change of slope or a singleton continue.
+A compulsory endpoint uses its $O(R)$ explicit sites. It is
+charged to the opposite full boundary even if the two are far
+apart. All original full boundaries require an opposing pair
+of labels on equal or adjacent tiles or a true end. Each pair
+allows $O(1)$ shifts per residue. Including the true end and
+forced reads, the rail materializations beyond the separate
+solvers cost $\softO(R(k^2+1+m/b))$.
+
+\paragraph{Paying for the extra cut.}
+For the history calculation only, take a price at each
+interior cut $i$ of a final labelled run on its own axis. Use
+$B_i\ge h$ for the size of its description at this cut. Assume
+$\sum_i B_i=\softO(k^2/R)$ as verified in \cref{hist:dense}.
+In particular the opposite axis at an interior split has both
+incident tiles unlabelled. Any positive retained density or special
+guard exception there would have labelled both, so the price
+can be fixed on the one labelled axis.
+
+A range using $c$ must be interrupted within $8L+O(1)$ cuts by an
+opposing label. This includes a real pattern end when the range
+is on the text grid. On the pattern grid we already split the runs
+at both ends. Per opposing label this permits $O(L)$ translations,
+and disjoint ranges on one translation use $c$ at most once.
+The total price at this scale is therefore at most
+\[
+  \softO\left(k\sum_{\rm blocks} L B_c\right)
+     \subseteq\softO\left(k\sum_i B_i\right)
+     =\softO(k^3/R).
+\]
+The extra scales cost only logarithmic factors.
+Whenever new labels are added, form the runs and their products
+on those final separate grids. The same counts hold with
+$\softO(k)$ total label mass.
